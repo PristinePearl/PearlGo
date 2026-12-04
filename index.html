@@ -272,16 +272,16 @@ button.b:active:not(:disabled){transform:scale(.96)}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:70}
 
 @keyframes mq{to{transform:translateX(-50%)}}
-.ntc{display:flex;align-items:stretch;overflow:hidden;margin-bottom:18px;border-radius:12px;background:color-mix(in srgb,var(--amb) 13%,var(--card));border:1px solid color-mix(in srgb,var(--amb) 40%,transparent);animation:up .45s .08s backwards}
-.ntc b{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#b45309;color:#fff;font-size:12px;text-transform:uppercase;letter-spacing:.06em;flex:none}
+.ntc{display:flex;align-items:stretch;overflow:hidden;margin-bottom:18px;border-radius:14px;background:#dc2626;color:#fff;box-shadow:0 8px 22px rgba(220,38,38,.32);animation:up .45s .08s backwards}
+.ntc b{display:flex;align-items:center;gap:9px;padding:18px 20px;background:#991b1b;font-size:15px;text-transform:uppercase;letter-spacing:.07em;flex:none;position:relative;z-index:1}
 .ntc b svg{animation:pulse 1.2s infinite}
 .mq{flex:1;overflow:hidden;display:flex;align-items:center;min-width:0}
-.mt{display:flex;width:max-content;animation:mq 22s linear infinite}
+.mt{display:flex;flex:none;width:max-content;min-width:200%;animation:mq 14s linear infinite}
 .ntc:hover .mt{animation-play-state:paused}
-.mt>div{display:flex;flex:none}
-.mt span{display:flex;align-items:center;gap:9px;padding:0 34px;white-space:nowrap;font-weight:700;color:var(--tx)}
-.mt span svg{color:var(--amb)}
-@media(prefers-reduced-motion:reduce){.mt{width:auto}.mt>div:last-child,.mt span:not(:first-child){display:none}.mt span{white-space:normal;padding:8px 14px}}
+.mt>div{display:flex;flex:1 0 50%}
+.mt span{display:flex;flex:1 0 50%;align-items:center;justify-content:center;gap:12px;padding:0 24px;white-space:nowrap;font-weight:800;font-size:22px}
+@media(max-width:720px){.ntc b{padding:14px;font-size:0;gap:0}.mt span{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.mt{width:100%;min-width:0}.mt>div:last-child,.mt span:not(:first-child){display:none}.mt span{white-space:normal;padding:14px}}
 @media(max-width:1150px){.hero .art{display:none}}
 @media(max-width:900px){.lh h1{font-size:38px}.scene{display:none}.tag{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.cloud,#fx{display:none}}
@@ -290,7 +290,7 @@ button.b:active:not(:disabled){transform:scale(.96)}
 <body>
 <div id="login">
   <div class="lh">
-    <div class="brand"><div class="logo"><img src="https://pristinepearl.github.io/Home/alt-logo.png" alt="Pristine Pearl" onerror="logoFail(this)"></div><div><b>Pristine Pearl Pharma</b><small>Pvt Ltd</small></div></div>
+    <div class="brand"><div class="logo"><img src="https://pristinepearl.github.io/Home/alt-logo.png" alt="Pristine Pearl" onerror="window.logoFail&&logoFail(this)"></div><div><b>Pristine Pearl Pharma</b><small>Pvt Ltd</small></div></div>
     <div>
       <h1><span class="pg">Pearl Go</span></h1>
       <p class="tag">Stay &amp; Travel Booking Portal</p>
@@ -317,7 +317,7 @@ button.b:active:not(:disabled){transform:scale(.96)}
   <div class="lf"><div class="lbox">
     <h2>Welcome to Pearl Go</h2>
     <p class="note" style="margin:0 0 18px">Sign in with your Employee ID to continue.</p>
-    <label>Employee ID<input id="lid" autocomplete="username" placeholder="e.g. EMP ID"></label><br>
+    <label>Employee ID<input id="lid" autocomplete="username" placeholder="EMP ID"></label><br>
     <label>Password<div class="pw"><input id="lpw" type="password" autocomplete="current-password" placeholder="Your password"><button type="button" class="eye" id="eye">Show</button></div></label>
     <div id="lerr" class="err"></div>
     <button class="b" id="lbtn" style="width:100%;justify-content:center;padding:11px">Sign in</button>
@@ -327,7 +327,7 @@ button.b:active:not(:disabled){transform:scale(.96)}
 
 <div id="app" class="hide">
   <aside class="side" id="side">
-    <div class="brand"><div class="logo"><img src="https://pristinepearl.github.io/Home/alt-logo.png" alt="Pristine Pearl" onerror="logoFail(this)"></div><div><b>Pearl Go</b><small>Pristine Pearl Pharma</small></div></div>
+    <div class="brand"><div class="logo"><img src="https://pristinepearl.github.io/Home/alt-logo.png" alt="Pristine Pearl" onerror="window.logoFail&&logoFail(this)"></div><div><b>Pearl Go</b><small>Pristine Pearl Pharma</small></div></div>
     <nav id="nav"></nav>
     <div class="sfoot"><div class="uc"><div class="av" id="uav"></div><div><b id="uname"></b><small id="udes"></small></div></div></div>
   </aside>
@@ -407,7 +407,7 @@ const emptyArt=()=>`<svg class="art" viewBox="0 0 190 110" aria-hidden="true"><e
 
 function toast(m,bad){const t=$('#toast');t.innerHTML=ic(bad?'alert':'check')+'<span>'+esc(m)+'</span>';t.className='show'+(bad?' bad':'');clearTimeout(toast.h);toast.h=setTimeout(()=>t.className='',3800)}
 /* >>> PASTE YOUR APPS SCRIPT WEB APP URL (ends with /exec) HERE <<< */
-const API_URL='https://script.google.com/macros/s/AKfycbwLcf7FzFUjAqoQ7Pi-41JWwEVYUC_f9iFVGCO6oIW4fQ3QTCdYGLneMvWnBTWxbvhG/exec';
+const API_URL='https://script.google.com/macros/s/AKfycbxVfUFc13Wn-z34UtUcNphbhk5rxN_yPB10S5XAGj-PdGkDwMEf5NgCOPRLP8hmjDCc/exec';
 async function call(action,p){
   let r;
   busy(1);
@@ -455,33 +455,35 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#ov2')
 
 /* ---------- navigation ---------- */
 const TITLES={home:'Dashboard',mine:'My requests',new:'New request',approvals:'Pending my approval',team:'Team requests',booking:'Booking desk',all:'All requests',reports:'Reports',settings:'Settings'};
-function buildNav(){const r=B.roles,t=[['home','Dashboard','home'],['mine','My Requests','list'],['new','New Request','plus']],w=[],m=[];
+function buildNav(){const r=B.roles,t=[['home','Dashboard','home']],w=[],m=[];if(!r.admin)t.push(['mine','My Requests','list'],['new','New Request','plus']);
   if(r.approver)w.push(['approvals','Approvals','check']);if(r.manager)w.push(['team','Team Requests','users']);if(r.booking)w.push(['booking','Booking Desk','ticket']);
   if(r.admin||r.booking||r.viewer)m.push(['all','All Requests','globe'],['reports','Reports','chart']);if(r.admin)m.push(['settings','Settings','sliders']);
   const btn=x=>`<button data-v="${x[0]}">${ic(x[2])}<span>${x[1]}</span><em class="nb hide" id="nb_${x[0]}"></em></button>`;
   $('#nav').innerHTML=t.map(btn).join('')+(w.length?'<div class="nsep">Work queue</div>'+w.map(btn).join(''):'')+(m.length?'<div class="nsep">Insights &amp; admin</div>'+m.map(btn).join(''):'');
   $('#nav').onclick=e=>{const b=e.target.closest('button[data-v]');if(b){go(b.dataset.v);closeSide()}}}
-function go(v){VIEW=v;VID++;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#ptitle').textContent=TITLES[v]||'';window.scrollTo(0,0);
+function go(v){if(B.roles.admin&&(v==='mine'||v==='new'))v='all';VIEW=v;VID++;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#ptitle').textContent=TITLES[v]||'';window.scrollTo(0,0);
   if(v!=='home')loadDash().catch(()=>{});
   ({home:viewHome,mine:()=>listView('mine','My requests'),new:()=>viewNew(),approvals:()=>listView('approvals','Pending my approval'),team:()=>listView('team','Team requests'),
-   booking:()=>listView('booking','Booking desk'),all:()=>listView('all','All requests'),reports:viewReports,settings:()=>viewSettings('Employees')})[v]()}
-async function loadDash(){DASH=await call('dashboard');[['approvals',DASH.approvals],['booking',DASH.booking]].forEach(([k,n])=>{const e=$('#nb_'+k);if(!e)return;e.textContent=n;e.classList.toggle('hide',!n)});return DASH}
+   booking:()=>listView('booking','Booking desk'),all:()=>listView('all','All requests'),reports:viewReports,settings:()=>viewSettings('Portal')})[v]()}
+async function loadDash(){DASH=await call('dashboard');if(DASH.notice!==undefined&&DASH.notice!==B.notice){B.notice=DASH.notice;const w=$('#ntw');if(w)w.innerHTML=notice()}[['approvals',DASH.approvals],['booking',DASH.booking],['team',DASH.team&&DASH.team.total],['all',DASH.all&&DASH.all.total]].forEach(([k,n])=>{const e=$('#nb_'+k);if(!e)return;e.textContent=n;e.classList.toggle('hide',!n)});return DASH}
 
 /* ---------- dashboard ---------- */
-const NOTICE='Raise Requests before 48 Hours';
-const notice=()=>{const g=`<div>${`<span>${ic('clock',16)} ${NOTICE}</span>`.repeat(6)}</div>`;return `<div class="ntc" role="note" aria-label="${NOTICE}"><b>${ic('alert',16)} Notice</b><div class="mq"><div class="mt" aria-hidden="true">${g}${g}</div></div></div>`};
-async function viewHome(){const vid=VID,hr=new Date().getHours(),g=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
-  $('#main').innerHTML=`<div class="hero">${heroArt()}<div><h2>${g}, ${esc(String(B.user.name).split(' ')[0])}</h2><p>Plan trips, book stays and track every approval in one place.</p></div><div class="bar" style="margin:0"><button class="b w" onclick="go('new')">${ic('plus')} New request</button></div></div>
-  ${notice()}<div id="hs" class="stats"></div><div id="pp"></div>
-  <div class="card"><div class="ch"><h2>Recent requests</h2><button class="b g sm" onclick="go('mine')">View all ${ic('arrow',14)}</button></div><div id="lt"><div class="load"><span class="spin"></span> Loading…</div></div></div>`;
-  await run(null,async()=>{const [d,rows]=await Promise.all([loadDash(),call('listRequests',{scope:'mine'})]);if(vid!==VID||!$('#hs'))return;const m=d.mine;
-    const T=[['mine','My requests',m.total,'list','#0f766e'],['mine','In approval',m.awaiting,'clock','#d97706'],['mine','Confirmed',m.confirmed,'check','#16a34a'],['mine','Needs your action',m.attention,'alert','#dc2626']];
+const DEFAULT_NOTICE='Raise Requests before 48 Hours';
+const notice=()=>{const t=B.notice===undefined?DEFAULT_NOTICE:B.notice;if(!t)return'';const g=`<div>${`<span>${ic('clock',24)} ${esc(t)}</span>`.repeat(2)}</div>`;return `<div class="ntc" role="note" aria-label="${esc(t)}"><b>${ic('alert',22)} Notice</b><div class="mq"><div class="mt" style="animation-duration:${Math.max(14,Math.round(t.length*.45))}s" aria-hidden="true">${g}${g}</div></div></div>`};
+async function viewHome(){const vid=VID,hr=new Date().getHours(),g=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening',adm=B.roles.admin,scope=adm?'all':'mine';
+  $('#main').innerHTML=`<div class="hero">${heroArt()}<div><h2>${g}, ${esc(String(B.user.name).split(' ')[0])}</h2><p>${adm?'Monitor every request, approval and booking in one place.':'Plan trips, book stays and track every approval in one place.'}</p></div>${adm?'':`<div class="bar" style="margin:0"><button class="b w" onclick="go('new')">${ic('plus')} New request</button></div>`}</div>
+  <div id="ntw">${notice()}</div><div id="hs" class="stats"></div><div id="pp"></div>
+  <div class="card"><div class="ch"><h2>Recent requests</h2><button class="b g sm" onclick="go('${scope}')">View all ${ic('arrow',14)}</button></div><div id="lt"><div class="load"><span class="spin"></span> Loading…</div></div></div>`;
+  await run(null,async()=>{const [d,rows]=await Promise.all([loadDash(),call('listRequests',{scope})]);if(vid!==VID||!$('#hs'))return;const m=d.mine;
+    const grp=(v,p,x)=>x?[[v,p+' requests',x.total,'list','#0f766e'],[v,p+' · in approval',x.awaiting,'clock','#d97706'],[v,p+' · pending booking',x.pending,'ticket','#2563eb'],[v,p+' · confirmed',x.confirmed,'check','#16a34a'],[v,p+' · rejected / cancelled',x.rejected,'x','#dc2626']]:[];
+    const T=adm?grp('all','All',d.all):[['mine','My requests',m.total,'list','#0f766e'],['mine','In approval',m.awaiting,'clock','#d97706'],['mine','Confirmed',m.confirmed,'check','#16a34a'],['mine','Needs your action',m.attention,'alert','#dc2626']];
     if(B.roles.approver)T.push(['approvals','Awaiting my approval',d.approvals,'check','#2563eb']);if(B.roles.booking)T.push(['booking','Booking queue',d.booking,'ticket','#7c3aed']);
+    if(B.roles.manager)T.push(...grp('team','Team',d.team));
     $('#hs').innerHTML=T.map(t=>`<button class="stat" style="--c:${t[4]}" onclick="go('${t[0]}')"><div class="si">${ic(t[3])}</div><div><b>${t[2]}</b><span class="l">${t[1]}</span></div></button>`).join('');
-    countUp();$('#pp').innerHTML=pipeline(rows);$('#lt').innerHTML=reqTable(rows.slice(0,6),'mine')})}
-function pipeline(rows){if(!rows.length)return'';const G=[['Draft',['Draft'],'#94a3b8'],['In approval',['Awaiting Approval','Clarification Requested'],'#d97706'],['Booking',['Pending Booking','Booking in Progress','Modification Requested'],'#2563eb'],['Confirmed',['Confirmed','Booking Modified','Closed'],'#16a34a'],['Rejected / cancelled',['Rejected','Cancelled'],'#dc2626']];
+    countUp();$('#pp').innerHTML=pipeline(rows,adm?'Request pipeline':'My request pipeline');$('#lt').innerHTML=reqTable(rows.slice(0,6),scope)})}
+function pipeline(rows,title){if(!rows.length)return'';const G=[['Draft',['Draft'],'#94a3b8'],['In approval',['Awaiting Approval','Clarification Requested'],'#d97706'],['Booking',['Pending Booking','Booking in Progress','Modification Requested'],'#2563eb'],['Confirmed',['Confirmed','Booking Modified','Closed'],'#16a34a'],['Rejected / cancelled',['Rejected','Cancelled'],'#dc2626']];
   const c=G.map(g=>[g[0],rows.filter(r=>g[1].indexOf(r.status)>=0).length,g[2]]).filter(x=>x[1]);
-  return `<div class="card"><div class="ch" style="margin-bottom:4px"><h2>My request pipeline</h2><span class="note">${rows.length} request(s)</span></div><div class="pipe">${c.map(x=>`<i title="${x[0]}: ${x[1]}" style="width:${x[1]*100/rows.length}%;background:${x[2]}"></i>`).join('')}</div><div class="leg">${c.map(x=>`<span style="--c:${x[2]}">${x[0]} <b>${x[1]}</b></span>`).join('')}</div></div>`}
+  return `<div class="card"><div class="ch" style="margin-bottom:4px"><h2>${title}</h2><span class="note">${rows.length} request(s)</span></div><div class="pipe">${c.map(x=>`<i title="${x[0]}: ${x[1]}" style="width:${x[1]*100/rows.length}%;background:${x[2]}"></i>`).join('')}</div><div class="leg">${c.map(x=>`<span style="--c:${x[2]}">${x[0]} <b>${x[1]}</b></span>`).join('')}</div></div>`}
 
 /* ---------- lists ---------- */
 function reqTable(rows,scope){if(!rows.length)return `<div class="empty">${emptyArt()}<p>No requests found.</p></div>`;const last=scope==='approvals'||scope==='all'?'Approver / age':'Raised by';
@@ -596,14 +598,28 @@ function viewReports(){const k=[['REGISTER','Request register'],['AGEING','Pendi
   $('#rrun').click()}
 
 /* ---------- admin settings ---------- */
-const ASH=['Employees','RequestTypeMaster','RequestPermissions','CCSettings','Roles','Settings'];
-async function viewSettings(sheet){const vid=VID;await run(null,async()=>{const d=await call('adminList',{sheet});if(vid!==VID||!$('#main'))return;ADM={sheet,d};
-  $('#main').innerHTML=`<div class="card"><div class="ch"><h2>Administrator settings</h2></div><div class="seg">${ASH.map(s=>`<button class="${s===sheet?'on':''}" onclick="viewSettings('${s}')">${s}</button>`).join('')}</div>
+const ASH=['Portal','Employees','RequestTypeMaster','RequestPermissions','CCSettings','Roles','Settings'];
+const segHtml=on=>`<div class="seg">${ASH.map(s=>`<button class="${s===on?'on':''}" onclick="viewSettings('${s}')">${s==='Portal'?'Notice &amp; CC':s}</button>`).join('')}</div>`;
+async function viewPortal(){const vid=VID;await run(null,async()=>{const d=await call('getPortal');if(vid!==VID)return;let cc=d.fixedCc.slice();
+  $('#main').innerHTML=`<div class="card"><div class="ch"><h2>Administrator settings</h2></div>${segHtml('Portal')}
+  <div class="fs"><h3>${ic('alert')} Dashboard notice</h3><label>Notice text (shown running on everyone's dashboard)<textarea id="ntx" rows="2" maxlength="200" placeholder="Type the notice">${esc(d.notice)}</textarea></label>
+  <div class="bar" style="margin:12px 0 0"><button class="b" id="ntsave">${ic('check',16)} Publish notice</button><button class="b g" id="ntdel">Remove notice</button></div></div>
+  <div class="fs"><h3>${ic('users')} Fixed CC e-mails</h3><p class="note" style="margin-top:0">These addresses are copied on every portal e-mail.</p><div id="ccl"></div>
+  <div class="bar" style="margin:12px 0 0"><div class="sw">${ic('plus')}<input id="ccin" type="email" placeholder="Enter e-mail ID"></div><button class="b" id="ccadd">Add</button></div></div></div>`;
+  const draw=()=>{$('#ccl').innerHTML=cc.map((m,i)=>`<span class="chip" data-i="${i}" title="Remove">${esc(m)} ${ic('x',14)}</span>`).join('')||'<span class="note">No fixed CC added yet.</span>'};draw();
+  const saveN=(btn,t)=>run(btn,async()=>{const r=await call('savePortal',{notice:t});B.notice=r.notice;if($('#ntx'))$('#ntx').value=r.notice;toast(r.notice?'Notice published.':'Notice removed.')});
+  $('#ntsave').onclick=()=>saveN($('#ntsave'),$('#ntx').value);$('#ntdel').onclick=()=>saveN($('#ntdel'),'');
+  const saveC=(list,msg)=>run($('#ccadd'),async()=>{const r=await call('savePortal',{fixedCc:list});cc=r.fixedCc;if($('#ccl'))draw();toast(msg);return true});
+  const add=async()=>{const v=$('#ccin').value.trim();if(!v||$('#ccadd').disabled)return;if(!/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(v)){toast('Enter a valid e-mail ID.',true);return}if(cc.some(x=>x.toLowerCase()===v.toLowerCase())){toast('Already added.',true);return}if(await saveC(cc.concat(v),'CC added.')&&$('#ccin'))$('#ccin').value=''};
+  $('#ccadd').onclick=add;$('#ccin').addEventListener('keydown',e=>{if(e.key==='Enter')add()});
+  $('#ccl').onclick=e=>{const c=e.target.closest('[data-i]');if(c&&!$('#ccadd').disabled)saveC(cc.filter((x,i)=>i!==+c.dataset.i),'CC removed.')}})}
+async function viewSettings(sheet){if(sheet==='Portal')return viewPortal();const vid=VID;await run(null,async()=>{const d=await call('adminList',{sheet});if(vid!==VID||!$('#main'))return;ADM={sheet,d};
+  $('#main').innerHTML=`<div class="card"><div class="ch"><h2>Administrator settings</h2></div>${segHtml(sheet)}
   <div class="bar">${sheet==='Employees'?`<button class="b ok" onclick="impForm()">${ic('upload',16)} Import employees</button>`:''}<button class="b g" onclick="resetPw()">${ic('lock',16)} Reset a user's password</button><button class="b g" onclick="runRem(this)">${ic('clock',16)} Run reminders / e-mail replies</button>${d.readonly?'':`<button class="b" onclick="admForm()">${ic('plus',16)} Add row</button>`}</div>
   ${sheet==='Employees'?'<p class="note">This is the employee master. Login uses Employee ID. Enter the reporting manager\'s Employee ID in RMID — RMName / RMEmail fill automatically. Set Active = N for leavers (do not delete).</p>':''}
   ${sheet==='RequestPermissions'?'<p class="note">ScopeType: EMPLOYEE · DESIGNATION · DEPARTMENT · DIVISION · HQ · ALL (ScopeValue comma-separated or *). Most specific rule wins; a deny wins a tie. No rule = not allowed. ApprovalRoute e.g. RM, RM>RM2, EMP:1234.</p>':''}
   ${sheet==='Roles'?'<p class="note">Roles: ADMIN · BOOKING_ADMIN · VIEWER (Scope: ALL or division names) · ALT_APPROVER (Scope: approver Employee ID) · DELEGATED_CREATOR (Scope: ALL, Employee ID or division).</p>':''}
-  ${sheet==='CCSettings'?'<p class="note">Scope: GLOBAL · CATEGORY (Key = TypeID) · DIVISION (Key = division name). Admin(s), the employee\'s RM and the 2 fixed IDs in Code.gs are always copied in addition.</p>':''}
+  ${sheet==='CCSettings'?'<p class="note">Scope: GLOBAL · CATEGORY (Key = TypeID) · DIVISION (Key = division name). Admin(s), the employee\'s RM and the fixed CC e-mails (Notice &amp; CC tab) are always copied in addition.</p>':''}
   <div class="bar"><div class="sw">${ic('search')}<input id="adf" placeholder="Filter rows…" oninput="admFilter()"></div></div><div class="tw"><table><thead><tr>${d.cols.map(c=>`<th>${c}</th>`).join('')}${d.readonly?'':'<th></th>'}</tr></thead><tbody>${d.rows.map((r,i)=>`<tr>${d.cols.map(c=>`<td>${esc(r[c])}</td>`).join('')}${d.readonly?'':`<td style="white-space:nowrap"><button class="b g sm" onclick="admForm(${i})">Edit</button> <button class="b r sm" onclick="admDel(${i})">Del</button></td>`}</tr>`).join('')}</tbody></table></div></div>`})}
 function admForm(i){const {sheet,d}=ADM,r=i==null?{}:d.rows[i];
   openM(`<h2>${i==null?'Add':'Edit'} – ${sheet}</h2><div class="row">${d.cols.map(c=>`<label>${c}<input id="ad_${c}" value="${esc(r[c])}" ${(sheet==='Employees'&&(['RMName','RMEmail','LastSync'].includes(c)||(c==='EmployeeID'&&i!=null)))?'disabled':''} ${sheet==='Employees'&&c==='Active'?'placeholder="Y or N"':''}></label>`).join('')}</div>${sheet==='RequestTypeMaster'?`<p class="note">FieldGroups: ${d.fieldGroups.join(', ')} (comma-separated)</p>`:''}<div class="bar" style="margin:16px 0 0"><button class="b" id="adok">Save</button></div>`);
