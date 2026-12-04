@@ -40,6 +40,7 @@ input[hidden]{display:none!important}
 .lf{display:grid;place-items:center;padding:30px;background:var(--bg)}
 .lbox{width:100%;max-width:390px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:30px;box-shadow:var(--sh2);animation:pop .4s}
 .lbox h2{font-size:24px;margin-bottom:4px}
+.lbox label.rem{display:flex;align-items:center;gap:8px;margin:12px 0 4px;cursor:pointer}.lbox label.rem input{width:16px;height:16px;margin:0;padding:0;flex:none;accent-color:var(--pri)}
 .pw{position:relative}.pw input{padding-right:62px}.eye{position:absolute;right:8px;top:9px;border:0;background:none;color:var(--pri);font:600 12px Inter,sans-serif;cursor:pointer;padding:6px}
 
 /* ---------- shell ---------- */
@@ -301,7 +302,7 @@ html.lock,html.lock body{overflow:hidden}
 #boot a{font-size:12px;color:var(--pri);cursor:pointer;display:none;text-decoration:underline}
 .boot #login{display:none!important}.boot #boot{display:flex}
 </style>
-<script>try{if(sessionStorage.getItem('str_t'))document.documentElement.classList.add('boot')}catch(e){}</script>
+<script>try{if(localStorage.getItem('str_t')||sessionStorage.getItem('str_t')||(JSON.parse(localStorage.getItem('str_cred'))||{}).p)document.documentElement.classList.add('boot')}catch(e){}</script>
 </head>
 <body>
 <div id="boot"><span class="spin"></span><div>Signing you in…</div><a id="bootx">Taking long? Sign in again</a></div>
@@ -336,6 +337,7 @@ html.lock,html.lock body{overflow:hidden}
     <p class="note" style="margin:0 0 18px">Sign in with your Employee ID to continue.</p>
     <label>Employee ID<input id="lid" autocomplete="username" placeholder="EMP ID"></label><br>
     <label>Password<div class="pw"><input id="lpw" type="password" autocomplete="current-password" placeholder="Your password"><button type="button" class="eye" id="eye">Show</button></div></label>
+    <label class="rem"><input type="checkbox" id="lrem" checked> Keep me signed in on this device</label>
     <div id="lerr" class="err"></div>
     <button class="b" id="lbtn" style="width:100%;justify-content:center;padding:11px">Sign in</button>
     <p class="note" style="margin-bottom:0">First sign-in password = your Employee ID (you will be asked to change it).</p>
@@ -397,7 +399,14 @@ document.querySelectorAll('[data-ic]').forEach(e=>e.insertAdjacentHTML('afterbeg
 function logoFail(i){const l=i.parentNode;if(!l)return;l.classList.add('fb');l.innerHTML=ic('plane')}
 document.querySelectorAll('.logo img').forEach(i=>{if(i.complete&&!i.naturalWidth)logoFail(i)});
 let TOKEN=null,B=null,VIEW='',NR={},VID=0,OID=0,ADM=null,CUR=null,FORCE=false,DASH=null;
-try{TOKEN=sessionStorage.getItem('str_t')}catch(e){}
+try{TOKEN=localStorage.getItem('str_t')||sessionStorage.getItem('str_t')}catch(e){}
+
+/* ---------- saved login (this device) ---------- */
+const enc=s=>btoa(unescape(encodeURIComponent(s))),dec=s=>decodeURIComponent(escape(atob(s)));
+function getCred(){try{const c=JSON.parse(localStorage.getItem('str_cred'));return c?{id:c.id,pw:c.p?dec(c.p):''}:null}catch(e){return null}}
+function setCred(id,pw){try{localStorage.setItem('str_cred',JSON.stringify({id:id,p:pw?enc(pw):''}))}catch(e){}}
+function clearCred(){try{localStorage.removeItem('str_cred')}catch(e){}}
+function setToken(t){TOKEN=t;try{sessionStorage.removeItem('str_t');t?localStorage.setItem('str_t',t):localStorage.removeItem('str_t')}catch(e){}}
 
 /* ---------- theme ---------- */
 function setTheme(t){document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('str_theme',t)}catch(e){}$('#thbtn').innerHTML=ic(t==='dark'?'sun':'moon')}
@@ -425,16 +434,27 @@ const emptyArt=()=>`<svg class="art" viewBox="0 0 190 110" aria-hidden="true"><e
 function toast(m,bad){const t=$('#toast');t.innerHTML=ic(bad?'alert':'check')+'<span>'+esc(m)+'</span>';t.className='show'+(bad?' bad':'');clearTimeout(toast.h);toast.h=setTimeout(()=>t.className='',3800)}
 /* >>> PASTE YOUR APPS SCRIPT WEB APP URL (ends with /exec) HERE <<< */
 const API_URL='https://script.google.com/macros/s/AKfycbwLcf7FzFUjAqoQ7Pi-41JWwEVYUC_f9iFVGCO6oIW4fQ3QTCdYGLneMvWnBTWxbvhG/exec';
-async function call(action,p){
-  let r;
+async function post(action,p){
   busy(1);
   try{
     const res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:action,token:TOKEN,p:p||{}})});
-    r=await res.json();
+    return await res.json();
   }catch(e){throw new Error('Cannot reach the server. Check API_URL / deployment access ("Anyone") and your connection.')}
   finally{busy(-1)}
+}
+let RELOG=null;
+/* signs in again with the saved details; one shared attempt for parallel calls */
+function relogin(){return RELOG||(RELOG=(async()=>{const c=getCred();
+  if(!c||!c.pw||(B&&String(B.user.id).toLowerCase()!==c.id.toLowerCase()))return false;
+  const r=await post('login',{empId:c.id,password:c.pw});
+  if(r&&r.ok){setToken(r.data.token);return true}
+  if(r&&/password|invalid|incorrect|inactive/i.test(r.error||''))setCred(c.id,'');
+  return false})().finally(()=>{RELOG=null}))}
+async function call(action,p){
+  let r=await post(action,p);
+  if(r&&r.auth&&action!=='login'&&await relogin())r=await post(action,p);
   if(r&&r.ok)return r.data;
-  if(r&&r.auth)logout(true);
+  if(r&&r.auth&&action!=='login')logout(true);
   throw new Error(r&&r.error?r.error:'No response');
 }
 async function run(btn,fn){if(btn)btn.disabled=true;try{return await fn()}catch(e){toast(e.message,true)}finally{if(btn)btn.disabled=false}}
@@ -448,24 +468,30 @@ const dropWire=id=>{const i=$('#'+id);if(i)i.onchange=()=>{$('#'+id+'n').textCon
 
 /* ---------- login / session ---------- */
 $('#lbtn').onclick=()=>run($('#lbtn'),async()=>{$('#lerr').textContent='';
-  try{const r=await call('login',{empId:$('#lid').value,password:$('#lpw').value});TOKEN=r.token;try{sessionStorage.setItem('str_t',TOKEN)}catch(e){}await start()}catch(e){$('#lerr').textContent=e.message}});
+  try{const id=$('#lid').value.trim(),pw=$('#lpw').value,keep=$('#lrem').checked;const r=await call('login',{empId:id,password:pw});setToken(r.token);
+    if(keep)setCred(id,pw);else{clearCred();setToken(null);TOKEN=r.token;try{sessionStorage.setItem('str_t',TOKEN)}catch(e){}}
+    B=null;await start()}catch(e){$('#lerr').textContent=e.message}});
 $('#lpw').addEventListener('keydown',e=>{if(e.key==='Enter')$('#lbtn').click()});
 $('#lid').addEventListener('keydown',e=>{if(e.key==='Enter')$('#lpw').focus()});
 $('#eye').onclick=()=>{const p=$('#lpw'),s=p.type==='password';p.type=s?'text':'password';$('#eye').textContent=s?'Hide':'Show'};
-$('#outbtn').onclick=()=>logout();
+$('#outbtn').onclick=()=>{const c=getCred();if(c)setCred(c.id,'');logout()};
 $('#pwbtn').onclick=()=>pwForm(false);
-function logout(expired){TOKEN=null;try{sessionStorage.removeItem('str_t')}catch(e){}$('#app').classList.add('hide');$('#login').classList.remove('hide');closeM();$('#lpw').value='';if(expired)$('#lerr').textContent='Session expired. Please sign in again.'}
+function fillLogin(){const c=getCred();$('#lid').value=c?c.id:$('#lid').value;$('#lpw').value=c?c.pw:''}
+function logout(expired){setToken(null);B=null;$('#app').classList.add('hide');$('#login').classList.remove('hide');closeM();fillLogin();if(expired)$('#lerr').textContent='Session expired. Please sign in again.'}
 function pwForm(force){openM(`<h2>${force?'Set a new password':'Change password'}</h2><label>Current password<input id="p0" type="password"></label><br><label>New password (min 6)<input id="p1" type="password"></label><br><label>Confirm new password<input id="p2" type="password"></label><br><button class="b" id="pwok">Save password</button>`,'c');
   FORCE=!!force;if(force)document.querySelector('#ov .x').classList.add('hide');else document.querySelector('#ov .x').classList.remove('hide');
-  $('#pwok').onclick=()=>run($('#pwok'),async()=>{if($('#p1').value!==$('#p2').value)throw new Error('Passwords do not match.');await call('changePassword',{oldPw:$('#p0').value,newPw:$('#p1').value});closeM();B.mustChange=false;toast('Password changed.')})}
+  $('#pwok').onclick=()=>run($('#pwok'),async()=>{if($('#p1').value!==$('#p2').value)throw new Error('Passwords do not match.');const np=$('#p1').value;await call('changePassword',{oldPw:$('#p0').value,newPw:np});const c=getCred();if(c&&c.pw&&c.id.toLowerCase()===String(B.user.id).toLowerCase())setCred(c.id,np);closeM();B.mustChange=false;toast('Password changed.')})}
 async function start(){B=await call('bootstrap');$('#login').classList.add('hide');$('#app').classList.remove('hide');
   $('#uav').textContent=$('#tavbtn').textContent=ini(B.user.name);$('#uname').textContent=B.user.name;$('#mname').textContent=`${B.user.name} (${B.user.id})`;$('#mmail').textContent=B.user.email||'';
   $('#udes').textContent=[B.user.designation,B.user.division,B.user.hq?'HQ '+B.user.hq:''].filter(Boolean).join(' · ')||B.user.id;
   buildNav();if(B.mustChange)pwForm(true);go('home')}
-{const R=document.documentElement,done=()=>R.classList.remove('boot');
-  if(TOKEN){const t=setTimeout(()=>{const x=$('#bootx');if(x)x.style.display='inline'},12000);
-    $('#bootx').onclick=()=>{logout();done()};
-    start().catch(()=>logout()).finally(()=>{clearTimeout(t);done()})}
+{const R=document.documentElement,done=()=>R.classList.remove('boot'),c=getCred();
+  fillLogin();
+  if(TOKEN||(c&&c.pw)){let stop=false;const t=setTimeout(()=>{const x=$('#bootx');if(x)x.style.display='inline'},12000);
+    /* a network failure keeps the saved login, so the next reload signs in by itself */
+    const fail=e=>{$('#app').classList.add('hide');$('#login').classList.remove('hide');fillLogin();if(e)$('#lerr').textContent=e.message};
+    $('#bootx').onclick=()=>{stop=true;setToken(null);fail();done()};
+    (async()=>{if(!TOKEN&&!await relogin()){fail();return}if(!stop)await start()})().catch(e=>{if(!stop&&$('#lerr').textContent==='')fail(e)}).finally(()=>{clearTimeout(t);done()})}
   else done()}
 
 /* ---------- shell behaviour ---------- */
