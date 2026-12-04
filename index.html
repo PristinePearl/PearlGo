@@ -18,6 +18,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
 h2{margin:0 0 14px;font-size:19px;font-weight:700;letter-spacing:-.01em}
 h3{margin:0 0 12px;font-size:12.5px;color:var(--pri);text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center;gap:8px;font-weight:700}
 .hide{display:none!important}
+.tm{display:flex;gap:6px}.tm select{flex:1;min-width:0}
 input[hidden]{display:none!important}
 .note{color:var(--mut);font-size:12px}
 .err{color:var(--red);font-weight:600;margin:8px 0;min-height:18px}
@@ -485,7 +486,7 @@ function go(v){if(B.roles.admin&&(v==='mine'||v==='new'))v='all';VIEW=v;VID++;do
   if(v!=='home')loadDash().catch(()=>{});
   ({home:viewHome,mine:()=>listView('mine','My requests'),new:()=>viewNew(),approvals:()=>listView('approvals','Pending my approval'),team:()=>listView('team','Team requests'),
    booking:()=>listView('booking','Booking desk'),all:()=>listView('all','All requests'),reports:viewReports,settings:()=>viewSettings('Portal')})[v]()}
-async function loadDash(){DASH=await call('dashboard');if(DASH.notice!==undefined&&DASH.notice!==B.notice){B.notice=DASH.notice;const w=$('#ntw');if(w)w.innerHTML=notice()}[['approvals',DASH.approvals],['booking',DASH.booking],['team',DASH.team&&DASH.team.total],['all',DASH.all&&DASH.all.total]].forEach(([k,n])=>{const e=$('#nb_'+k);if(!e)return;e.textContent=n;e.classList.toggle('hide',!n)});return DASH}
+async function loadDash(){DASH=await call('dashboard');if(DASH.notice!==undefined&&DASH.notice!==B.notice){B.notice=DASH.notice;const w=$('#ntw');if(w)w.innerHTML=notice()}[['approvals',DASH.approvals],['booking',DASH.booking],['team',DASH.teamPending],['all',0]].forEach(([k,n])=>{const e=$('#nb_'+k);if(!e)return;e.textContent=n;e.classList.toggle('hide',!n)});return DASH}
 
 /* ---------- dashboard ---------- */
 const DEFAULT_NOTICE='Raise Requests before 48 Hours';
@@ -514,8 +515,15 @@ function listView(scope,title){const vid=VID;$('#main').innerHTML=`<div class="c
   $('#lgo').onclick=load;$('#ls').onchange=load;$('#lq').addEventListener('keydown',e=>{if(e.key==='Enter')load()});load()}
 
 /* ---------- field helpers ---------- */
+const T12=v=>{const m=/^(\d{1,2}):(\d{2})/.exec(v||'');if(!m)return v||'';const h=+m[1];return (h%12||12)+':'+m[2]+' '+(h>=12?'PM':'AM')};
+function timeFld(id,v){const m=/^(\d{1,2}):(\d{2})/.exec(v||'');let H='',M='',P='AM';if(m){const h=+m[1];P=h>=12?'PM':'AM';H=String(h%12||12);M=m[2]}
+  const hs=Array.from({length:12},(_,i)=>String(i+1)),ms=Array.from({length:60},(_,i)=>String(i).padStart(2,'0'));
+  return `<div class="tm"><input type="hidden" id="${id}" value="${esc(v)}"><select data-p="h"><option value="">Hr</option>${hs.map(x=>`<option ${x===H?'selected':''}>${x}</option>`).join('')}</select><select data-p="m"><option value="">Min</option>${ms.map(x=>`<option ${x===M?'selected':''}>${x}</option>`).join('')}</select><select data-p="p"><option ${P==='AM'?'selected':''}>AM</option><option ${P==='PM'?'selected':''}>PM</option></select></div>`}
+document.addEventListener('change',e=>{const t=e.target,w=t&&t.closest&&t.closest('.tm');if(!w)return;const g=p=>w.querySelector('[data-p='+p+']');
+  if(g('h').value&&!g('m').value)g('m').value='00';let o='';if(g('h').value){let hh=+g('h').value%12;if(g('p').value==='PM')hh+=12;o=String(hh).padStart(2,'0')+':'+g('m').value}w.querySelector('input').value=o});
 function fld(f,val,pre){const id=pre+f.k,v=val==null?'':val;let h;
   if(f.t==='select')h=`<select id="${id}"><option value=""></option>${f.o.map(o=>`<option ${o==v?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+  else if(f.t==='time')h=timeFld(id,v);
   else h=`<input id="${id}" type="${f.t||'text'}" ${f.t==='number'?'min="0" step="any"':''} value="${esc(v)}">`;
   return `<label>${f.l}${f.r?' <i class="req">*</i>':''}${h}</label>`}
 const collect=(fs,pre)=>{const o={};fs.forEach(f=>o[f.k]=($('#'+pre+f.k)||{}).value||'');return o};
@@ -532,7 +540,7 @@ async function viewNew(edit){NR={id:edit?edit.req.id:null,edit:edit,benId:edit?e
   <div id="typeBox" style="margin-top:16px"></div><div id="formBox"></div></div>`;
   if(!edit){
     $('#rf').onchange=async()=>{const v=$('#rf').value;['#rqw','#rew','#rrw'].forEach(s=>$(s).classList.add('hide'));NR.self=v==='self';
-      if(v==='self'){NR.benId=B.user.id;loadTypes()}else if(v==='team'){$('#rew').classList.remove('hide');await run(null,async()=>{const t=await call('team');if(nr!==NR||!$('#re'))return;$('#re').innerHTML='<option value="">— select team member —</option>'+t.map(x=>`<option value="${esc(x.id)}">${esc(x.name)} (${esc(x.id)}) – ${esc(x.designation)}</option>`).join('');if(!t.length)toast('No active team members are mapped to you.',true)});$('#typeBox').innerHTML='';$('#formBox').innerHTML=''}
+      if(v==='self'){NR.benId=B.user.id;loadTypes()}else if(v==='team'){$('#rew').classList.remove('hide');await run(null,async()=>{const t=await call('team');if(nr!==NR||!$('#re'))return;$('#re').innerHTML='<option value="">— select team member —</option>'+t.map(x=>`<option value="${esc(x.id)}">${esc(x.name)} (${esc(x.id)}) – ${esc(x.designation)}</option>`).join('');if(!t.length)toast('No active team members are mapped to you.',true)});if(nr===NR&&$('#typeBox')){$('#typeBox').innerHTML='';$('#formBox').innerHTML=''}}
       else{$('#rqw').classList.remove('hide');$('#rew').classList.remove('hide');$('#rrw').classList.remove('hide');$('#re').innerHTML='';$('#typeBox').innerHTML='';$('#formBox').innerHTML=''}};
     $('#rq').oninput=()=>{clearTimeout(NR.h);NR.h=setTimeout(()=>run(null,async()=>{const t=await call('searchEmployees',{q:$('#rq').value});if(nr!==NR||!$('#re'))return;$('#re').innerHTML='<option value="">— select —</option>'+t.map(x=>`<option value="${esc(x.id)}">${esc(x.name)} (${esc(x.id)}) – ${esc(x.division)}</option>`).join('')}),400)};
     $('#re').onchange=()=>{NR.benId=$('#re').value;if(NR.benId)loadTypes();else{$('#typeBox').innerHTML='';$('#formBox').innerHTML=''}};
@@ -563,7 +571,7 @@ function stepper(s){if(s==='Cancelled')return `<div class="banner bad">${ic('x')
   return `<div class="steps">${['Request','Approval','Booking','Confirmed'].map((l,k)=>`<div class="stp ${k<i?'done':k===i?(bad?'bad':'cur'):''}"><i>${k<i?'✓':bad&&k===i?'!':k+1}</i>${l}</div>`).join('')}</div>`}
 function renderReq(d){const r=d.req,p=d.perms,D=d.details,tIcon=d.groups.length>1?'map':(GI[d.groups[0]]||'file');
   const dl=a=>`<span class="chip" onclick="dlFile('${a.id}')">${ic('download',14)} ${esc(a.name)} <small>${a.kb} KB</small></span>`;
-  const fieldsHtml=d.groups.map(g=>`<div class="sec"><h3>${ic(GI[g]||'file')} ${B.groups[g].title}</h3><div class="kv">${B.groups[g].fields.filter(f=>D[f.k]).map(f=>`<div>${f.l}</div><div>${esc(f.t==='date'?fd(D[f.k]):f.k.match(/Amount|deposit/i)?'₹ '+inr(D[f.k]):D[f.k])}</div>`).join('')}</div></div>`).join('');
+  const fieldsHtml=d.groups.map(g=>`<div class="sec"><h3>${ic(GI[g]||'file')} ${B.groups[g].title}</h3><div class="kv">${B.groups[g].fields.filter(f=>D[f.k]).map(f=>`<div>${f.l}</div><div>${esc(f.t==='date'?fd(D[f.k]):f.t==='time'?T12(D[f.k]):f.k.match(/Amount|deposit/i)?'₹ '+inr(D[f.k]):D[f.k])}</div>`).join('')}</div></div>`).join('');
   const route=(D.from||D.to)?`<div class="route"><div class="pt"><small>From</small><b>${esc(D.from||'—')}</b></div><div class="ra">${ic('plane',26)}</div><div class="pt rd"><small>To</small><b>${esc(D.to||r.dest||'—')}</b></div></div>`
     :(r.dest?`<div class="route"><div class="ra">${ic('pin',24)}</div><div class="pt"><small>Location</small><b>${esc(r.dest)}</b></div><div class="pt rd"><small>Dates</small><b>${fd(r.from)}${r.to?' → '+fd(r.to):''}</b></div></div>`:'');
   let h=`<div class="dh"><div class="ti big">${ic(tIcon,24)}</div><div><h2>${r.id}</h2><div>${badge(r.status)}${r.urgent?'<span class="urg">URGENT</span>':''} <span class="note">${esc(r.type)}</span></div></div></div>${stepper(r.status)}${route}
@@ -583,7 +591,7 @@ function renderReq(d){const r=d.req,p=d.perms,D=d.details,tIcon=d.groups.length>
   h+=fieldsHtml;
   h+=`<div class="sec"><h3>${ic('check')} Approval history</h3><div class="tl">`+(d.approvals.map(a=>`<div><b>Level ${+a.level+1} – ${esc(a.approver)}</b>: ${esc(a.decision)} ${a.at?'<small>'+fdt(a.at)+' · '+esc(a.channel)+(a.actedBy&&a.actedBy!==a.approver?' · by '+esc(a.actedBy):'')+'</small>':''}${a.remarks?'<br>'+esc(a.remarks):''}</div>`).join('')||'<small>None yet</small>')+'</div></div>';
   const reqF=d.attachments.filter(a=>a.cat==='REQUEST');h+=`<div class="sec"><h3>${ic('file')} Request documents</h3>${reqF.map(dl).join('')||'<span class="note">None</span>'}</div>`;
-  h+=`<div class="sec"><h3>${ic('ticket')} Booking details</h3>`+(d.bookings.length?d.bookings.map(b=>`<div class="sub"><b>${b.segment}</b> <span class="note">${fdt(b.at)}${b.modAt?' · modified '+fdt(b.modAt):''}</span>${p.book?` <button class="b g sm" onclick='bookForm(${JSON.stringify(b.segment)},${JSON.stringify(b.id)})'>Edit</button>`:''}<div class="kv" style="margin-top:8px">${B.bookingFields[b.segment].filter(f=>b.details[f.k]).map(f=>`<div>${f.l}</div><div>${esc(f.t==='date'?fd(b.details[f.k]):b.details[f.k])}</div>`).join('')}${b.remarks?`<div>Remarks</div><div>${esc(b.remarks)}</div>`:''}</div>${d.attachments.filter(a=>a.bookingId===b.id).map(dl).join('')}</div>`).join(''):'<span class="note">Not booked yet</span>');
+  h+=`<div class="sec"><h3>${ic('ticket')} Booking details</h3>`+(d.bookings.length?d.bookings.map(b=>`<div class="sub"><b>${b.segment}</b> <span class="note">${fdt(b.at)}${b.modAt?' · modified '+fdt(b.modAt):''}</span>${p.book?` <button class="b g sm" onclick='bookForm(${JSON.stringify(b.segment)},${JSON.stringify(b.id)})'>Edit</button>`:''}<div class="kv" style="margin-top:8px">${B.bookingFields[b.segment].filter(f=>b.details[f.k]).map(f=>`<div>${f.l}</div><div>${esc(f.t==='date'?fd(b.details[f.k]):f.t==='time'?T12(b.details[f.k]):b.details[f.k])}</div>`).join('')}${b.remarks?`<div>Remarks</div><div>${esc(b.remarks)}</div>`:''}</div>${d.attachments.filter(a=>a.bookingId===b.id).map(dl).join('')}</div>`).join(''):'<span class="note">Not booked yet</span>');
   if(p.book)h+=`<div class="bar" style="margin-top:10px">${d.segments.map(s=>`<button class="b g" onclick="bookForm('${s}')">${ic('plus',16)} Add ${s} booking</button>`).join('')}</div><div id="bf"></div>`;
   h+='</div>';
   h+=`<details class="sec"><summary>Audit trail (${d.audit.length})</summary><div class="tl" style="margin-top:10px">`+d.audit.map(a=>`<div><b>${esc(a.action)}</b> <small>${fdt(a.at)} · ${esc(a.user)} (${esc(a.role)})</small>${a.from||a.to?`<br><small>${esc(a.from)}${a.from&&a.to?' → ':''}${esc(a.to).slice(0,160)}</small>`:''}${a.remarks?'<br>'+esc(a.remarks):''}</div>`).join('')+'</div></details>';
