@@ -271,6 +271,17 @@ button.b:active:not(:disabled){transform:scale(.96)}
 .load .spin{width:24px;height:24px;border-width:3px;border-right-color:#6366f1}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:70}
 
+@keyframes mq{to{transform:translateX(-50%)}}
+.ntc{display:flex;align-items:stretch;overflow:hidden;margin-bottom:18px;border-radius:12px;background:color-mix(in srgb,var(--amb) 13%,var(--card));border:1px solid color-mix(in srgb,var(--amb) 40%,transparent);animation:up .45s .08s backwards}
+.ntc b{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#b45309;color:#fff;font-size:12px;text-transform:uppercase;letter-spacing:.06em;flex:none}
+.ntc b svg{animation:pulse 1.2s infinite}
+.mq{flex:1;overflow:hidden;display:flex;align-items:center;min-width:0}
+.mt{display:flex;width:max-content;animation:mq 22s linear infinite}
+.ntc:hover .mt{animation-play-state:paused}
+.mt>div{display:flex;flex:none}
+.mt span{display:flex;align-items:center;gap:9px;padding:0 34px;white-space:nowrap;font-weight:700;color:var(--tx)}
+.mt span svg{color:var(--amb)}
+@media(prefers-reduced-motion:reduce){.mt{width:auto}.mt>div:last-child,.mt span:not(:first-child){display:none}.mt span{white-space:normal;padding:8px 14px}}
 @media(max-width:1150px){.hero .art{display:none}}
 @media(max-width:900px){.lh h1{font-size:38px}.scene{display:none}.tag{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.cloud,#fx{display:none}}
@@ -283,7 +294,7 @@ button.b:active:not(:disabled){transform:scale(.96)}
     <div>
       <h1><span class="pg">Pearl Go</span></h1>
       <p class="tag">Stay &amp; Travel Booking Portal</p>
-      <p class="lead">Raise travel, stay requests, get them approved by your manager and see every booking in one place.</p>
+      <p class="lead">Raise travel, stay and room-rent requests, get them approved by your manager and see every booking in one place.</p>
       <div class="feat">
         <div data-ic="check">One-click approvals by e-mail or portal</div>
         <div data-ic="ticket">Tickets &amp; vouchers delivered to your inbox</div>
@@ -306,7 +317,7 @@ button.b:active:not(:disabled){transform:scale(.96)}
   <div class="lf"><div class="lbox">
     <h2>Welcome to Pearl Go</h2>
     <p class="note" style="margin:0 0 18px">Sign in with your Employee ID to continue.</p>
-    <label>Employee ID<input id="lid" autocomplete="username" placeholder="EMP ID"></label><br>
+    <label>Employee ID<input id="lid" autocomplete="username" placeholder="e.g. 17518"></label><br>
     <label>Password<div class="pw"><input id="lpw" type="password" autocomplete="current-password" placeholder="Your password"><button type="button" class="eye" id="eye">Show</button></div></label>
     <div id="lerr" class="err"></div>
     <button class="b" id="lbtn" style="width:100%;justify-content:center;padding:11px">Sign in</button>
@@ -457,9 +468,11 @@ function go(v){VIEW=v;VID++;document.querySelectorAll('#nav button').forEach(b=>
 async function loadDash(){DASH=await call('dashboard');[['approvals',DASH.approvals],['booking',DASH.booking]].forEach(([k,n])=>{const e=$('#nb_'+k);if(!e)return;e.textContent=n;e.classList.toggle('hide',!n)});return DASH}
 
 /* ---------- dashboard ---------- */
+const NOTICE='Raise Requests before 48 Hours';
+const notice=()=>{const g=`<div>${`<span>${ic('clock',16)} ${NOTICE}</span>`.repeat(6)}</div>`;return `<div class="ntc" role="note" aria-label="${NOTICE}"><b>${ic('alert',16)} Notice</b><div class="mq"><div class="mt" aria-hidden="true">${g}${g}</div></div></div>`};
 async function viewHome(){const vid=VID,hr=new Date().getHours(),g=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
   $('#main').innerHTML=`<div class="hero">${heroArt()}<div><h2>${g}, ${esc(String(B.user.name).split(' ')[0])}</h2><p>Plan trips, book stays and track every approval in one place.</p></div><div class="bar" style="margin:0"><button class="b w" onclick="go('new')">${ic('plus')} New request</button></div></div>
-  <div id="hs" class="stats"></div><div id="pp"></div>
+  ${notice()}<div id="hs" class="stats"></div><div id="pp"></div>
   <div class="card"><div class="ch"><h2>Recent requests</h2><button class="b g sm" onclick="go('mine')">View all ${ic('arrow',14)}</button></div><div id="lt"><div class="load"><span class="spin"></span> Loading…</div></div></div>`;
   await run(null,async()=>{const [d,rows]=await Promise.all([loadDash(),call('listRequests',{scope:'mine'})]);if(vid!==VID||!$('#hs'))return;const m=d.mine;
     const T=[['mine','My requests',m.total,'list','#0f766e'],['mine','In approval',m.awaiting,'clock','#d97706'],['mine','Confirmed',m.confirmed,'check','#16a34a'],['mine','Needs your action',m.attention,'alert','#dc2626']];
