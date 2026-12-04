@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pearl Go | Stay &amp; Travel</title>
+<title>Stay & Travel Portal</title>
 <link rel="icon" type="image/png" href="https://pristinepearl.github.io/Home/alt-logo.png">
 <link rel="apple-touch-icon" href="https://pristinepearl.github.io/Home/alt-logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -154,6 +154,7 @@ table.rt td:first-child b{white-space:nowrap}
 .stp.done i{background:var(--pri);border-color:var(--pri);color:#fff}.stp.done::before,.stp.cur::before{background:var(--pri)}
 .stp.cur i{border-color:var(--pri);color:var(--pri);box-shadow:0 0 0 4px color-mix(in srgb,var(--pri) 20%,transparent)}.stp.cur{color:var(--tx);font-weight:600}
 .stp.bad i{border-color:var(--red);color:var(--red)}.stp.bad::before{background:var(--red)}.stp.bad{color:var(--red);font-weight:600}
+.notice{display:flex;gap:6px;align-items:center;margin:0 0 12px;padding:5px 10px;border-radius:8px;font-size:11.5px;font-weight:500;line-height:1.3;background:var(--pri-soft);color:var(--pri);border:1px solid var(--pri2)}
 .banner{padding:12px 14px;border-radius:12px;font-weight:600;display:flex;gap:10px;align-items:center;margin:14px 0}.banner.bad{background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red)}
 .route{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:14px;background:linear-gradient(120deg,var(--pri-soft),var(--card));border:1px solid var(--line);margin:14px 0}
 .route .pt{flex:1;min-width:0}.route small{display:block;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.07em;font-weight:700}.route b{font-size:18px;display:block;overflow-wrap:anywhere}
@@ -183,151 +184,33 @@ details.sec summary{cursor:pointer;font-weight:700;color:var(--pri);font-size:12
   .tw:has(table.rt){border:0;background:none}
   .kv{grid-template-columns:110px 1fr}.md{padding:20px 16px 40px}.route b{font-size:15px}.sw input{min-width:0;width:100%}.bar>.sw{flex:1 1 100%}
 }
-
-/* ---------- Pearl Go: graphics & motion ---------- */
-@keyframes up{from{opacity:0;transform:translateY(16px)}}
-@keyframes fade{from{opacity:0}}
-@keyframes float{50%{transform:translateY(-9px)}}
-@keyframes drift{from{transform:translateX(-160px)}to{transform:translateX(640px)}}
-@keyframes dash{to{stroke-dashoffset:-140}}
-@keyframes twinkle{50%{opacity:.2}}
-@keyframes ping{from{transform:scale(.6);opacity:.9}to{transform:scale(2.6);opacity:0}}
-@keyframes gshift{50%{background-position:100% 50%}}
-@keyframes shine{0%,60%{transform:translateX(-130%) skewX(-20deg)}100%{transform:translateX(230%) skewX(-20deg)}}
-@keyframes grow{from{transform:scaleX(0)}}
-@keyframes fly{0%{left:0;opacity:0}12%,88%{opacity:1}100%{left:calc(100% - 26px);opacity:0}}
-@keyframes ring{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--pri) 45%,transparent)}100%{box-shadow:0 0 0 10px transparent}}
-@keyframes rip{to{transform:scale(2.8);opacity:0}}
-@keyframes bar{0%{transform:translateX(-100%)}100%{transform:translateX(350%)}}
-
-.pg{background:linear-gradient(90deg,#fff,#99f6e4,#c7d2fe,#fff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gshift 7s ease infinite}
-.lh{background-size:220% 220%;animation:gshift 14s ease infinite}
-.lh::before{animation:float 9s ease-in-out infinite}.lh::after{animation:float 11s ease-in-out infinite reverse}
-.lh h1{font-size:56px;font-weight:800;margin-bottom:4px;animation:up .6s backwards}
-.tag{font-size:19px;font-weight:600;margin:0 0 12px!important;animation:up .6s .08s backwards}
-.lh .lead{animation:up .6s .16s backwards;opacity:.88}
-.feat div{animation:up .55s backwards;transition:transform .2s,background .2s}
-.feat div:nth-child(1){animation-delay:.28s}.feat div:nth-child(2){animation-delay:.4s}.feat div:nth-child(3){animation-delay:.52s}
-.feat div:hover{transform:translateX(6px);background:rgba(255,255,255,.18)}
-.scene{width:100%;max-width:520px;height:auto;display:block;margin-top:22px;overflow:visible}
-.cloud{animation:drift 26s linear infinite}.cloud.c2{animation-duration:38s;animation-delay:-19s}
-.path{stroke-dasharray:7 7;animation:dash 4s linear infinite}
-.win{animation:twinkle 3s ease-in-out infinite}.win:nth-of-type(3n){animation-delay:-1s}.win:nth-of-type(4n){animation-delay:-2.1s}
-.dot{transform-box:fill-box;transform-origin:center;animation:ping 2s ease-out infinite}
-
-.lf{position:relative;overflow:hidden}
-.lf::before,.lf::after{content:"";position:absolute;width:320px;height:320px;border-radius:50%;filter:blur(70px);opacity:.28;animation:float 8s ease-in-out infinite;pointer-events:none}
-.lf::before{background:#14b8a6;top:-90px;right:-80px}.lf::after{background:#6366f1;bottom:-110px;left:-80px;animation-delay:-4s}
-.lbox{position:relative;z-index:1;animation:up .55s .1s backwards}
-
-.logo{position:relative;overflow:hidden}
-.logo::after{content:"";position:absolute;inset:0;width:45%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.65),transparent);animation:shine 4.5s ease-in-out infinite}
-.side .brand b{font-size:19px;font-weight:800;background:linear-gradient(90deg,var(--pri),#6366f1);-webkit-background-clip:text;background-clip:text;color:transparent}
-
-#nav button svg{transition:transform .2s}#nav button:hover svg{transform:scale(1.18) rotate(-6deg)}
-#nav button.on::before{animation:fade .4s}
-.nb{animation:pulse 1.8s infinite}
-
-main>.card,main>.hero,#pp>.card{animation:up .45s backwards}
-main>.card:last-child{animation-delay:.12s}
-.stat{animation:up .45s backwards;position:relative;overflow:hidden}
-.stat:nth-child(2){animation-delay:.06s}.stat:nth-child(3){animation-delay:.12s}.stat:nth-child(4){animation-delay:.18s}.stat:nth-child(5){animation-delay:.24s}.stat:nth-child(6){animation-delay:.3s}
-.stat::after{content:"";position:absolute;right:-28px;bottom:-38px;width:96px;height:96px;border-radius:50%;background:color-mix(in srgb,var(--c) 10%,transparent);transition:transform .35s}
-.stat:hover{box-shadow:0 10px 26px color-mix(in srgb,var(--c) 22%,transparent)}
-.stat:hover::after{transform:scale(1.9)}
-.stat:hover .si{transform:rotate(-9deg) scale(1.08)}.si{transition:transform .25s}
-
-.hero{background:linear-gradient(120deg,#0f766e,#0e7490 40%,#4f46e5 75%,#0f766e);background-size:250% 100%;animation:up .45s backwards,gshift 12s ease infinite!important;min-height:150px}
-.hero .art{position:absolute;right:180px;bottom:0;height:100%;width:380px;z-index:0;opacity:.9;pointer-events:none}
-.hero>div{z-index:1}
-
-.pipe i{transform-origin:left;animation:grow .9s cubic-bezier(.2,.8,.2,1) backwards}
-tbody tr{animation:up .35s backwards}
-tbody tr:nth-child(2){animation-delay:.04s}tbody tr:nth-child(3){animation-delay:.08s}tbody tr:nth-child(4){animation-delay:.12s}tbody tr:nth-child(5){animation-delay:.16s}tbody tr:nth-child(n+6){animation-delay:.2s}
-tr.cl td{transition:background .15s}
-.tile{animation:up .4s backwards}.tile:nth-child(2){animation-delay:.06s}.tile:nth-child(3){animation-delay:.12s}.tile:nth-child(n+4){animation-delay:.18s}
-.ti{transition:transform .25s,background .2s}.tile:hover:not(:disabled) .ti{transform:rotate(-10deg) scale(1.12)}
-.fs{animation:up .35s backwards}
-.drop:hover svg{animation:float .9s ease-in-out infinite}
-.empty svg{animation:float 3s ease-in-out infinite}
-.empty .art{width:190px;height:110px;opacity:1;color:var(--pri)}
-
-.stp.done::before,.stp.cur::before{transform-origin:left;animation:grow .5s backwards}
-.stp i{animation:pop .35s backwards}.stp:nth-child(2) i{animation-delay:.12s}.stp:nth-child(3) i{animation-delay:.24s}.stp:nth-child(4) i{animation-delay:.36s}
-.stp.cur i{animation:ring 1.5s ease-out infinite}
-.route{position:relative}
-.route>.ra:has(+.rd){flex:1;position:relative;height:30px;background:repeating-linear-gradient(90deg,var(--pri) 0 6px,transparent 6px 13px) center/100% 2px no-repeat}
-.route>.ra:has(+.rd) svg{position:absolute;top:2px;left:0;transform:rotate(45deg);animation:fly 3.2s ease-in-out infinite}
-.tl>div{animation:up .35s backwards}
-
-button.b,.tile,#nav button{-webkit-tap-highlight-color:transparent}
-button.b{position:relative;overflow:hidden}
-button.b:active:not(:disabled){transform:scale(.96)}
-.rp{position:absolute;border-radius:50%;background:currentColor;opacity:.3;transform:scale(0);animation:rip .6s ease-out forwards;pointer-events:none}
-
-#prog{position:fixed;top:0;left:0;right:0;height:3px;z-index:80;overflow:hidden;opacity:0;transition:opacity .25s;pointer-events:none}
-#prog.on{opacity:1}
-#prog::after{content:"";display:block;width:35%;height:100%;background:linear-gradient(90deg,transparent,#14b8a6,#6366f1);animation:bar 1.1s ease-in-out infinite}
-.load .spin{width:24px;height:24px;border-width:3px;border-right-color:#6366f1}
-#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:70}
-
-@keyframes mq{to{transform:translateX(-50%)}}
-.ntc{display:flex;align-items:stretch;overflow:hidden;margin-bottom:18px;border-radius:14px;background:#dc2626;color:#fff;box-shadow:0 8px 22px rgba(220,38,38,.32);animation:up .45s .08s backwards}
-.ntc b{display:flex;align-items:center;gap:9px;padding:18px 20px;background:#991b1b;font-size:15px;text-transform:uppercase;letter-spacing:.07em;flex:none;position:relative;z-index:1}
-.ntc b svg{animation:pulse 1.2s infinite}
-.mq{flex:1;overflow:hidden;display:flex;align-items:center;min-width:0}
-.mt{display:flex;flex:none;width:max-content;min-width:200%;animation:mq 14s linear infinite}
-.ntc:hover .mt{animation-play-state:paused}
-.mt>div{display:flex;flex:1 0 50%}
-.mt span{display:flex;flex:1 0 50%;align-items:center;justify-content:center;gap:12px;padding:0 24px;white-space:nowrap;font-weight:800;font-size:22px}
-@media(max-width:720px){.ntc b{padding:14px;font-size:0;gap:0}.mt span{font-size:18px}}
-@media(prefers-reduced-motion:reduce){.mt{width:100%;min-width:0}.mt>div:last-child,.mt span:not(:first-child){display:none}.mt span{white-space:normal;padding:14px}}
-@media(max-width:1150px){.hero .art{display:none}}
-@media(max-width:900px){.lh h1{font-size:38px}.scene{display:none}.tag{font-size:16px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.cloud,#fx{display:none}}
-
-/* ---------- request drawer: own scroll area, page behind locked ---------- */
-html.lock,html.lock body{overflow:hidden}
-#ov{overflow:hidden}
-#ov .md{display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:0;padding:0;overflow:hidden}
-#mb{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:24px 26px 40px}
-#ov .x{z-index:5}
-#ov.c .md{height:auto;min-height:0;max-height:calc(100vh - 94px);max-height:calc(100dvh - 94px)}
-#ov2{overscroll-behavior:contain}
-@media(max-width:720px){#mb{padding:20px 16px 40px}#ov.c .md{margin-top:20px;max-height:calc(100dvh - 44px)}}
+#boot{display:none;position:fixed;inset:0;z-index:50;background:var(--bg);flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--mut);font-weight:500}
+#boot .spin{width:34px;height:34px;border-width:3.5px}
+#boot a{font-size:12px;color:var(--pri);cursor:pointer;display:none;text-decoration:underline}
+.boot #login{display:none!important}.boot #boot{display:flex}
 </style>
+<script>try{if(sessionStorage.getItem('str_t'))document.documentElement.classList.add('boot')}catch(e){}</script>
 </head>
 <body>
+<div id="boot"><span class="spin"></span><div>Signing you in…</div><a id="bootx">Taking long? Sign in again</a></div>
 <div id="login">
   <div class="lh">
-    <div class="brand"><div class="logo"><img src="https://pristinepearl.github.io/Home/alt-logo.png" alt="Pristine Pearl" onerror="window.logoFail&&logoFail(this)"></div><div><b>Pristine Pearl Pharma</b><small>Pvt Ltd</small></div></div>
+    <div class="brand"><div class="logo"><img src="https://pristinepearl.github.io/Home/alt-logo.png" alt="Pristine Pearl" onerror="logoFail(this)"></div><div><b>Pristine Pearl Pharma</b><small>Pvt Ltd</small></div></div>
     <div>
-      <h1><span class="pg">Pearl Go</span></h1>
-      <p class="tag">Stay &amp; Travel Booking Portal</p>
-      <p class="lead">Raise travel, stay and room-rent requests, get them approved by your manager and see every booking in one place.</p>
+      <h1>Stay &amp; Travel<br>Booking Portal</h1>
+      <p>Raise travel, stay and room-rent requests, get them approved by your manager and see every booking in one place.</p>
       <div class="feat">
         <div data-ic="check">One-click approvals by e-mail or portal</div>
         <div data-ic="ticket">Tickets &amp; vouchers delivered to your inbox</div>
         <div data-ic="clock">Live status and a full audit trail</div>
       </div>
-      <svg class="scene" viewBox="0 0 520 210" aria-hidden="true">
-<g class="cloud" fill="#fff" opacity=".16"><path transform="translate(0 20)" d="M20 30a14 14 0 0 1 3-27 20 20 0 0 1 37 2 13 13 0 0 1 4 25z"/></g>
-<g class="cloud c2" fill="#fff" opacity=".11"><path transform="translate(0 66) scale(1.4)" d="M20 30a14 14 0 0 1 3-27 20 20 0 0 1 37 2 13 13 0 0 1 4 25z"/></g>
-<g fill="#fff" fill-opacity=".14"><rect x="36" y="132" width="60" height="68" rx="5"/><rect x="102" y="106" width="42" height="94" rx="5"/><rect x="386" y="118" width="60" height="82" rx="5"/><rect x="456" y="144" width="42" height="56" rx="5"/></g>
-<rect class="win" x="46" y="142" width="7" height="9" rx="1.5" fill="#fde68a"/><rect class="win" x="46" y="158" width="7" height="9" rx="1.5" fill="#fde68a"/><rect class="win" x="46" y="174" width="7" height="9" rx="1.5" fill="#fde68a"/><rect class="win" x="60" y="142" width="7" height="9" rx="1.5" fill="#fde68a"/><rect class="win" x="60" y="158" width="7" height="9" rx="1.5" fill="#fde68a"/><rect class="win" x="60" y="174" width="7" height="9" rx="1.5" fill="#fde68a"/><rect class="win" x="74" y="142" width="7" height="9" rx="1.5" fill="#fde68a"/><rect class="win" x="74" y="158" width="7" height="9" rx="1.5" fill="#fde68a"/><rect class="win" x="74" y="174" width="7" height="9" rx="1.5" fill="#fde68a"/><rect class="win" x="110" y="118" width="7" height="9" rx="1.5" fill="#fde68a"/><rect class="win" x="110" y="134" width="7" height="9" rx="1.5" fill="#fde68a"/><rect class="win" x="110" y="150" width="7" height="9" rx="1.5" fill="#fde68a"/><rect class="win" x="110" y="166" width="7" height="9" rx="1.5" fill="#fde68a"/><rect class="win" x="110" y="182" width="7" height="9" rx="1.5" fill="#fde68a"/><rect class="win" x="124" y="118" width="7" height="9" rx="1.5" fill="#fde68a"/><rect class="win" x="124" y="134" width="7" height="9" rx="1.5" fill="#fde68a"/><rect class="win" x="124" y="150" width="7" height="9" rx="1.5" fill="#fde68a"/><rect class="win" x="124" y="166" width="7" height="9" rx="1.5" fill="#fde68a"/><rect class="win" x="124" y="182" width="7" height="9" rx="1.5" fill="#fde68a"/><rect class="win" x="396" y="130" width="7" height="9" rx="1.5" fill="#fde68a"/><rect class="win" x="396" y="146" width="7" height="9" rx="1.5" fill="#fde68a"/><rect class="win" x="396" y="162" width="7" height="9" rx="1.5" fill="#fde68a"/><rect class="win" x="396" y="178" width="7" height="9" rx="1.5" fill="#fde68a"/><rect class="win" x="410" y="130" width="7" height="9" rx="1.5" fill="#fde68a"/><rect class="win" x="410" y="146" width="7" height="9" rx="1.5" fill="#fde68a"/><rect class="win" x="410" y="162" width="7" height="9" rx="1.5" fill="#fde68a"/><rect class="win" x="410" y="178" width="7" height="9" rx="1.5" fill="#fde68a"/><rect class="win" x="424" y="130" width="7" height="9" rx="1.5" fill="#fde68a"/><rect class="win" x="424" y="146" width="7" height="9" rx="1.5" fill="#fde68a"/><rect class="win" x="424" y="162" width="7" height="9" rx="1.5" fill="#fde68a"/><rect class="win" x="424" y="178" width="7" height="9" rx="1.5" fill="#fde68a"/><rect class="win" x="466" y="154" width="7" height="9" rx="1.5" fill="#fde68a"/><rect class="win" x="466" y="170" width="7" height="9" rx="1.5" fill="#fde68a"/><rect class="win" x="480" y="154" width="7" height="9" rx="1.5" fill="#fde68a"/><rect class="win" x="480" y="170" width="7" height="9" rx="1.5" fill="#fde68a"/>
-<path d="M8 200H512" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>
-<path id="fp" class="path" d="M66 128C150 -6 350 -6 416 112" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2"/>
-<g fill="#5eead4"><circle class="dot" cx="66" cy="128" r="6"/><circle cx="66" cy="128" r="5"/></g>
-<g fill="#fbbf24"><circle class="dot" cx="416" cy="112" r="6"/><circle cx="416" cy="112" r="5"/></g>
-<g><g transform="rotate(45) scale(1.5) translate(-12 -12)" fill="#fff"><path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></g><animateMotion dur="6s" repeatCount="indefinite" rotate="auto"><mpath href="#fp"/></animateMotion></g>
-</svg>
     </div>
     <small style="opacity:.7">&copy; Pristine Pearl Pharma Pvt Ltd</small>
   </div>
   <div class="lf"><div class="lbox">
-    <h2>Welcome to Pearl Go</h2>
+    <h2>Welcome back</h2>
     <p class="note" style="margin:0 0 18px">Sign in with your Employee ID to continue.</p>
-    <label>Employee ID<input id="lid" autocomplete="username" placeholder="EMP ID"></label><br>
+    <label>Employee ID<input id="lid" autocomplete="username" placeholder="e.g. 17518"></label><br>
     <label>Password<div class="pw"><input id="lpw" type="password" autocomplete="current-password" placeholder="Your password"><button type="button" class="eye" id="eye">Show</button></div></label>
     <div id="lerr" class="err"></div>
     <button class="b" id="lbtn" style="width:100%;justify-content:center;padding:11px">Sign in</button>
@@ -337,7 +220,7 @@ html.lock,html.lock body{overflow:hidden}
 
 <div id="app" class="hide">
   <aside class="side" id="side">
-    <div class="brand"><div class="logo"><img src="https://pristinepearl.github.io/Home/alt-logo.png" alt="Pristine Pearl" onerror="window.logoFail&&logoFail(this)"></div><div><b>Pearl Go</b><small>Pristine Pearl Pharma</small></div></div>
+    <div class="brand"><div class="logo"><img src="https://pristinepearl.github.io/Home/alt-logo.png" alt="Pristine Pearl" onerror="logoFail(this)"></div><div><b>Stay &amp; Travel</b><small>Pristine Pearl Pharma</small></div></div>
     <nav id="nav"></nav>
     <div class="sfoot"><div class="uc"><div class="av" id="uav"></div><div><b id="uname"></b><small id="udes"></small></div></div></div>
   </aside>
@@ -357,8 +240,6 @@ html.lock,html.lock body{overflow:hidden}
 <div id="ov" class="hide"><div class="md"><button class="x" onclick="closeM()" aria-label="Close">&times;</button><div id="mb"></div></div></div>
 <div id="ov2" class="hide"><div class="md s"><div id="mb2"></div></div></div>
 <div id="toast"></div>
-<div id="prog"></div>
-<canvas id="fx"></canvas>
 
 <script>
 const $=s=>document.querySelector(s);
@@ -387,7 +268,7 @@ const ic=(n,s)=>`<svg class="i" viewBox="0 0 24 24"${s?` style="width:${s}px;hei
 const GI={travel:'plane',stay:'bed',rent:'key'};
 document.querySelectorAll('[data-ic]').forEach(e=>e.insertAdjacentHTML('afterbegin',ic(e.dataset.ic)));
 
-function logoFail(i){const l=i.parentNode;if(!l)return;l.classList.add('fb');l.innerHTML=ic('plane')}
+function logoFail(i){const l=i.parentNode;l.classList.add('fb');l.innerHTML=ic('plane')}
 document.querySelectorAll('.logo img').forEach(i=>{if(i.complete&&!i.naturalWidth)logoFail(i)});
 let TOKEN=null,B=null,VIEW='',NR={},VID=0,OID=0,ADM=null,CUR=null,FORCE=false,DASH=null;
 try{TOKEN=sessionStorage.getItem('str_t')}catch(e){}
@@ -397,42 +278,22 @@ function setTheme(t){document.documentElement.setAttribute('data-theme',t);try{l
 {let t='light';try{t=localStorage.getItem('str_theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch(e){}setTheme(t)}
 $('#thbtn').onclick=()=>setTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');
 
-/* ---------- motion helpers ---------- */
-const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-let BUSY=0;const busy=d=>{BUSY+=d;$('#prog').classList.toggle('on',BUSY>0)};
-function countUp(){if(calm())return;document.querySelectorAll('#hs .stat b').forEach(e=>{const n=+e.textContent;if(!n)return;let t0;e.textContent='0';
-  const step=t=>{t0=t0||t;const k=Math.min(1,(t-t0)/800);e.textContent=Math.round(n*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)})}
-function confetti(){if(calm())return;const c=$('#fx'),x=c.getContext('2d'),W=c.width=innerWidth,H=c.height=innerHeight,col=['#14b8a6','#6366f1','#fbbf24','#f472b6','#22c55e'];
-  const P=Array.from({length:140},(_,i)=>({x:W/2,y:H*.62,vx:(Math.random()-.5)*15,vy:-Math.random()*15-4,s:5+Math.random()*6,a:Math.random()*6,c:col[i%5]}));
-  let f=0;cancelAnimationFrame(confetti.h);const draw=()=>{x.clearRect(0,0,W,H);if(++f>130)return;P.forEach(p=>{p.vy+=.35;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.a+=.2;x.save();x.globalAlpha=Math.min(1,(130-f)/35);x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});confetti.h=requestAnimationFrame(draw)};draw()}
-document.addEventListener('pointerdown',e=>{const b=e.target.closest('button.b');if(!b||b.disabled||calm())return;const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height),s=document.createElement('span');
-  s.className='rp';s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;b.appendChild(s);setTimeout(()=>s.remove(),650)});
-const PLANE=(x,y,k)=>`<g transform="translate(${x} ${y}) rotate(45) scale(${k}) translate(-12 -12)" fill="currentColor">${IC.plane}</g>`;
-const heroArt=()=>`<svg class="art" viewBox="0 0 380 150" preserveAspectRatio="xMaxYMax meet" aria-hidden="true" style="color:#fff">
- <circle cx="300" cy="150" r="86" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="2"/><ellipse cx="300" cy="150" rx="40" ry="86" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="2"/><path d="M222 116h156" stroke="#fff" stroke-opacity=".18" stroke-width="2"/>
- <path id="hp" class="path" d="M20 132C90 20 230 6 330 70" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>
- <circle class="dot" cx="330" cy="70" r="5" fill="#fbbf24"/><circle cx="330" cy="70" r="4" fill="#fbbf24"/>
- <g><g transform="rotate(45) scale(1.2) translate(-12 -12)" fill="#fff">${IC.plane}</g><animateMotion dur="5s" repeatCount="indefinite" rotate="auto"><mpath href="#hp"/></animateMotion></g></svg>`;
-const emptyArt=()=>`<svg class="art" viewBox="0 0 190 110" aria-hidden="true"><ellipse cx="95" cy="100" rx="62" ry="6" fill="currentColor" opacity=".12"/><rect x="62" y="38" width="66" height="54" rx="10" fill="currentColor" opacity=".18"/><path d="M80 38v-8a6 6 0 016-6h18a6 6 0 016 6v8M78 38v54M112 38v54" fill="none" stroke="currentColor" stroke-width="3"/><path class="path" d="M16 72C30 18 80 4 150 22" fill="none" stroke="currentColor" stroke-width="2" opacity=".55"/>${PLANE(164,27,1.1)}</svg>`;
-
 function toast(m,bad){const t=$('#toast');t.innerHTML=ic(bad?'alert':'check')+'<span>'+esc(m)+'</span>';t.className='show'+(bad?' bad':'');clearTimeout(toast.h);toast.h=setTimeout(()=>t.className='',3800)}
 /* >>> PASTE YOUR APPS SCRIPT WEB APP URL (ends with /exec) HERE <<< */
-const API_URL='https://script.google.com/macros/s/AKfycbwLcf7FzFUjAqoQ7Pi-41JWwEVYUC_f9iFVGCO6oIW4fQ3QTCdYGLneMvWnBTWxbvhG/exec';
+const API_URL='https://script.google.com/macros/s/AKfycbxVfUFc13Wn-z34UtUcNphbhk5rxN_yPB10S5XAGj-PdGkDwMEf5NgCOPRLP8hmjDCc/exec';
 async function call(action,p){
   let r;
-  busy(1);
   try{
     const res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:action,token:TOKEN,p:p||{}})});
     r=await res.json();
   }catch(e){throw new Error('Cannot reach the server. Check API_URL / deployment access ("Anyone") and your connection.')}
-  finally{busy(-1)}
   if(r&&r.ok)return r.data;
   if(r&&r.auth)logout(true);
   throw new Error(r&&r.error?r.error:'No response');
 }
 async function run(btn,fn){if(btn)btn.disabled=true;try{return await fn()}catch(e){toast(e.message,true)}finally{if(btn)btn.disabled=false}}
-function openM(h,cls){OID++;$('#mb').innerHTML=h;$('#ov').className=cls||'';$('#mb').scrollTop=0;document.documentElement.classList.add('lock')}
-function closeM(){OID++;FORCE=false;$('#ov').className='hide';$('#mb').innerHTML='';document.documentElement.classList.remove('lock')}
+function openM(h,cls){OID++;$('#mb').innerHTML=h;$('#ov').className=cls||''}
+function closeM(){OID++;FORCE=false;$('#ov').className='hide';$('#mb').innerHTML=''}
 function askText(title,required,okLabel){return new Promise(res=>{$('#mb2').innerHTML=`<h2>${esc(title)}</h2><textarea id="at" rows="4" placeholder="${required?'Required':'Optional'}"></textarea><div class="bar" style="margin:12px 0 0"><button class="b" id="atok">${okLabel||'Submit'}</button><button class="b g" id="atx">Cancel</button></div>`;
   $('#ov2').classList.remove('hide');$('#at').focus();const done=v=>{$('#ov2').classList.add('hide');res(v)};
   $('#atok').onclick=()=>{const v=$('#at').value.trim();if(required&&!v){toast('This field is required.',true);return}done(v)};$('#atx').onclick=()=>done(null)})}
@@ -455,7 +316,11 @@ async function start(){B=await call('bootstrap');$('#login').classList.add('hide
   $('#uav').textContent=$('#tavbtn').textContent=ini(B.user.name);$('#uname').textContent=B.user.name;$('#mname').textContent=`${B.user.name} (${B.user.id})`;$('#mmail').textContent=B.user.email||'';
   $('#udes').textContent=[B.user.designation,B.user.division,B.user.hq?'HQ '+B.user.hq:''].filter(Boolean).join(' · ')||B.user.id;
   buildNav();if(B.mustChange)pwForm(true);go('home')}
-if(TOKEN)start().catch(()=>logout());
+{const R=document.documentElement,done=()=>R.classList.remove('boot');
+  if(TOKEN){const t=setTimeout(()=>{const x=$('#bootx');if(x)x.style.display='inline'},12000);
+    $('#bootx').onclick=()=>{logout();done()};
+    start().catch(()=>logout()).finally(()=>{clearTimeout(t);done()})}
+  else done()}
 
 /* ---------- shell behaviour ---------- */
 const closeSide=()=>{$('#side').classList.remove('open');$('#scrim').classList.add('hide')};
@@ -465,38 +330,35 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#ov2')
 
 /* ---------- navigation ---------- */
 const TITLES={home:'Dashboard',mine:'My requests',new:'New request',approvals:'Pending my approval',team:'Team requests',booking:'Booking desk',all:'All requests',reports:'Reports',settings:'Settings'};
-function buildNav(){const r=B.roles,t=[['home','Dashboard','home']],w=[],m=[];if(!r.admin)t.push(['mine','My Requests','list'],['new','New Request','plus']);
+function buildNav(){const r=B.roles,t=[['home','Dashboard','home'],['mine','My Requests','list'],['new','New Request','plus']],w=[],m=[];
   if(r.approver)w.push(['approvals','Approvals','check']);if(r.manager)w.push(['team','Team Requests','users']);if(r.booking)w.push(['booking','Booking Desk','ticket']);
   if(r.admin||r.booking||r.viewer)m.push(['all','All Requests','globe'],['reports','Reports','chart']);if(r.admin)m.push(['settings','Settings','sliders']);
   const btn=x=>`<button data-v="${x[0]}">${ic(x[2])}<span>${x[1]}</span><em class="nb hide" id="nb_${x[0]}"></em></button>`;
   $('#nav').innerHTML=t.map(btn).join('')+(w.length?'<div class="nsep">Work queue</div>'+w.map(btn).join(''):'')+(m.length?'<div class="nsep">Insights &amp; admin</div>'+m.map(btn).join(''):'');
   $('#nav').onclick=e=>{const b=e.target.closest('button[data-v]');if(b){go(b.dataset.v);closeSide()}}}
-function go(v){if(B.roles.admin&&(v==='mine'||v==='new'))v='all';VIEW=v;VID++;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#ptitle').textContent=TITLES[v]||'';window.scrollTo(0,0);
+function go(v){VIEW=v;VID++;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#ptitle').textContent=TITLES[v]||'';window.scrollTo(0,0);
   if(v!=='home')loadDash().catch(()=>{});
   ({home:viewHome,mine:()=>listView('mine','My requests'),new:()=>viewNew(),approvals:()=>listView('approvals','Pending my approval'),team:()=>listView('team','Team requests'),
-   booking:()=>listView('booking','Booking desk'),all:()=>listView('all','All requests'),reports:viewReports,settings:()=>viewSettings('Portal')})[v]()}
-async function loadDash(){DASH=await call('dashboard');if(DASH.notice!==undefined&&DASH.notice!==B.notice){B.notice=DASH.notice;const w=$('#ntw');if(w)w.innerHTML=notice()}[['approvals',DASH.approvals],['booking',DASH.booking],['team',DASH.team&&DASH.team.total],['all',DASH.all&&DASH.all.total]].forEach(([k,n])=>{const e=$('#nb_'+k);if(!e)return;e.textContent=n;e.classList.toggle('hide',!n)});return DASH}
+   booking:()=>listView('booking','Booking desk'),all:()=>listView('all','All requests'),reports:viewReports,settings:()=>viewSettings('Employees')})[v]()}
+async function loadDash(){DASH=await call('dashboard');[['approvals',DASH.approvals],['booking',DASH.booking]].forEach(([k,n])=>{const e=$('#nb_'+k);if(!e)return;e.textContent=n;e.classList.toggle('hide',!n)});return DASH}
 
 /* ---------- dashboard ---------- */
-const DEFAULT_NOTICE='Raise Requests before 48 Hours';
-const notice=()=>{const t=B.notice===undefined?DEFAULT_NOTICE:B.notice;if(!t)return'';const g=`<div>${`<span>${ic('clock',24)} ${esc(t)}</span>`.repeat(2)}</div>`;return `<div class="ntc" role="note" aria-label="${esc(t)}"><b>${ic('alert',22)} Notice</b><div class="mq"><div class="mt" style="animation-duration:${Math.max(14,Math.round(t.length*.45))}s" aria-hidden="true">${g}${g}</div></div></div>`};
-async function viewHome(){const vid=VID,hr=new Date().getHours(),g=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening',adm=B.roles.admin,scope=adm?'all':'mine';
-  $('#main').innerHTML=`<div class="hero">${heroArt()}<div><h2>${g}, ${esc(String(B.user.name).split(' ')[0])}</h2><p>${adm?'Monitor every request, approval and booking in one place.':'Plan trips, book stays and track every approval in one place.'}</p></div>${adm?'':`<div class="bar" style="margin:0"><button class="b w" onclick="go('new')">${ic('plus')} New request</button></div>`}</div>
-  <div id="ntw">${notice()}</div><div id="hs" class="stats"></div><div id="pp"></div>
-  <div class="card"><div class="ch"><h2>Recent requests</h2><button class="b g sm" onclick="go('${scope}')">View all ${ic('arrow',14)}</button></div><div id="lt"><div class="load"><span class="spin"></span> Loading…</div></div></div>`;
-  await run(null,async()=>{const [d,rows]=await Promise.all([loadDash(),call('listRequests',{scope})]);if(vid!==VID||!$('#hs'))return;const m=d.mine;
-    const grp=(v,p,x)=>x?[[v,p+' requests',x.total,'list','#0f766e'],[v,p+' · in approval',x.awaiting,'clock','#d97706'],[v,p+' · pending booking',x.pending,'ticket','#2563eb'],[v,p+' · confirmed',x.confirmed,'check','#16a34a'],[v,p+' · rejected / cancelled',x.rejected,'x','#dc2626']]:[];
-    const T=adm?grp('all','All',d.all):[['mine','My requests',m.total,'list','#0f766e'],['mine','In approval',m.awaiting,'clock','#d97706'],['mine','Confirmed',m.confirmed,'check','#16a34a'],['mine','Needs your action',m.attention,'alert','#dc2626']];
+async function viewHome(){const vid=VID,hr=new Date().getHours(),g=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
+  $('#main').innerHTML=`<div class="hero"><div><h2>${g}, ${esc(String(B.user.name).split(' ')[0])}</h2><p>Plan trips, book stays and track every approval in one place.</p></div><div class="bar" style="margin:0"><button class="b w" onclick="go('new')">${ic('plus')} New request</button></div></div>
+  ${B.notice?`<div class="notice">${ic('alert',13)} <span>${esc(B.notice)}</span></div>`:''}
+  <div id="hs" class="stats"></div><div id="pp"></div>
+  <div class="card"><div class="ch"><h2>Recent requests</h2><button class="b g sm" onclick="go('mine')">View all ${ic('arrow',14)}</button></div><div id="lt"><div class="load"><span class="spin"></span> Loading…</div></div></div>`;
+  await run(null,async()=>{const [d,rows]=await Promise.all([loadDash(),call('listRequests',{scope:'mine'})]);if(vid!==VID||!$('#hs'))return;const m=d.mine;
+    const T=[['mine','My requests',m.total,'list','#0f766e'],['mine','In approval',m.awaiting,'clock','#d97706'],['mine','Confirmed',m.confirmed,'check','#16a34a'],['mine','Needs your action',m.attention,'alert','#dc2626']];
     if(B.roles.approver)T.push(['approvals','Awaiting my approval',d.approvals,'check','#2563eb']);if(B.roles.booking)T.push(['booking','Booking queue',d.booking,'ticket','#7c3aed']);
-    if(B.roles.manager)T.push(...grp('team','Team',d.team));
     $('#hs').innerHTML=T.map(t=>`<button class="stat" style="--c:${t[4]}" onclick="go('${t[0]}')"><div class="si">${ic(t[3])}</div><div><b>${t[2]}</b><span class="l">${t[1]}</span></div></button>`).join('');
-    countUp();$('#pp').innerHTML=pipeline(rows,adm?'Request pipeline':'My request pipeline');$('#lt').innerHTML=reqTable(rows.slice(0,6),scope)})}
-function pipeline(rows,title){if(!rows.length)return'';const G=[['Draft',['Draft'],'#94a3b8'],['In approval',['Awaiting Approval','Clarification Requested'],'#d97706'],['Booking',['Pending Booking','Booking in Progress','Modification Requested'],'#2563eb'],['Confirmed',['Confirmed','Booking Modified','Closed'],'#16a34a'],['Rejected / cancelled',['Rejected','Cancelled'],'#dc2626']];
+    $('#pp').innerHTML=pipeline(rows);$('#lt').innerHTML=reqTable(rows.slice(0,6),'mine')})}
+function pipeline(rows){if(!rows.length)return'';const G=[['Draft',['Draft'],'#94a3b8'],['In approval',['Awaiting Approval','Clarification Requested'],'#d97706'],['Booking',['Pending Booking','Booking in Progress','Modification Requested'],'#2563eb'],['Confirmed',['Confirmed','Booking Modified','Closed'],'#16a34a'],['Rejected / cancelled',['Rejected','Cancelled'],'#dc2626']];
   const c=G.map(g=>[g[0],rows.filter(r=>g[1].indexOf(r.status)>=0).length,g[2]]).filter(x=>x[1]);
-  return `<div class="card"><div class="ch" style="margin-bottom:4px"><h2>${title}</h2><span class="note">${rows.length} request(s)</span></div><div class="pipe">${c.map(x=>`<i title="${x[0]}: ${x[1]}" style="width:${x[1]*100/rows.length}%;background:${x[2]}"></i>`).join('')}</div><div class="leg">${c.map(x=>`<span style="--c:${x[2]}">${x[0]} <b>${x[1]}</b></span>`).join('')}</div></div>`}
+  return `<div class="card"><div class="ch" style="margin-bottom:4px"><h2>My request pipeline</h2><span class="note">${rows.length} request(s)</span></div><div class="pipe">${c.map(x=>`<i title="${x[0]}: ${x[1]}" style="width:${x[1]*100/rows.length}%;background:${x[2]}"></i>`).join('')}</div><div class="leg">${c.map(x=>`<span style="--c:${x[2]}">${x[0]} <b>${x[1]}</b></span>`).join('')}</div></div>`}
 
 /* ---------- lists ---------- */
-function reqTable(rows,scope){if(!rows.length)return `<div class="empty">${emptyArt()}<p>No requests found.</p></div>`;const last=scope==='approvals'||scope==='all'?'Approver / age':'Raised by';
+function reqTable(rows,scope){if(!rows.length)return `<div class="empty">${ic('list')}<p>No requests found.</p></div>`;const last=scope==='approvals'||scope==='all'?'Approver / age':'Raised by';
   return `<div class="tw"><table class="rt"><thead><tr><th>Request</th><th>Category</th><th>Employee</th><th>Route</th><th>Date(s)</th><th>Status</th><th>${last}</th></tr></thead><tbody>${rows.map(r=>`<tr class="cl" onclick="openReq('${r.id}')"><td data-label="Request"><span><b>${r.id}</b>${r.urgent?'<span class="urg">URGENT</span>':''}<br><span class="note">${fd(r.created)}</span></span></td><td data-label="Category">${esc(r.type)}</td><td data-label="Employee"><span>${esc(r.ben)}<br><span class="note">${esc(r.benId)} · ${esc(r.division)}</span></span></td><td data-label="Route"><span class="route-c">${r.origin?esc(r.origin)+' '+ic('arrow')+' ':''}${esc(r.dest)}</span></td><td data-label="Date(s)">${fd(r.from)}${r.to?' → '+fd(r.to):''}</td><td data-label="Status">${badge(r.status)}</td><td data-label="${last}">${scope==='approvals'||scope==='all'?esc(r.approver)+(r.approver?`<br><span class="note">${r.ageHrs} h</span>`:''):esc(r.by)}</td></tr>`).join('')}</tbody></table></div>`}
 function listView(scope,title){const vid=VID;$('#main').innerHTML=`<div class="card"><div class="ch"><h2>${title}</h2>${scope==='mine'?`<button class="b" onclick="go('new')">${ic('plus')} New request</button>`:''}</div>
   <div class="bar"><div class="sw">${ic('search')}<input id="lq" placeholder="Search ID / name / place"></div><select id="ls"><option value="">All statuses</option>${B.statuses.map(s=>`<option>${s}</option>`).join('')}</select><button class="b" id="lgo">Search</button></div><div id="lt"><div class="load"><span class="spin"></span> Loading…</div></div></div>`;
@@ -544,7 +406,7 @@ function renderForm(){if(!NR.types||!$('#ty'))return;const t=NR.types.find(x=>x.
   $('#formBox').innerHTML=h;dropWire('fl');$('#sb').onclick=()=>save(false);if($('#sd'))$('#sd').onclick=()=>save(true)}
 async function save(draft){const btn=draft?$('#sd'):$('#sb');await run(btn,async()=>{const fs=NR.type.groups.reduce((a,g)=>a.concat(B.groups[g].fields),[]);
   const r=await call('saveRequest',{id:NR.id,forSelf:NR.self,beneficiaryId:NR.benId,onBehalfReason:($('#rr')||{}).value||'',typeId:NR.type.TypeID,purpose:$('#pu').value,details:collect(fs,'f_'),files:await readFiles($('#fl')),draft});
-  toast(draft?'Draft saved: '+r.id:'Submitted: '+r.id+' ('+r.status+')');if(!draft)confetti();NR={};go('mine')})}
+  toast(draft?'Draft saved: '+r.id:'Submitted: '+r.id+' ('+r.status+')');NR={};go('mine')})}
 
 /* ---------- request detail ---------- */
 async function openReq(id){openM(`<div class="load"><span class="spin"></span> Loading…</div>`);await run(null,async()=>{const my=OID,d=await call('getRequest',{id});if(my!==OID)return;renderReq(d)}).then(()=>{if($('#mb').textContent.trim()==='Loading…')closeM()})}
@@ -578,12 +440,12 @@ function renderReq(d){const r=d.req,p=d.perms,D=d.details,tIcon=d.groups.length>
   h+='</div>';
   h+=`<details class="sec"><summary>Audit trail (${d.audit.length})</summary><div class="tl" style="margin-top:10px">`+d.audit.map(a=>`<div><b>${esc(a.action)}</b> <small>${fdt(a.at)} · ${esc(a.user)} (${esc(a.role)})</small>${a.from||a.to?`<br><small>${esc(a.from)}${a.from&&a.to?' → ':''}${esc(a.to).slice(0,160)}</small>`:''}${a.remarks?'<br>'+esc(a.remarks):''}</div>`).join('')+'</div></details>';
   openM(h);CUR=d}
-async function decide(id,dec){const rm=$('#rmk').value.trim();if(dec!=='APPROVED'&&!rm){toast('Remarks are required.',true);return}await run(null,async()=>{await call('decide',{id,decision:dec,remarks:rm});toast('Decision recorded.');if(dec==='APPROVED')confetti();closeM();go(VIEW)})}
+async function decide(id,dec){const rm=$('#rmk').value.trim();if(dec!=='APPROVED'&&!rm){toast('Remarks are required.',true);return}await run(null,async()=>{await call('decide',{id,decision:dec,remarks:rm});toast('Decision recorded.');closeM();go(VIEW)})}
 async function editReq(id){await run(null,async()=>{const d=await call('getRequest',{id});closeM();$('#nav').querySelectorAll('button').forEach(b=>b.classList.remove('on'));viewNew(d)})}
 async function cancelReq(id){const r=await askText('Reason for cancellation',true,'Cancel request');if(r)await run(null,async()=>{await call('cancelRequest',{id,reason:r});toast('Cancelled.');closeM();go(VIEW)})}
 async function modReq(id){const r=await askText('Describe the change required',true);if(r)await run(null,async()=>{await call('requestModification',{id,remarks:r});toast('Modification requested.');closeM();go(VIEW)})}
 async function closeReq(id){const r=await askText('Closing remarks (optional)',false,'Close');if(r!==null)await run(null,async()=>{await call('closeRequest',{id,remarks:r});toast('Closed.');closeM();go(VIEW)})}
-async function confirmB(id){const r=await askText('Remarks for the confirmation e-mail (optional)',false,'Confirm');if(r!==null)await run(null,async()=>{await call('confirmBooking',{id,remarks:r});toast('Booking confirmed and e-mail sent.');confetti();closeM();go(VIEW)})}
+async function confirmB(id){const r=await askText('Remarks for the confirmation e-mail (optional)',false,'Confirm');if(r!==null)await run(null,async()=>{await call('confirmBooking',{id,remarks:r});toast('Booking confirmed and e-mail sent.');closeM();go(VIEW)})}
 async function dlFile(id){await run(null,async()=>{const f=await call('getFile',{id}),bin=atob(f.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u],{type:f.mime}));a.download=f.name;document.body.appendChild(a);a.click();a.remove()})}
 
@@ -604,32 +466,18 @@ function viewReports(){const k=[['REGISTER','Request register'],['AGEING','Pendi
   let last=null;$('#rrun').onclick=()=>run($('#rrun'),async()=>{last=await call('report',{kind:$('#rk').value,from:$('#rfrom').value,to:$('#rto').value,status:$('#rst').value,q:$('#rsq').value});
     if(!$('#rt'))return;$('#rt').innerHTML=`<p class="note" style="margin:0 0 8px">${last.rows.length} row(s)</p><div class="tw"><table><thead><tr>${last.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${last.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`});
   $('#rcsv').onclick=()=>{if(!last){toast('Run the report first.',true);return}const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',t='﻿'+[last.cols].concat(last.rows).map(r=>r.map(q).join(',')).join('\r\n');
-    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download='PearlGo_'+$('#rk').value+'_'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove()};
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download='STR_'+$('#rk').value+'_'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove()};
   $('#rrun').click()}
 
 /* ---------- admin settings ---------- */
-const ASH=['Portal','Employees','RequestTypeMaster','RequestPermissions','CCSettings','Roles','Settings'];
-const segHtml=on=>`<div class="seg">${ASH.map(s=>`<button class="${s===on?'on':''}" onclick="viewSettings('${s}')">${s==='Portal'?'Notice &amp; CC':s}</button>`).join('')}</div>`;
-async function viewPortal(){const vid=VID;await run(null,async()=>{const d=await call('getPortal');if(vid!==VID)return;let cc=d.fixedCc.slice();
-  $('#main').innerHTML=`<div class="card"><div class="ch"><h2>Administrator settings</h2></div>${segHtml('Portal')}
-  <div class="fs"><h3>${ic('alert')} Dashboard notice</h3><label>Notice text (shown running on everyone's dashboard)<textarea id="ntx" rows="2" maxlength="200" placeholder="Type the notice">${esc(d.notice)}</textarea></label>
-  <div class="bar" style="margin:12px 0 0"><button class="b" id="ntsave">${ic('check',16)} Publish notice</button><button class="b g" id="ntdel">Remove notice</button></div></div>
-  <div class="fs"><h3>${ic('users')} Fixed CC e-mails</h3><p class="note" style="margin-top:0">These addresses are copied on every portal e-mail.</p><div id="ccl"></div>
-  <div class="bar" style="margin:12px 0 0"><div class="sw">${ic('plus')}<input id="ccin" type="email" placeholder="Enter e-mail ID"></div><button class="b" id="ccadd">Add</button></div></div></div>`;
-  const draw=()=>{$('#ccl').innerHTML=cc.map((m,i)=>`<span class="chip" data-i="${i}" title="Remove">${esc(m)} ${ic('x',14)}</span>`).join('')||'<span class="note">No fixed CC added yet.</span>'};draw();
-  const saveN=(btn,t)=>run(btn,async()=>{const r=await call('savePortal',{notice:t});B.notice=r.notice;if($('#ntx'))$('#ntx').value=r.notice;toast(r.notice?'Notice published.':'Notice removed.')});
-  $('#ntsave').onclick=()=>saveN($('#ntsave'),$('#ntx').value);$('#ntdel').onclick=()=>saveN($('#ntdel'),'');
-  const saveC=(list,msg)=>run($('#ccadd'),async()=>{const r=await call('savePortal',{fixedCc:list});cc=r.fixedCc;if($('#ccl'))draw();toast(msg);return true});
-  const add=async()=>{const v=$('#ccin').value.trim();if(!v||$('#ccadd').disabled)return;if(!/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(v)){toast('Enter a valid e-mail ID.',true);return}if(cc.some(x=>x.toLowerCase()===v.toLowerCase())){toast('Already added.',true);return}if(await saveC(cc.concat(v),'CC added.')&&$('#ccin'))$('#ccin').value=''};
-  $('#ccadd').onclick=add;$('#ccin').addEventListener('keydown',e=>{if(e.key==='Enter')add()});
-  $('#ccl').onclick=e=>{const c=e.target.closest('[data-i]');if(c&&!$('#ccadd').disabled)saveC(cc.filter((x,i)=>i!==+c.dataset.i),'CC removed.')}})}
-async function viewSettings(sheet){if(sheet==='Portal')return viewPortal();const vid=VID;await run(null,async()=>{const d=await call('adminList',{sheet});if(vid!==VID||!$('#main'))return;ADM={sheet,d};
-  $('#main').innerHTML=`<div class="card"><div class="ch"><h2>Administrator settings</h2></div>${segHtml(sheet)}
+const ASH=['Employees','RequestTypeMaster','RequestPermissions','CCSettings','Roles','Settings'];
+async function viewSettings(sheet){const vid=VID;await run(null,async()=>{const d=await call('adminList',{sheet});if(vid!==VID||!$('#main'))return;ADM={sheet,d};
+  $('#main').innerHTML=`<div class="card"><div class="ch"><h2>Administrator settings</h2></div><div class="seg">${ASH.map(s=>`<button class="${s===sheet?'on':''}" onclick="viewSettings('${s}')">${s}</button>`).join('')}</div>
   <div class="bar">${sheet==='Employees'?`<button class="b ok" onclick="impForm()">${ic('upload',16)} Import employees</button>`:''}<button class="b g" onclick="resetPw()">${ic('lock',16)} Reset a user's password</button><button class="b g" onclick="runRem(this)">${ic('clock',16)} Run reminders / e-mail replies</button>${d.readonly?'':`<button class="b" onclick="admForm()">${ic('plus',16)} Add row</button>`}</div>
   ${sheet==='Employees'?'<p class="note">This is the employee master. Login uses Employee ID. Enter the reporting manager\'s Employee ID in RMID — RMName / RMEmail fill automatically. Set Active = N for leavers (do not delete).</p>':''}
   ${sheet==='RequestPermissions'?'<p class="note">ScopeType: EMPLOYEE · DESIGNATION · DEPARTMENT · DIVISION · HQ · ALL (ScopeValue comma-separated or *). Most specific rule wins; a deny wins a tie. No rule = not allowed. ApprovalRoute e.g. RM, RM>RM2, EMP:1234.</p>':''}
   ${sheet==='Roles'?'<p class="note">Roles: ADMIN · BOOKING_ADMIN · VIEWER (Scope: ALL or division names) · ALT_APPROVER (Scope: approver Employee ID) · DELEGATED_CREATOR (Scope: ALL, Employee ID or division).</p>':''}
-  ${sheet==='CCSettings'?'<p class="note">Scope: GLOBAL · CATEGORY (Key = TypeID) · DIVISION (Key = division name). Admin(s), the employee\'s RM and the fixed CC e-mails (Notice &amp; CC tab) are always copied in addition.</p>':''}
+  ${sheet==='CCSettings'?'<p class="note">Scope: GLOBAL · CATEGORY (Key = TypeID) · DIVISION (Key = division name). Admin(s), the employee\'s RM and the 2 fixed IDs in Code.gs are always copied in addition.</p>':''}
   <div class="bar"><div class="sw">${ic('search')}<input id="adf" placeholder="Filter rows…" oninput="admFilter()"></div></div><div class="tw"><table><thead><tr>${d.cols.map(c=>`<th>${c}</th>`).join('')}${d.readonly?'':'<th></th>'}</tr></thead><tbody>${d.rows.map((r,i)=>`<tr>${d.cols.map(c=>`<td>${esc(r[c])}</td>`).join('')}${d.readonly?'':`<td style="white-space:nowrap"><button class="b g sm" onclick="admForm(${i})">Edit</button> <button class="b r sm" onclick="admDel(${i})">Del</button></td>`}</tr>`).join('')}</tbody></table></div></div>`})}
 function admForm(i){const {sheet,d}=ADM,r=i==null?{}:d.rows[i];
   openM(`<h2>${i==null?'Add':'Edit'} – ${sheet}</h2><div class="row">${d.cols.map(c=>`<label>${c}<input id="ad_${c}" value="${esc(r[c])}" ${(sheet==='Employees'&&(['RMName','RMEmail','LastSync'].includes(c)||(c==='EmployeeID'&&i!=null)))?'disabled':''} ${sheet==='Employees'&&c==='Active'?'placeholder="Y or N"':''}></label>`).join('')}</div>${sheet==='RequestTypeMaster'?`<p class="note">FieldGroups: ${d.fieldGroups.join(', ')} (comma-separated)</p>`:''}<div class="bar" style="margin:16px 0 0"><button class="b" id="adok">Save</button></div>`);
