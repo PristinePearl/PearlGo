@@ -301,6 +301,27 @@ html.lock,html.lock body{overflow:hidden}
 #boot .spin{width:34px;height:34px;border-width:3.5px}
 #boot a{font-size:12px;color:var(--pri);cursor:pointer;display:none;text-decoration:underline}
 .boot #login{display:none!important}.boot #boot{display:flex}
+/* ---------- attachment preview ---------- */
+.chip .cdl{border:0;background:none;color:inherit;cursor:pointer;display:inline-flex;padding:2px 0 2px 8px;margin-left:2px;border-left:1px solid color-mix(in srgb,var(--pri) 30%,transparent)}
+.chip:hover .cdl,.chip:hover small{color:inherit}
+#pv{position:fixed;inset:0;z-index:40;background:rgba(15,23,42,.94);display:flex;flex-direction:column}
+#pv.hide{display:none}
+.pvh{display:flex;align-items:center;gap:8px;padding:10px 14px;color:#fff}
+.pvh b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.pvh button{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;border-radius:8px;min-width:36px;height:34px;padding:0 10px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;font:600 12px Inter,sans-serif}
+#pvb{flex:1;overflow:auto;padding:12px;text-align:center;color:#fff;overscroll-behavior:contain}
+#pvb img{max-width:100%;max-height:100%;object-fit:contain}
+#pvb.zoom img{max-width:none;max-height:none;width:200%;cursor:zoom-out}
+#pvb:not(.zoom) img{cursor:zoom-in}
+#pvb canvas{display:block;margin:0 auto 12px;background:#fff;height:auto}
+#pvb iframe{width:100%;height:100%;border:0;background:#fff;border-radius:8px}
+#pvb .sheet{background:#fff;color:#0f172a;border-radius:8px;overflow:auto;max-height:100%;text-align:left}
+#pvb .sheet table{border-collapse:collapse;font-size:12px}
+#pvb .sheet td{border:1px solid #e2e8f0;padding:4px 8px;white-space:nowrap;color:#0f172a}
+#pvb .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+#pvb .tabs button{border:0;border-radius:6px;padding:5px 12px;cursor:pointer;background:rgba(255,255,255,.18);color:#fff}
+#pvb .tabs button.on{background:#fff;color:#0f172a}
+#pvb pre{background:#fff;color:#0f172a;text-align:left;padding:14px;border-radius:8px;white-space:pre-wrap;word-break:break-word;margin:0}
 </style>
 <script>try{if(localStorage.getItem('str_t')||sessionStorage.getItem('str_t')||(JSON.parse(localStorage.getItem('str_cred'))||{}).p)document.documentElement.classList.add('boot')}catch(e){}</script>
 </head>
@@ -364,6 +385,7 @@ html.lock,html.lock body{overflow:hidden}
   </div>
 </div>
 <div id="ov" class="hide"><div class="md"><button class="x" onclick="closeM()" aria-label="Close">&times;</button><div id="mb"></div></div></div>
+<div id="pv" class="hide" role="dialog" aria-modal="true" aria-label="Attachment preview"><div class="pvh"><b id="pvn"></b><button id="pvout" class="hide">Zoom −</button><button id="pvin" class="hide">Zoom +</button><button id="pvdl">Download</button><button id="pvx" aria-label="Close preview">&times;</button></div><div id="pvb"></div></div>
 <div id="ov2" class="hide"><div class="md s"><div id="mb2"></div></div></div>
 <div id="toast"></div>
 <div id="prog"></div>
@@ -387,6 +409,7 @@ const IC={
  map:'<path d="M1 6v16l7-4 8 4 7-4V2l-7 4-8-4-7 4zM8 2v16M16 6v16"/>',moon:'<path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/>',
  sun:'<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/>',
  menu:'<path d="M3 12h18M3 6h18M3 18h18"/>',lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/>',
+ eye:'<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>',
  logout:'<path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/>',search:'<circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/>',
  download:'<path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>',upload:'<path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
  clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',alert:'<path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0zM12 9v4M12 17h.01"/>',
@@ -477,7 +500,7 @@ $('#eye').onclick=()=>{const p=$('#lpw'),s=p.type==='password';p.type=s?'text':'
 $('#outbtn').onclick=()=>{const c=getCred();if(c)setCred(c.id,'');logout()};
 $('#pwbtn').onclick=()=>pwForm(false);
 function fillLogin(){const c=getCred();$('#lid').value=c?c.id:$('#lid').value;$('#lpw').value=c?c.pw:''}
-function logout(expired){setToken(null);B=null;$('#app').classList.add('hide');$('#login').classList.remove('hide');closeM();fillLogin();if(expired)$('#lerr').textContent='Session expired. Please sign in again.'}
+function logout(expired){setToken(null);B=null;pvClose();FILES.clear();$('#app').classList.add('hide');$('#login').classList.remove('hide');closeM();fillLogin();if(expired)$('#lerr').textContent='Session expired. Please sign in again.'}
 function pwForm(force){openM(`<h2>${force?'Set a new password':'Change password'}</h2><label>Current password<input id="p0" type="password"></label><br><label>New password (min 6)<input id="p1" type="password"></label><br><label>Confirm new password<input id="p2" type="password"></label><br><button class="b" id="pwok">Save password</button>`,'c');
   FORCE=!!force;if(force)document.querySelector('#ov .x').classList.add('hide');else document.querySelector('#ov .x').classList.remove('hide');
   $('#pwok').onclick=()=>run($('#pwok'),async()=>{if($('#p1').value!==$('#p2').value)throw new Error('Passwords do not match.');const np=$('#p1').value;await call('changePassword',{oldPw:$('#p0').value,newPw:np});const c=getCred();if(c&&c.pw&&c.id.toLowerCase()===String(B.user.id).toLowerCase())setCred(c.id,np);closeM();B.mustChange=false;toast('Password changed.')})}
@@ -498,7 +521,7 @@ async function start(){B=await call('bootstrap');$('#login').classList.add('hide
 const closeSide=()=>{$('#side').classList.remove('open');$('#scrim').classList.add('hide')};
 $('#burger').onclick=()=>{$('#side').classList.add('open');$('#scrim').classList.remove('hide')};$('#scrim').onclick=closeSide;
 $('#tavbtn').onclick=e=>{e.stopPropagation();$('#umenu').classList.toggle('open')};document.addEventListener('click',()=>$('#umenu').classList.remove('open'));
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#ov2').classList.contains('hide')){$('#atx')&&$('#atx').click()}else if(!$('#ov').classList.contains('hide')&&!FORCE)closeM();closeSide();$('#umenu').classList.remove('open')});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#pv').classList.contains('hide')){pvClose();return}if(!$('#ov2').classList.contains('hide')){$('#atx')&&$('#atx').click()}else if(!$('#ov').classList.contains('hide')&&!FORCE)closeM();closeSide();$('#umenu').classList.remove('open')});
 
 /* ---------- navigation ---------- */
 const TITLES={home:'Dashboard',mine:'My requests',new:'New request',approvals:'Pending my approval',team:'Team requests',booking:'Booking desk',all:'All requests',reports:'Reports',settings:'Settings'};
@@ -596,7 +619,7 @@ const SI={'Draft':0,'Awaiting Approval':1,'Clarification Requested':1,'Rejected'
 function stepper(s){if(s==='Cancelled')return `<div class="banner bad">${ic('x')} This request was cancelled</div>`;const i=SI[s]==null?0:SI[s],bad=s==='Rejected';
   return `<div class="steps">${['Request','Approval','Booking','Confirmed'].map((l,k)=>`<div class="stp ${k<i?'done':k===i?(bad?'bad':'cur'):''}"><i>${k<i?'✓':bad&&k===i?'!':k+1}</i>${l}</div>`).join('')}</div>`}
 function renderReq(d){const r=d.req,p=d.perms,D=d.details,tIcon=d.groups.length>1?'map':(GI[d.groups[0]]||'file');
-  const dl=a=>`<span class="chip" onclick="dlFile('${a.id}')">${ic('download',14)} ${esc(a.name)} <small>${a.kb} KB</small></span>`;
+  const dl=a=>`<span class="chip" title="Preview" onclick="pvFile('${a.id}')">${ic('eye',14)} ${esc(a.name)} <small>${a.kb} KB</small><button class="cdl" title="Download" aria-label="Download" onclick="event.stopPropagation();dlFile('${a.id}')">${ic('download',14)}</button></span>`;
   const fieldsHtml=d.groups.map(g=>`<div class="sec"><h3>${ic(GI[g]||'file')} ${B.groups[g].title}</h3><div class="kv">${B.groups[g].fields.filter(f=>D[f.k]).map(f=>`<div>${f.l}</div><div>${esc(f.t==='date'?fd(D[f.k]):f.t==='time'?T12(D[f.k]):f.k.match(/Amount|deposit/i)?'₹ '+inr(D[f.k]):D[f.k])}</div>`).join('')}</div></div>`).join('');
   const route=(D.from||D.to)?`<div class="route"><div class="pt"><small>From</small><b>${esc(D.from||'—')}</b></div><div class="ra">${ic('plane',26)}</div><div class="pt rd"><small>To</small><b>${esc(D.to||r.dest||'—')}</b></div></div>`
     :(r.dest?`<div class="route"><div class="ra">${ic('pin',24)}</div><div class="pt"><small>Location</small><b>${esc(r.dest)}</b></div><div class="pt rd"><small>Dates</small><b>${fd(r.from)}${r.to?' → '+fd(r.to):''}</b></div></div>`:'');
@@ -628,8 +651,46 @@ async function cancelReq(id){const r=await askText('Reason for cancellation',tru
 async function modReq(id){const r=await askText('Describe the change required',true);if(r)await run(null,async()=>{await call('requestModification',{id,remarks:r});toast('Modification requested.');closeM();go(VIEW)})}
 async function closeReq(id){const r=await askText('Closing remarks (optional)',false,'Close');if(r!==null)await run(null,async()=>{await call('closeRequest',{id,remarks:r});toast('Closed.');closeM();go(VIEW)})}
 async function confirmB(id){const r=await askText('Remarks for the confirmation e-mail (optional)',false,'Confirm');if(r!==null)await run(null,async()=>{await call('confirmBooking',{id,remarks:r});toast('Booking confirmed and e-mail sent.');confetti();closeM();go(VIEW)})}
-async function dlFile(id){await run(null,async()=>{const f=await call('getFile',{id}),bin=atob(f.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u],{type:f.mime}));a.download=f.name;document.body.appendChild(a);a.click();a.remove()})}
+const FILES=new Map();
+async function getF(id){let f=FILES.get(id);if(f)return f;f=await call('getFile',{id});const bin=atob(f.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  f={name:f.name,mime:f.mime||'application/octet-stream',u};FILES.set(id,f);if(FILES.size>8)FILES.delete(FILES.keys().next().value);return f}
+function saveF(f){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([f.u],{type:f.mime}));a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+async function dlFile(id){await run(null,async()=>saveF(await getF(id)))}
+
+/* ---------- attachment preview ---------- */
+const LIB={pdf:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',pdfw:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
+  xlsx:'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js',docx:'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js'};
+const loaded={};
+function lib(src){return loaded[src]||(loaded[src]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>{delete loaded[src];s.remove();rej(new Error('Viewer could not load. Check your connection or use Download.'))};document.head.appendChild(s)}))}
+let PV=0,PVF=null,PDF=null,ZOOM=1,PVURL='';
+function pvClose(){PV++;PVF=null;if(PDF){PDF.destroy();PDF=null}if(PVURL){URL.revokeObjectURL(PVURL);PVURL=''}$('#pv').classList.add('hide');$('#pvb').innerHTML='';$('#pvb').className=''}
+async function pvFile(id){pvClose();const me=PV,box=$('#pvb');$('#pv').classList.remove('hide');$('#pvn').textContent='Loading…';box.innerHTML='<span class="spin"></span>';
+  $('#pvin').classList.add('hide');$('#pvout').classList.add('hide');$('#pvdl').classList.add('hide');
+  try{const f=await getF(id);if(me!==PV)return;PVF=f;$('#pvn').textContent=f.name;$('#pvdl').classList.remove('hide');await pvShow(f,me)}
+  catch(e){if(me===PV)box.innerHTML='<p>'+esc(e.message)+'</p>'}}
+async function pvShow(f,me){const box=$('#pvb'),ext=(f.name.split('.').pop()||'').toLowerCase(),m=f.mime.toLowerCase(),live=()=>me===PV;
+  if(/^(png|jpe?g|gif|webp|bmp)$/.test(ext)||/^image\/(png|jpeg|gif|webp|bmp)$/.test(m)){PVURL=URL.createObjectURL(new Blob([f.u],{type:/^image\//.test(m)?m:'image/'+ext.replace('jpg','jpeg')}));
+    box.innerHTML='<img alt="">';const i=box.firstChild;i.src=PVURL;i.onclick=()=>box.classList.toggle('zoom');i.onerror=()=>box.innerHTML='<p>This image cannot be displayed. Use Download.</p>';return}
+  if(ext==='pdf'||m==='application/pdf'){await lib(LIB.pdf);if(!live())return;pdfjsLib.GlobalWorkerOptions.workerSrc=LIB.pdfw;
+    const doc=await pdfjsLib.getDocument({data:f.u.slice(),isEvalSupported:false}).promise;if(!live()){doc.destroy();return}PDF=doc;ZOOM=1;$('#pvin').classList.remove('hide');$('#pvout').classList.remove('hide');return pdfDraw(me)}
+  if(/^(xlsx|xls|xlsm|csv)$/.test(ext)){await lib(LIB.xlsx);if(!live())return;const wb=XLSX.read(f.u,{type:'array',cellDates:false});
+    box.innerHTML='<div class="tabs"></div><div class="sheet"></div>';const tabs=box.firstChild,out=box.lastChild;
+    const show=n=>{const rows=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:''});
+      out.innerHTML='<table>'+rows.slice(0,1000).map(r=>'<tr>'+r.map(c=>'<td>'+esc(String(c))+'</td>').join('')+'</tr>').join('')+'</table>'+(rows.length>1000?'<p style="color:#0f172a;padding:8px">First 1000 rows shown. Download for the full file.</p>':'');
+      [...tabs.children].forEach(b=>b.classList.toggle('on',b.textContent===n))};
+    wb.SheetNames.forEach(n=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>show(n);tabs.appendChild(b)});show(wb.SheetNames[0]);return}
+  if(ext==='docx'){await lib(LIB.docx);if(!live())return;const res=await mammoth.convertToHtml({arrayBuffer:f.u.slice().buffer});if(!live())return;
+    const fr=document.createElement('iframe');fr.setAttribute('sandbox','');fr.srcdoc='<meta charset="utf-8"><style>body{font:14px/1.5 Arial,sans-serif;padding:20px}img{max-width:100%}table{border-collapse:collapse}td{border:1px solid #ccc;padding:4px}</style>'+res.value;box.innerHTML='';box.appendChild(fr);return}
+  if(/^(txt|log|json|eml)$/.test(ext)||m==='text/plain'){box.innerHTML='<pre></pre>';box.firstChild.textContent=new TextDecoder().decode(f.u);return}
+  box.innerHTML='<p>Preview is not available for this file type. Use Download.</p>'}
+async function pdfDraw(me){const box=$('#pvb'),doc=PDF,z=ZOOM,seq=pdfDraw.n=(pdfDraw.n||0)+1,ok=()=>me===PV&&seq===pdfDraw.n;box.innerHTML='';
+  const wide=Math.min(box.clientWidth-24,900),dpr=Math.min(devicePixelRatio||1,2),max=Math.min(doc.numPages,30);
+  for(let n=1;n<=max;n++){const pg=await doc.getPage(n);if(!ok())return;const w=wide*z,vp=pg.getViewport({scale:w/pg.getViewport({scale:1}).width*dpr}),c=document.createElement('canvas');
+    c.width=vp.width;c.height=vp.height;c.style.width=w+'px';box.appendChild(c);await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;if(!ok())return}
+  if(doc.numPages>max)box.insertAdjacentHTML('beforeend','<p>First '+max+' pages shown. Download for the full file.</p>')}
+const pdfZoom=d=>{if(!PDF)return;ZOOM=Math.min(3,Math.max(.5,ZOOM+d));const me=PV;pdfDraw(me).catch(e=>{if(me===PV)toast(e.message,true)})};
+$('#pvin').onclick=()=>pdfZoom(.25);$('#pvout').onclick=()=>pdfZoom(-.25);
+$('#pvx').onclick=pvClose;$('#pvdl').onclick=()=>PVF&&saveF(PVF);
 
 /* ---------- booking entry ---------- */
 function bookForm(seg,bid){const d=CUR,ex=bid?d.bookings.find(b=>b.id===bid):null,v=ex?ex.details:{};
