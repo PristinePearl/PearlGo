@@ -285,6 +285,16 @@ button.b:active:not(:disabled){transform:scale(.96)}
 @media(max-width:1150px){.hero .art{display:none}}
 @media(max-width:900px){.lh h1{font-size:38px}.scene{display:none}.tag{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.cloud,#fx{display:none}}
+
+/* ---------- request drawer: own scroll area, page behind locked ---------- */
+html.lock,html.lock body{overflow:hidden}
+#ov{overflow:hidden}
+#ov .md{display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:0;padding:0;overflow:hidden}
+#mb{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:24px 26px 40px}
+#ov .x{z-index:5}
+#ov.c .md{height:auto;min-height:0;max-height:calc(100vh - 94px);max-height:calc(100dvh - 94px)}
+#ov2{overscroll-behavior:contain}
+@media(max-width:720px){#mb{padding:20px 16px 40px}#ov.c .md{margin-top:20px;max-height:calc(100dvh - 44px)}}
 </style>
 </head>
 <body>
@@ -421,8 +431,8 @@ async function call(action,p){
   throw new Error(r&&r.error?r.error:'No response');
 }
 async function run(btn,fn){if(btn)btn.disabled=true;try{return await fn()}catch(e){toast(e.message,true)}finally{if(btn)btn.disabled=false}}
-function openM(h,cls){OID++;$('#mb').innerHTML=h;$('#ov').className=cls||''}
-function closeM(){OID++;FORCE=false;$('#ov').className='hide';$('#mb').innerHTML=''}
+function openM(h,cls){OID++;$('#mb').innerHTML=h;$('#ov').className=cls||'';$('#mb').scrollTop=0;document.documentElement.classList.add('lock')}
+function closeM(){OID++;FORCE=false;$('#ov').className='hide';$('#mb').innerHTML='';document.documentElement.classList.remove('lock')}
 function askText(title,required,okLabel){return new Promise(res=>{$('#mb2').innerHTML=`<h2>${esc(title)}</h2><textarea id="at" rows="4" placeholder="${required?'Required':'Optional'}"></textarea><div class="bar" style="margin:12px 0 0"><button class="b" id="atok">${okLabel||'Submit'}</button><button class="b g" id="atx">Cancel</button></div>`;
   $('#ov2').classList.remove('hide');$('#at').focus();const done=v=>{$('#ov2').classList.add('hide');res(v)};
   $('#atok').onclick=()=>{const v=$('#at').value.trim();if(required&&!v){toast('This field is required.',true);return}done(v)};$('#atx').onclick=()=>done(null)})}
