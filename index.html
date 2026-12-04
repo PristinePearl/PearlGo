@@ -407,7 +407,7 @@ const emptyArt=()=>`<svg class="art" viewBox="0 0 190 110" aria-hidden="true"><e
 
 function toast(m,bad){const t=$('#toast');t.innerHTML=ic(bad?'alert':'check')+'<span>'+esc(m)+'</span>';t.className='show'+(bad?' bad':'');clearTimeout(toast.h);toast.h=setTimeout(()=>t.className='',3800)}
 /* >>> PASTE YOUR APPS SCRIPT WEB APP URL (ends with /exec) HERE <<< */
-const API_URL='https://script.google.com/macros/s/AKfycbxVfUFc13Wn-z34UtUcNphbhk5rxN_yPB10S5XAGj-PdGkDwMEf5NgCOPRLP8hmjDCc/exec';
+const API_URL='https://script.google.com/macros/s/AKfycbwLcf7FzFUjAqoQ7Pi-41JWwEVYUC_f9iFVGCO6oIW4fQ3QTCdYGLneMvWnBTWxbvhG/exec';
 async function call(action,p){
   let r;
   busy(1);
