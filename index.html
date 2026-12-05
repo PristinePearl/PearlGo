@@ -506,7 +506,7 @@ function pwForm(force){openM(`<h2>${force?'Set a new password':'Change password'
   $('#pwok').onclick=()=>run($('#pwok'),async()=>{if($('#p1').value!==$('#p2').value)throw new Error('Passwords do not match.');const np=$('#p1').value;await call('changePassword',{oldPw:$('#p0').value,newPw:np});const c=getCred();if(c&&c.pw&&c.id.toLowerCase()===String(B.user.id).toLowerCase())setCred(c.id,np);closeM();B.mustChange=false;toast('Password changed.')})}
 async function start(){B=await call('bootstrap');$('#login').classList.add('hide');$('#app').classList.remove('hide');
   $('#uav').textContent=$('#tavbtn').textContent=ini(B.user.name);$('#uname').textContent=B.user.name;$('#mname').textContent=`${B.user.name} (${B.user.id})`;$('#mmail').textContent=B.user.email||'';
-  $('#udes').textContent=[B.user.designation,B.user.division,B.user.hq?'HQ '+B.user.hq:''].filter(Boolean).join(' · ')||B.user.id;
+  $('#udes').textContent=[B.roles.readOnly?'View only':'',B.user.designation,B.user.division,B.user.hq?'HQ '+B.user.hq:''].filter(Boolean).join(' · ')||B.user.id;
   buildNav();if(B.mustChange)pwForm(true);go('home')}
 {const R=document.documentElement,done=()=>R.classList.remove('boot'),c=getCred();
   fillLogin();
@@ -712,15 +712,29 @@ function viewReports(){const k=[['REGISTER','Request register'],['AGEING','Pendi
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download='PearlGo_'+$('#rk').value+'_'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove()};
   $('#rrun').click()}
 
+/* ---------- room rent access ---------- */
+async function viewRent(){const vid=VID;await run(null,async()=>{const d=await call('rentList');if(vid!==VID||!$('#main'))return;const ro=d.readonly;RENT=d.users;
+  $('#main').innerHTML=`<div class="card"><div class="ch"><h2>Administrator settings${ro?' (view only)':''}</h2></div>${segHtml('Rent')}
+  <p class="note">Only the employees listed here can raise Room Rent requests (plus anyone covered by a group rule, shown below if any).</p>
+  ${d.broad.length?`<p class="err">Room rent is also open through group rules: ${d.broad.map(esc).join(' · ')}. To restrict it to listed users, delete those rows in Settings › RequestPermissions.</p>`:''}
+  ${ro?'':`<div class="fs"><h3>${ic('plus')} Give access</h3><div class="row"><label>Employee ID(s)<input id="rn_ids" placeholder="e.g. 1001, 1002"></label><label>Rent ceiling ₹ (optional)<input id="rn_lim" type="number" min="0"></label><label>Valid from (optional)<input id="rn_from" type="date"></label><label>Valid to (optional)<input id="rn_to" type="date"></label></div>
+  <div class="bar" style="margin:12px 0 0"><button class="b" id="rn_ok">${ic('check',16)} Save access</button></div><p class="note" style="margin-bottom:0">Saving an employee already listed replaces their ceiling and dates.</p></div>`}
+  <div class="tw"><table><thead><tr><th>Employee</th><th>Division / HQ</th><th>Rent ceiling</th><th>Valid</th><th>State</th>${ro?'':'<th></th>'}</tr></thead><tbody>${d.users.map((u,i)=>`<tr><td>${esc(u.name)}<br><span class="note">${esc(u.id)}</span></td><td>${esc([u.division,u.hq].filter(Boolean).join(' / '))}</td><td>${u.limit?'₹ '+inr(u.limit):'No limit'}</td><td>${u.from?fd(u.from):'—'} → ${u.to?fd(u.to):'open'}</td><td>${esc(u.state)}</td>${ro?'':`<td style="white-space:nowrap"><button class="b g sm" onclick="rentEdit(${i})">Edit</button> <button class="b r sm" onclick="rentDel(${i})">Remove</button></td>`}</tr>`).join('')||`<tr><td colspan="6">No users have room rent access yet.</td></tr>`}</tbody></table></div></div>`;
+  if(!ro)$('#rn_ok').onclick=()=>run($('#rn_ok'),async()=>{await call('rentGrant',{empIds:$('#rn_ids').value,limit:$('#rn_lim').value,from:$('#rn_from').value,to:$('#rn_to').value});toast('Room rent access saved.');viewRent()})})}
+function rentEdit(i){const u=RENT[i];$('#rn_ids').value=u.id;$('#rn_lim').value=u.limit;$('#rn_from').value=u.from;$('#rn_to').value=u.to;$('#rn_ids').scrollIntoView({behavior:'smooth',block:'center'})}
+async function rentDel(i){const u=RENT[i],ok=await askText('Type REMOVE to withdraw room rent access for '+u.name,true,'Remove');if(ok!=='REMOVE')return;await run(null,async()=>{await call('rentRevoke',{empId:u.id});toast('Access removed.');viewRent()})}
+let RENT=[];
+
 /* ---------- admin settings ---------- */
-const ASH=['Portal','Employees','RequestTypeMaster','RequestPermissions','CCSettings','Roles','Settings'];
-const segHtml=on=>`<div class="seg">${ASH.map(s=>`<button class="${s===on?'on':''}" onclick="viewSettings('${s}')">${s==='Portal'?'Notice &amp; CC':s}</button>`).join('')}</div>`;
+const ASH=['Portal','Rent','Employees','RequestTypeMaster','RequestPermissions','CCSettings','Roles','Settings'];
+const segHtml=on=>`<div class="seg">${ASH.map(s=>`<button class="${s===on?'on':''}" onclick="viewSettings('${s}')">${s==='Portal'?'Notice &amp; CC':s==='Rent'?'Room Rent Access':s}</button>`).join('')}</div>`;
 async function viewPortal(){const vid=VID;await run(null,async()=>{const d=await call('getPortal');if(vid!==VID)return;let cc=d.fixedCc.slice();
   $('#main').innerHTML=`<div class="card"><div class="ch"><h2>Administrator settings</h2></div>${segHtml('Portal')}
-  <div class="fs"><h3>${ic('alert')} Dashboard notice</h3><label>Notice text (shown running on everyone's dashboard)<textarea id="ntx" rows="2" maxlength="200" placeholder="Type the notice">${esc(d.notice)}</textarea></label>
+  ${B.roles.readOnly?`<div class="fs"><h3>${ic('alert')} Dashboard notice</h3><p>${esc(d.notice)||'<span class="note">No notice</span>'}</p></div><div class="fs"><h3>${ic('users')} Fixed CC e-mails</h3><p>${d.fixedCc.map(esc).join('<br>')||'<span class="note">None</span>'}</p></div></div>`:`<div class="fs"><h3>${ic('alert')} Dashboard notice</h3><label>Notice text (shown running on everyone's dashboard)<textarea id="ntx" rows="2" maxlength="200" placeholder="Type the notice">${esc(d.notice)}</textarea></label>
   <div class="bar" style="margin:12px 0 0"><button class="b" id="ntsave">${ic('check',16)} Publish notice</button><button class="b g" id="ntdel">Remove notice</button></div></div>
   <div class="fs"><h3>${ic('users')} Fixed CC e-mails</h3><p class="note" style="margin-top:0">These addresses are copied on every portal e-mail.</p><div id="ccl"></div>
-  <div class="bar" style="margin:12px 0 0"><div class="sw">${ic('plus')}<input id="ccin" type="email" placeholder="Enter e-mail ID"></div><button class="b" id="ccadd">Add</button></div></div></div>`;
+  <div class="bar" style="margin:12px 0 0"><div class="sw">${ic('plus')}<input id="ccin" type="email" placeholder="Enter e-mail ID"></div><button class="b" id="ccadd">Add</button></div></div></div>`}`;
+  if(B.roles.readOnly)return;
   const draw=()=>{$('#ccl').innerHTML=cc.map((m,i)=>`<span class="chip" data-i="${i}" title="Remove">${esc(m)} ${ic('x',14)}</span>`).join('')||'<span class="note">No fixed CC added yet.</span>'};draw();
   const saveN=(btn,t)=>run(btn,async()=>{const r=await call('savePortal',{notice:t});B.notice=r.notice;if($('#ntx'))$('#ntx').value=r.notice;toast(r.notice?'Notice published.':'Notice removed.')});
   $('#ntsave').onclick=()=>saveN($('#ntsave'),$('#ntx').value);$('#ntdel').onclick=()=>saveN($('#ntdel'),'');
@@ -728,12 +742,12 @@ async function viewPortal(){const vid=VID;await run(null,async()=>{const d=await
   const add=async()=>{const v=$('#ccin').value.trim();if(!v||$('#ccadd').disabled)return;if(!/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(v)){toast('Enter a valid e-mail ID.',true);return}if(cc.some(x=>x.toLowerCase()===v.toLowerCase())){toast('Already added.',true);return}if(await saveC(cc.concat(v),'CC added.')&&$('#ccin'))$('#ccin').value=''};
   $('#ccadd').onclick=add;$('#ccin').addEventListener('keydown',e=>{if(e.key==='Enter')add()});
   $('#ccl').onclick=e=>{const c=e.target.closest('[data-i]');if(c&&!$('#ccadd').disabled)saveC(cc.filter((x,i)=>i!==+c.dataset.i),'CC removed.')}})}
-async function viewSettings(sheet){if(sheet==='Portal')return viewPortal();const vid=VID;await run(null,async()=>{const d=await call('adminList',{sheet});if(vid!==VID||!$('#main'))return;ADM={sheet,d};
-  $('#main').innerHTML=`<div class="card"><div class="ch"><h2>Administrator settings</h2></div>${segHtml(sheet)}
-  <div class="bar">${sheet==='Employees'?`<button class="b ok" onclick="impForm()">${ic('upload',16)} Import employees</button>`:''}<button class="b g" onclick="resetPw()">${ic('lock',16)} Reset a user's password</button><button class="b g" onclick="runRem(this)">${ic('clock',16)} Run reminders / e-mail replies</button>${d.readonly?'':`<button class="b" onclick="admForm()">${ic('plus',16)} Add row</button>`}</div>
+async function viewSettings(sheet){if(sheet==='Portal')return viewPortal();if(sheet==='Rent')return viewRent();const vid=VID;await run(null,async()=>{const d=await call('adminList',{sheet});if(vid!==VID||!$('#main'))return;ADM={sheet,d};
+  $('#main').innerHTML=`<div class="card"><div class="ch"><h2>Administrator settings${d.readonly?' (view only)':''}</h2></div>${segHtml(sheet)}
+  ${d.readonly?'':`<div class="bar">${sheet==='Employees'?`<button class="b ok" onclick="impForm()">${ic('upload',16)} Import employees</button>`:''}<button class="b g" onclick="resetPw()">${ic('lock',16)} Reset a user's password</button><button class="b g" onclick="runRem(this)">${ic('clock',16)} Run reminders / e-mail replies</button><button class="b" onclick="admForm()">${ic('plus',16)} Add row</button></div>`}
   ${sheet==='Employees'?'<p class="note">This is the employee master. Login uses Employee ID. Enter the reporting manager\'s Employee ID in RMID — RMName / RMEmail fill automatically. Set Active = N for leavers (do not delete).</p>':''}
   ${sheet==='RequestPermissions'?'<p class="note">ScopeType: EMPLOYEE · DESIGNATION · DEPARTMENT · DIVISION · HQ · ALL (ScopeValue comma-separated or *). Most specific rule wins; a deny wins a tie. No rule = not allowed. ApprovalRoute e.g. RM, RM>RM2, EMP:1234.</p>':''}
-  ${sheet==='Roles'?'<p class="note">Roles: ADMIN · BOOKING_ADMIN · VIEWER (Scope: ALL or division names) · ALT_APPROVER (Scope: approver Employee ID) · DELEGATED_CREATOR (Scope: ALL, Employee ID or division).</p>':''}
+  ${sheet==='Roles'?'<p class="note">Roles: ADMIN · VIEW_ADMIN (sees everything, no actions) · BOOKING_ADMIN · VIEWER (Scope: ALL or division names) · ALT_APPROVER (Scope: approver Employee ID) · DELEGATED_CREATOR (Scope: ALL, Employee ID or division).</p>':''}
   ${sheet==='CCSettings'?'<p class="note">Scope: GLOBAL · CATEGORY (Key = TypeID) · DIVISION (Key = division name). Admin(s), the employee\'s RM and the fixed CC e-mails (Notice &amp; CC tab) are always copied in addition.</p>':''}
   <div class="bar"><div class="sw">${ic('search')}<input id="adf" placeholder="Filter rows…" oninput="admFilter()"></div></div><div class="tw"><table><thead><tr>${d.cols.map(c=>`<th>${c}</th>`).join('')}${d.readonly?'':'<th></th>'}</tr></thead><tbody>${d.rows.map((r,i)=>`<tr>${d.cols.map(c=>`<td>${esc(r[c])}</td>`).join('')}${d.readonly?'':`<td style="white-space:nowrap"><button class="b g sm" onclick="admForm(${i})">Edit</button> <button class="b r sm" onclick="admDel(${i})">Del</button></td>`}</tr>`).join('')}</tbody></table></div></div>`})}
 function admForm(i){const {sheet,d}=ADM,r=i==null?{}:d.rows[i];
