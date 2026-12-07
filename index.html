@@ -366,6 +366,8 @@ html.lock,html.lock body{overflow:hidden}
 #pr table.gt td{border-bottom:1px solid #e2e8f0;padding:4px 7px;vertical-align:top;background:none}
 #pr tr{break-inside:avoid}#pr .sec2{break-inside:avoid}
 #pr .dec{font-weight:700}
+#pr table.gt td.nw{white-space:nowrap}
+#pr .att{flex-wrap:wrap;row-gap:0}#pr .att small{flex-basis:100%;padding-left:24px}
 #pr .attw{display:flex;gap:14px;align-items:flex-start}
 #pr .attl{flex:1;min-width:0}
 #pr .att{display:flex;align-items:center;gap:8px;border:1px solid #e2e8f0;border-radius:8px;padding:5px 9px;margin-bottom:5px}
@@ -526,6 +528,8 @@ const emptyArt=()=>`<svg class="art" viewBox="0 0 190 110" aria-hidden="true"><e
 
 function toast(m,bad){const t=$('#toast');t.innerHTML=ic(bad?'alert':'check')+'<span>'+esc(m)+'</span>';t.className='show'+(bad?' bad':'');clearTimeout(toast.h);toast.h=setTimeout(()=>t.className='',3800)}
 /* >>> PASTE YOUR APPS SCRIPT WEB APP URL (ends with /exec) HERE <<< */
+/* public address of this portal (same as PORTAL_URL in Code.gs) - used in the QR code of the printed summary */
+const PORTAL_URL='https://pristinepearl.github.io/PearlGo/';
 const API_URL='https://script.google.com/macros/s/AKfycbwLcf7FzFUjAqoQ7Pi-41JWwEVYUC_f9iFVGCO6oIW4fQ3QTCdYGLneMvWnBTWxbvhG/exec';
 async function post(action,p){
   busy(1);
@@ -721,7 +725,7 @@ function renderReq(d){const r=d.req,p=d.perms,D=d.details,tIcon=d.groups.length>
 async function printReq(){const d=CUR;if(!d)return;const r=d.req,D=d.details,kv=(a,b)=>`<tr><td>${a}</td><td>${b}</td></tr>`,
   val=(f,v)=>esc(f.t==='date'?fd(v):f.t==='time'?T12(v):f.k.match(/Amount|deposit/i)?'₹ '+inr(v):v),
   col=x=>/^(Confirmed|Closed|Booking Modified)$/.test(x)?'#16a34a':/^(Rejected|Cancelled)$/.test(x)?'#dc2626':/^(Pending Booking|Booking in Progress|Modification Requested)$/.test(x)?'#2563eb':/^(Awaiting Approval|Clarification Requested)$/.test(x)?'#d97706':'#334155';
-  let qr='';const link=location.href.split('#')[0].split('?')[0]+'#'+r.id;
+  let qr='';const link=PORTAL_URL+'#'+r.id;
   try{await lib(LIB.qr);const q=qrcode(0,'M');q.addData(link);q.make();qr=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){}
   /* progress strip (SVG) */
   const names=['Request','Approval','Booking','Confirmed'],cx=[60,220,380,540],cancelled=r.status==='Cancelled',bad=r.status==='Rejected',cur=SI[r.status]==null?0:SI[r.status];
@@ -740,7 +744,7 @@ async function printReq(){const d=CUR;if(!d)return;const r=d.req,D=d.details,kv=
   const leg=(t,dt,tm,pf,cl)=>dt?`<div class="lgx ${cl}"><small>${t}</small><b>${fd(dt)}${tm?' · '+T12(tm):''}</b>${pf?`<i>${esc(pf)}</i>`:''}</div>`:'';
   const legs=(D.from||D.to)&&(D.journeyDate||D.returnDate)?`<div class="legs">${leg('Onward journey',D.journeyDate,D.journeyTime,D.travelPref,'')}${leg('Return journey',D.returnDate,D.returnTime,D.returnPref,'rt')}</div>`:'';
   const grp=d.groups.map(g=>{const rows=B.groups[g].fields.filter(f=>D[f.k]).map(f=>kv(f.l,val(f,D[f.k]))).join('');return rows?`<div class="sec2"><h3>${ic(GI[g]||'file')} ${B.groups[g].title}</h3><table class="kvt">${rows}</table></div>`:''}).join('');
-  const ap=d.approvals.length?`<table class="gt"><thead><tr><th>Level</th><th>Approver</th><th>Decision</th><th>Date &amp; channel</th><th>Remarks</th></tr></thead><tbody>${d.approvals.map(a=>`<tr><td>${+a.level+1}</td><td>${esc(a.approver)}</td><td class="dec" style="color:${/Approved/.test(a.decision)?'#16a34a':/Reject|Cancel/.test(a.decision)?'#dc2626':'#d97706'}">${esc(a.decision)}</td><td>${a.at?fdt(a.at)+'<br><span style="color:#334155">'+esc(a.channel)+'</span>':''}</td><td>${esc(a.remarks)}</td></tr>`).join('')}</tbody></table>`:'<p style="color:#334155;margin:0">No approval activity yet.</p>';
+  const ap=d.approvals.length?`<table class="gt"><thead><tr><th style="width:8%">Level</th><th style="width:26%">Approver</th><th style="width:16%">Decision</th><th style="width:22%">Date &amp; time</th><th>Remarks</th></tr></thead><tbody>${d.approvals.map(a=>`<tr><td>${+a.level+1}</td><td>${esc(a.approver)}</td><td class="dec nw" style="color:${/Approved/.test(a.decision)?'#16a34a':/Reject|Cancel/.test(a.decision)?'#dc2626':'#d97706'}">${esc(a.decision)}</td><td class="nw">${a.at?fdt(a.at):''}</td><td>${esc(a.remarks)}</td></tr>`).join('')}</tbody></table>`:'<p style="color:#334155;margin:0">No approval activity yet.</p>';
   const bk=d.bookings.map(b=>`<h4>${ic(GI[b.segment.toLowerCase()]||'ticket',14)} ${b.segment} <span style="font-weight:400;color:#334155">· ${fdt(b.at)}</span></h4><table class="kvt">${B.bookingFields[b.segment].filter(f=>b.details[f.k]).map(f=>kv(f.l,val(f,b.details[f.k]))).join('')}${b.remarks?kv('Remarks',esc(b.remarks)):''}</table>`).join('')||'<p style="color:#334155;margin:0">Not booked yet.</p>';
   const segOf=id=>{const b=d.bookings.find(x=>x.id===id);return b?b.segment:''};
   const files=d.attachments.map(a=>`<div class="att">${ic('file',16)}<span>${esc(a.name)}</span><small>${a.cat==='BOOKING'?'Booking'+(segOf(a.bookingId)?' · '+segOf(a.bookingId):''):'Request'} · ${a.kb} KB</small></div>`).join('')||'<p style="color:#334155;margin:0">No documents attached.</p>';
@@ -750,8 +754,9 @@ async function printReq(){const d=CUR;if(!d)return;const r=d.req,D=d.details,kv=
    <div class="rid"><h2>${esc(r.id)}</h2><span class="pill" style="background:${col(r.status)}">${esc(r.status)}</span>${r.urgent?'<span class="urg">URGENT</span>':''}</div></div>
   ${stepper}${route}${legs}
   <div class="g2"><div><div class="sec2"><h3>${ic('users')} Request information</h3><table class="kvt">${kv('Category',esc(r.type))}${kv('Employee',esc(r.ben)+' ('+esc(r.benId)+')')}${kv('Department',esc(r.dept||'—'))}${kv('Division / HQ',esc(r.division)+' · HQ '+esc(r.hq))}${kv('Submitted by',esc(r.by)+(r.onBehalf?' (on behalf'+(r.onBehalfReason?': '+esc(r.onBehalfReason):'')+')':''))}${kv('Reporting manager',esc(r.rm))}${kv('Created',fdt(r.created))}${kv('Purpose',esc(r.purpose))}${kv('Approval chain',r.chain.map(esc).join(' → ')||'—')}${r.cancelReason?kv('Cancel reason',esc(r.cancelReason)):''}</table></div></div><div>${grp}</div></div>
-  <div class="g2"><div class="sec2"><h3>${ic('check')} Approval history</h3>${ap}</div><div class="sec2"><h3>${ic('ticket')} Booking details</h3>${bk}</div></div>
-  <div class="sec2"><h3>${ic('file')} Attachments</h3><div class="attw"><div class="attl">${files}</div>${qr?`<div class="qrb"><div class="qr">${qr}</div><b>Scan to open</b><small>Opens ${esc(r.id)} in Pearl Go. Sign in to view or download the attachments.</small></div>`:''}</div></div>
+  <div class="sec2"><h3>${ic('check')} Approval history</h3>${ap}</div>
+  <div class="g2"><div class="sec2"><h3>${ic('ticket')} Booking details</h3>${bk}</div>
+  <div class="sec2"><h3>${ic('file')} Attachments</h3><div class="attw"><div class="attl">${files}</div>${qr?`<div class="qrb"><div class="qr">${qr}</div><b>Scan to open</b><small>Opens ${esc(r.id)} in Pearl Go. Sign in to view or download the attachments.</small></div>`:''}</div></div></div>
   <div class="pf"><span>Printed by ${esc(B.user.name)} (${esc(B.user.id)}) · ${esc(new Date().toLocaleString('en-IN'))}</span><span>Pristine Pearl Pharma Pvt Ltd · Pearl Go</span></div></div></div>`;
   const imgs=[...document.querySelectorAll('#pr img')];await Promise.all(imgs.map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,2500)})));
   const pr=$('#pr'),zz=pr.querySelector('.zz');pr.classList.add('m');const avail=272*3.7795,h=zz.scrollHeight;if(h>avail)zz.style.zoom=Math.max(.5,avail/h*.97);pr.classList.remove('m');
