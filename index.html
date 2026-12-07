@@ -322,6 +322,28 @@ html.lock,html.lock body{overflow:hidden}
 #pvb .tabs button{border:0;border-radius:6px;padding:5px 12px;cursor:pointer;background:rgba(255,255,255,.18);color:#fff}
 #pvb .tabs button.on{background:#fff;color:#0f172a}
 #pvb pre{background:#fff;color:#0f172a;text-align:left;padding:14px;border-radius:8px;white-space:pre-wrap;word-break:break-word;margin:0}
+/* ---------- print summary ---------- */
+#pr{display:none}
+@media print{
+  @page{margin:14mm}
+  html.lock,html.lock body{overflow:visible!important}
+  body>*:not(#pr){display:none!important}
+  body{background:#fff!important}
+  #pr{display:block!important;color:#000;background:#fff;font:12px/1.5 Inter,Arial,sans-serif}
+  #pr .ph{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #0f766e;padding-bottom:8px;margin-bottom:12px}
+  #pr .ph b{font-size:17px;color:#0f766e;display:block}#pr .ph span{font-size:11px;color:#555}
+  #pr h2{font-size:16px;margin:0 0 2px;color:#000}
+  #pr h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#0f766e;border-bottom:1px solid #ccc;padding-bottom:3px;margin:14px 0 6px;display:block}
+  #pr h4{margin:8px 0 4px;font-size:12px}
+  #pr table{width:100%;border-collapse:collapse;font-size:12px;border:0}
+  #pr table.kvt td{border:0;border-bottom:1px solid #eee;padding:3px 6px;vertical-align:top;background:none}
+  #pr table.kvt td:first-child{width:30%;color:#555}
+  #pr table.gt th{background:#f1f5f9;color:#000;border:1px solid #ccc;padding:4px 6px;font-size:11px;text-transform:none;letter-spacing:0}
+  #pr table.gt td{border:1px solid #ccc;padding:4px 6px;background:none}
+  #pr tr{break-inside:avoid;animation:none}
+  #pr .pf{margin-top:18px;font-size:10px;color:#666;border-top:1px solid #ccc;padding-top:6px}
+  #pr *{animation:none!important}
+}
 </style>
 <script>try{if(localStorage.getItem('str_t')||sessionStorage.getItem('str_t')||(JSON.parse(localStorage.getItem('str_cred'))||{}).p)document.documentElement.classList.add('boot')}catch(e){}</script>
 </head>
@@ -387,6 +409,7 @@ html.lock,html.lock body{overflow:hidden}
 <div id="ov" class="hide"><div class="md"><button class="x" onclick="closeM()" aria-label="Close">&times;</button><div id="mb"></div></div></div>
 <div id="pv" class="hide" role="dialog" aria-modal="true" aria-label="Attachment preview"><div class="pvh"><b id="pvn"></b><button id="pvout" class="hide">Zoom −</button><button id="pvin" class="hide">Zoom +</button><button id="pvdl">Download</button><button id="pvx" aria-label="Close preview">&times;</button></div><div id="pvb"></div></div>
 <div id="ov2" class="hide"><div class="md s"><div id="mb2"></div></div></div>
+<div id="pr"></div>
 <div id="toast"></div>
 <div id="prog"></div>
 <canvas id="fx"></canvas>
@@ -631,7 +654,7 @@ function renderReq(d){const r=d.req,p=d.perms,D=d.details,tIcon=d.groups.length>
   <div>Approval chain</div><div>${r.chain.map(esc).join(' → ')||'—'}${r.approver?' <span class="note">(waiting: '+esc(r.approver)+')</span>':''}</div>${r.cancelReason?`<div>Cancel reason</div><div>${esc(r.cancelReason)}</div>`:''}</div>`;
   let act='';
   if(p.approve)act+=`<label>Remarks (mandatory for reject / clarification)<textarea id="rmk" rows="2"></textarea></label><div class="bar"><button class="b ok" onclick="decide('${r.id}','APPROVED')">${ic('check')} Approve</button><button class="b r" onclick="decide('${r.id}','REJECTED')">${ic('x')} Reject</button><button class="b a" onclick="decide('${r.id}','CLARIFICATION')">Request clarification</button></div>`;
-  let ab='';
+  let ab=`<button class="b g" onclick="printReq()">${ic('file')} Print summary</button>`;
   if(p.edit)ab+=`<button class="b" onclick='editReq(${JSON.stringify(r.id)})'>${ic('edit')} ${r.status==='Draft'?'Edit / submit draft':'Respond & resubmit'}</button>`;
   if(p.confirm)ab+=`<button class="b ok" onclick="confirmB('${r.id}')">${ic('check')} Confirm booking &amp; notify</button>`;
   if(p.modify)ab+=`<button class="b g" onclick="modReq('${r.id}')">Request modification</button>`;
@@ -647,6 +670,18 @@ function renderReq(d){const r=d.req,p=d.perms,D=d.details,tIcon=d.groups.length>
   h+='</div>';
   h+=`<details class="sec"><summary>Audit trail (${d.audit.length})</summary><div class="tl" style="margin-top:10px">`+d.audit.map(a=>`<div><b>${esc(a.action)}</b> <small>${fdt(a.at)} · ${esc(a.user)} (${esc(a.role)})</small>${a.from||a.to?`<br><small>${esc(a.from)}${a.from&&a.to?' → ':''}${esc(a.to).slice(0,160)}</small>`:''}${a.remarks?'<br>'+esc(a.remarks):''}</div>`).join('')+'</div></details>';
   openM(h);CUR=d}
+function printReq(){const d=CUR;if(!d)return;const r=d.req,D=d.details,kv=(a,b)=>`<tr><td>${a}</td><td>${b}</td></tr>`,
+  val=(f,v)=>esc(f.t==='date'?fd(v):f.t==='time'?T12(v):f.k.match(/Amount|deposit/i)?'₹ '+inr(v):v);
+  const grp=d.groups.map(g=>{const rows=B.groups[g].fields.filter(f=>D[f.k]).map(f=>kv(f.l,val(f,D[f.k]))).join('');return rows?`<h3>${B.groups[g].title}</h3><table class="kvt">${rows}</table>`:''}).join('');
+  const ap=d.approvals.length?`<table class="gt"><thead><tr><th>Level</th><th>Approver</th><th>Decision</th><th>Date</th><th>Remarks</th></tr></thead><tbody>${d.approvals.map(a=>`<tr><td>${+a.level+1}</td><td>${esc(a.approver)}</td><td>${esc(a.decision)}</td><td>${a.at?fdt(a.at):''}</td><td>${esc(a.remarks)}</td></tr>`).join('')}</tbody></table>`:'<p>None</p>';
+  const bk=d.bookings.map(b=>`<h4>${b.segment}</h4><table class="kvt">${B.bookingFields[b.segment].filter(f=>b.details[f.k]).map(f=>kv(f.l,val(f,b.details[f.k]))).join('')}${b.remarks?kv('Remarks',esc(b.remarks)):''}</table>`).join('')||'<p>Not booked yet</p>';
+  $('#pr').innerHTML=`<div class="ph"><div><b>Pristine Pearl Pharma Pvt Ltd</b><span>Pearl Go · Stay &amp; Travel Request Summary</span></div><div style="text-align:right"><h2>${esc(r.id)}</h2><span>${esc(r.status)}${r.urgent?' · URGENT':''}</span></div></div>
+  <table class="kvt">${kv('Category',esc(r.type))}${kv('Employee',esc(r.ben)+' ('+esc(r.benId)+') · '+esc(r.division)+' · HQ '+esc(r.hq))}${kv('Submitted by',esc(r.by)+(r.onBehalf?' (on behalf'+(r.onBehalfReason?': '+esc(r.onBehalfReason):'')+')':''))}${kv('Reporting manager',esc(r.rm))}${kv('Created',fdt(r.created))}${kv('Purpose',esc(r.purpose))}${kv('Approval chain',r.chain.map(esc).join(' → ')||'—')}${r.cancelReason?kv('Cancel reason',esc(r.cancelReason)):''}</table>
+  ${grp}<h3>Approval history</h3>${ap}<h3>Booking details</h3>${bk}
+  <div class="pf">Printed by ${esc(B.user.name)} (${esc(B.user.id)}) on ${esc(new Date().toLocaleString('en-IN'))}</div>`;
+  const t0=document.title;document.title='Request '+r.id;
+  window.onafterprint=()=>{document.title=t0;$('#pr').innerHTML='';window.onafterprint=null};
+  setTimeout(()=>window.print(),80)}
 async function decide(id,dec){const rm=$('#rmk').value.trim();if(dec!=='APPROVED'&&!rm){toast('Remarks are required.',true);return}await run(null,async()=>{await call('decide',{id,decision:dec,remarks:rm});toast('Decision recorded.');if(dec==='APPROVED')confetti();closeM();go(VIEW)})}
 async function editReq(id){await run(null,async()=>{const d=await call('getRequest',{id});closeM();$('#nav').querySelectorAll('button').forEach(b=>b.classList.remove('on'));viewNew(d)})}
 async function cancelReq(id){const r=await askText('Reason for cancellation',true,'Cancel request');if(r)await run(null,async()=>{await call('cancelRequest',{id,reason:r});toast('Cancelled.');closeM();go(VIEW)})}
