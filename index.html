@@ -259,7 +259,15 @@ tr.cl td{transition:background .15s}
 .stp.cur i{animation:ring 1.5s ease-out infinite}
 .route{position:relative}
 .route>.ra:has(+.rd){flex:1;position:relative;height:30px;background:repeating-linear-gradient(90deg,var(--pri) 0 6px,transparent 6px 13px) center/100% 2px no-repeat}
-.route>.ra:has(+.rd) svg{position:absolute;top:2px;left:0;transform:rotate(45deg);animation:fly 3.2s ease-in-out infinite}
+.route>.ra:has(+.rd) svg{position:absolute;top:2px;left:0;animation:fly 3.2s ease-in-out infinite}
+.route.m-air>.ra:has(+.rd) svg{transform:rotate(45deg)}
+.route:not(.m-air)>.ra:has(+.rd){height:34px}
+.route:not(.m-air)>.ra:has(+.rd) svg{top:5px;animation:fly 3.6s ease-in-out infinite,bob .35s ease-in-out infinite alternate}
+.route.m-train>.ra:has(+.rd){background:repeating-linear-gradient(90deg,var(--pri) 0 3px,transparent 3px 10px) left bottom 1px/100% 6px no-repeat,linear-gradient(var(--pri),var(--pri)) left bottom 4px/100% 2px no-repeat}
+.route.m-bus>.ra:has(+.rd),.route.m-car>.ra:has(+.rd){background:repeating-linear-gradient(90deg,var(--pri) 0 9px,transparent 9px 17px) left bottom 3px/100% 2px no-repeat}
+@keyframes flyT{0%{left:0;opacity:0}12%,88%{opacity:1}100%{left:calc(100% - 84px);opacity:0}}
+.route.m-train>.ra:has(+.rd) svg{top:4px;animation:flyT 5s ease-in-out infinite,bob .3s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-1.6px)}}
 .tl>div{animation:up .35s backwards}
 
 button.b,.tile,#nav button{-webkit-tap-highlight-color:transparent}
@@ -322,27 +330,61 @@ html.lock,html.lock body{overflow:hidden}
 #pvb .tabs button{border:0;border-radius:6px;padding:5px 12px;cursor:pointer;background:rgba(255,255,255,.18);color:#fff}
 #pvb .tabs button.on{background:#fff;color:#0f172a}
 #pvb pre{background:#fff;color:#0f172a;text-align:left;padding:14px;border-radius:8px;white-space:pre-wrap;word-break:break-word;margin:0}
-/* ---------- print summary ---------- */
-#pr{display:none}
+/* ---------- print summary (single A4 page) ---------- */
+#pr,#pr *{-webkit-print-color-adjust:exact;print-color-adjust:exact;animation:none!important;box-sizing:border-box}
+#pr{display:none;color:#0f172a;background:#fff;font:10.5px/1.4 Inter,"Segoe UI",Arial,sans-serif}
+#pr svg.i{width:14px;height:14px;vertical-align:-2px}
+#pr .bandt{height:6px;background:linear-gradient(90deg,#0f766e,#0e7490,#4f46e5);border-radius:4px;margin-bottom:10px}
+#pr .ph{display:flex;justify-content:space-between;align-items:center;gap:14px;padding-bottom:10px;border-bottom:1px solid #cbd5e1}
+#pr .brd{display:flex;align-items:center;gap:12px}
+#pr .brd img{width:54px;height:54px;object-fit:contain}
+#pr .brd b{font-size:16px;display:block;color:#0f766e;line-height:1.2}
+#pr .brd span{font-size:10.5px;color:#334155;letter-spacing:.03em}
+#pr .rid{text-align:right}
+#pr .rid h2{font-size:21px;margin:0;letter-spacing:-.01em;color:#0f172a}
+#pr .pill{display:inline-block;margin-top:3px;padding:2px 11px;border-radius:99px;font-size:10.5px;font-weight:700;color:#fff}
+#pr .urg{display:inline-block;margin-left:6px;background:#dc2626;color:#fff;border-radius:5px;padding:1px 7px;font-size:9.5px;font-weight:700;animation:none}
+#pr .stp2{margin:6px 0 2px}#pr .stp2 svg{width:100%;height:auto;display:block}
+#pr .route2{display:flex;align-items:center;gap:8px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:12px;padding:6px 14px;margin:6px 0}
+#pr .route2 .pt{flex:none;max-width:34%}
+#pr .route2 small{display:block;font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;color:#0f172a;font-weight:800}
+#pr .route2 b{font-size:16px;display:block;overflow-wrap:anywhere}
+#pr .route2 .arc{flex:1;min-width:0}#pr .route2 .arc svg{width:100%;height:38px;display:block}
+#pr .route2 .rd{text-align:right}
+#pr .legs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 6px}
+#pr .lgx{border:1px solid #e2e8f0;border-left:4px solid #0f766e;border-radius:8px;padding:6px 10px;background:#fff}
+#pr .lgx.rt{border-left-color:#4f46e5}
+#pr .lgx small{display:block;font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;color:#0f172a;font-weight:800}
+#pr .lgx b{font-size:13px}#pr .lgx i{display:block;font-style:normal;color:#0f172a;font-size:11px;font-weight:600}
+#pr h3{display:flex;align-items:center;gap:7px;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:#0f766e;margin:8px 0 4px;padding-bottom:3px;border-bottom:1.5px solid #99f6e4}
+#pr h4{margin:8px 0 3px;font-size:11.5px}
+#pr table{width:100%;border-collapse:collapse;font-size:11.5px;border:0}
+#pr table.kvt td{border:0;border-bottom:1px solid #eef2f6;padding:2px 6px;vertical-align:top;background:none}
+#pr table.kvt td:first-child{width:36%;color:#334155;font-weight:600}
+#pr table.kvt tr:nth-child(even) td{background:#f8fafc}
+#pr table.gt th{background:#0f766e;color:#fff;padding:4px 7px;font-size:10px;text-align:left;text-transform:uppercase;letter-spacing:.04em;border:0}
+#pr table.gt td{border-bottom:1px solid #e2e8f0;padding:4px 7px;vertical-align:top;background:none}
+#pr tr{break-inside:avoid}#pr .sec2{break-inside:avoid}
+#pr .dec{font-weight:700}
+#pr .attw{display:flex;gap:14px;align-items:flex-start}
+#pr .attl{flex:1;min-width:0}
+#pr .att{display:flex;align-items:center;gap:8px;border:1px solid #e2e8f0;border-radius:8px;padding:5px 9px;margin-bottom:5px}
+#pr .att svg{color:#0f766e;flex:none}#pr .att span{flex:1;min-width:0;overflow-wrap:anywhere}#pr .att small{color:#334155;white-space:nowrap}
+#pr .qrb{flex:none;width:128px;text-align:center;border:1.5px dashed #475569;border-radius:12px;padding:8px 8px 6px}
+#pr .qrb .qr svg{width:100%;height:auto;display:block}
+#pr .qrb b{display:block;font-size:10.5px;margin-top:4px}#pr .qrb small{display:block;font-size:8.5px;color:#334155;line-height:1.3}
+#pr .pf{margin-top:16px;padding-top:6px;border-top:1px solid #cbd5e1;display:flex;justify-content:space-between;gap:10px;font-size:9.5px;color:#334155}
+#pr .sheet{width:186mm;height:272mm;overflow:hidden}
+#pr .g2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start}
+#pr .g2>div{min-width:0}
+#pr.m{display:block;position:fixed;left:-400mm;top:0;visibility:hidden}
 @media print{
-  @page{margin:14mm}
+  @page{size:A4;margin:0}
+  html,body{margin:0!important;padding:0!important;height:auto!important}
   html.lock,html.lock body{overflow:visible!important}
   body>*:not(#pr){display:none!important}
   body{background:#fff!important}
-  #pr{display:block!important;color:#000;background:#fff;font:12px/1.5 Inter,Arial,sans-serif}
-  #pr .ph{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #0f766e;padding-bottom:8px;margin-bottom:12px}
-  #pr .ph b{font-size:17px;color:#0f766e;display:block}#pr .ph span{font-size:11px;color:#555}
-  #pr h2{font-size:16px;margin:0 0 2px;color:#000}
-  #pr h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#0f766e;border-bottom:1px solid #ccc;padding-bottom:3px;margin:14px 0 6px;display:block}
-  #pr h4{margin:8px 0 4px;font-size:12px}
-  #pr table{width:100%;border-collapse:collapse;font-size:12px;border:0}
-  #pr table.kvt td{border:0;border-bottom:1px solid #eee;padding:3px 6px;vertical-align:top;background:none}
-  #pr table.kvt td:first-child{width:30%;color:#555}
-  #pr table.gt th{background:#f1f5f9;color:#000;border:1px solid #ccc;padding:4px 6px;font-size:11px;text-transform:none;letter-spacing:0}
-  #pr table.gt td{border:1px solid #ccc;padding:4px 6px;background:none}
-  #pr tr{break-inside:avoid;animation:none}
-  #pr .pf{margin-top:18px;font-size:10px;color:#666;border-top:1px solid #ccc;padding-top:6px}
-  #pr *{animation:none!important}
+  #pr{display:block!important;padding:12mm;break-after:avoid;page-break-after:avoid}
 }
 </style>
 <script>try{if(localStorage.getItem('str_t')||sessionStorage.getItem('str_t')||(JSON.parse(localStorage.getItem('str_cred'))||{}).p)document.documentElement.classList.add('boot')}catch(e){}</script>
@@ -436,10 +478,15 @@ const IC={
  logout:'<path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/>',search:'<circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/>',
  download:'<path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>',upload:'<path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
  clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',alert:'<path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0zM12 9v4M12 17h.01"/>',
- arrow:'<path d="M5 12h14M12 5l7 7-7 7"/>',x:'<path d="M18 6L6 18M6 6l12 12"/>',file:'<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M16 13H8M16 17H8"/>',
+ arrow:'<path d="M5 12h14M12 5l7 7-7 7"/>',train:'<rect x="2" y="5" width="20" height="11" rx="3.5"/><path d="M2 10.5h20M8 5v5.5M14 5v5.5M20 5v5.5"/><circle cx="7" cy="19" r="1.8"/><circle cx="17" cy="19" r="1.8"/>',bus:'<path d="M8 6v6M15 6v6M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/>',car:'<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',x:'<path d="M18 6L6 18M6 6l12 12"/>',file:'<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M16 13H8M16 17H8"/>',
  edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>',pin:'<path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/>'};
 const ic=(n,s)=>`<svg class="i" viewBox="0 0 24 24"${s?` style="width:${s}px;height:${s}px"`:''}>${IC[n]||''}</svg>`;
 const GI={travel:'plane',stay:'bed',rent:'key'};
+const MODE=m=>{m=String(m||'').toLowerCase();return /flight|air/.test(m)?'air':/train|rail/.test(m)?'train':/bus/.test(m)?'bus':/cab|car|taxi/.test(m)?'car':'other'};
+const MICON={air:'plane',train:'train',bus:'bus',car:'car',other:'arrow'};
+/* side-view train: engine + 2 coaches (72x24) */
+const TRAINP='<g fill="currentColor" stroke="none"><rect x="1" y="5" width="20" height="12" rx="2.5"/><rect x="23" y="5" width="20" height="12" rx="2.5"/><path d="M46 4H64Q71 4 71 12V17H46Z"/><rect x="21" y="13" width="2" height="2"/><rect x="43" y="13" width="3" height="2"/></g><g fill="#fff" stroke="none"><rect x="4" y="8" width="4" height="4" rx=".8"/><rect x="10" y="8" width="4" height="4" rx=".8"/><rect x="16" y="8" width="3" height="4" rx=".8"/><rect x="26" y="8" width="4" height="4" rx=".8"/><rect x="32" y="8" width="4" height="4" rx=".8"/><rect x="38" y="8" width="3" height="4" rx=".8"/><rect x="49" y="7" width="6" height="4" rx=".8"/><path d="M59 7H63.5Q67 7 68 11H59Z"/><rect x="1" y="13.6" width="20" height="1" opacity=".55"/><rect x="23" y="13.6" width="20" height="1" opacity=".55"/><rect x="46" y="13.6" width="25" height="1" opacity=".55"/></g><circle cx="69.5" cy="14.5" r="1.1" fill="#fbbf24" stroke="none"/><g fill="#fff" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="19.2" r="2"/><circle cx="16" cy="19.2" r="2"/><circle cx="28" cy="19.2" r="2"/><circle cx="38" cy="19.2" r="2"/><circle cx="52" cy="19.2" r="2"/><circle cx="64" cy="19.2" r="2"/></g>';
+const TRAIN=w=>`<svg class="i" viewBox="0 0 72 24" style="width:${w}px;height:${Math.round(w/3)}px">${TRAINP}</svg>`;
 document.querySelectorAll('[data-ic]').forEach(e=>e.insertAdjacentHTML('afterbegin',ic(e.dataset.ic)));
 
 function logoFail(i){const l=i.parentNode;if(!l)return;l.classList.add('fb');l.innerHTML=ic('plane')}
@@ -530,7 +577,8 @@ function pwForm(force){openM(`<h2>${force?'Set a new password':'Change password'
 async function start(){B=await call('bootstrap');$('#login').classList.add('hide');$('#app').classList.remove('hide');
   $('#uav').textContent=$('#tavbtn').textContent=ini(B.user.name);$('#uname').textContent=B.user.name;$('#mname').textContent=`${B.user.name} (${B.user.id})`;$('#mmail').textContent=B.user.email||'';
   $('#udes').textContent=[B.roles.readOnly?'View only':'',B.user.designation,B.user.division,B.user.hq?'HQ '+B.user.hq:''].filter(Boolean).join(' · ')||B.user.id;
-  buildNav();if(B.mustChange)pwForm(true);go('home')}
+  buildNav();if(B.mustChange)pwForm(true);go('home');
+  const hid=(location.hash||'').slice(1).toUpperCase();if(/^[A-Z]+-\d{4}-\d{4,}$/.test(hid)&&!B.mustChange){history.replaceState(null,'',location.pathname+location.search);openReq(hid)}}
 {const R=document.documentElement,done=()=>R.classList.remove('boot'),c=getCred();
   fillLogin();
   if(TOKEN||(c&&c.pw)){let stop=false;const t=setTimeout(()=>{const x=$('#bootx');if(x)x.style.display='inline'},12000);
@@ -644,12 +692,12 @@ function stepper(s){if(s==='Cancelled')return `<div class="banner bad">${ic('x')
 function renderReq(d){const r=d.req,p=d.perms,D=d.details,tIcon=d.groups.length>1?'map':(GI[d.groups[0]]||'file');
   const dl=a=>`<span class="chip" title="Preview" onclick="pvFile('${a.id}')">${ic('eye',14)} ${esc(a.name)} <small>${a.kb} KB</small><button class="cdl" title="Download" aria-label="Download" onclick="event.stopPropagation();dlFile('${a.id}')">${ic('download',14)}</button></span>`;
   const fieldsHtml=d.groups.map(g=>`<div class="sec"><h3>${ic(GI[g]||'file')} ${B.groups[g].title}</h3><div class="kv">${B.groups[g].fields.filter(f=>D[f.k]).map(f=>`<div>${f.l}</div><div>${esc(f.t==='date'?fd(D[f.k]):f.t==='time'?T12(D[f.k]):f.k.match(/Amount|deposit/i)?'₹ '+inr(D[f.k]):D[f.k])}</div>`).join('')}</div></div>`).join('');
-  const route=(D.from||D.to)?`<div class="route"><div class="pt"><small>From</small><b>${esc(D.from||'—')}</b></div><div class="ra">${ic('plane',26)}</div><div class="pt rd"><small>To</small><b>${esc(D.to||r.dest||'—')}</b></div></div>`
+  const mk=MODE(D.mode),route=(D.from||D.to)?`<div class="route m-${mk}"><div class="pt"><small>From</small><b>${esc(D.from||'—')}</b></div><div class="ra">${mk==='train'?TRAIN(84):ic(MICON[mk],26)}</div><div class="pt rd"><small>To</small><b>${esc(D.to||r.dest||'—')}</b></div></div>`
     :(r.dest?`<div class="route"><div class="ra">${ic('pin',24)}</div><div class="pt"><small>Location</small><b>${esc(r.dest)}</b></div><div class="pt rd"><small>Dates</small><b>${fd(r.from)}${r.to?' → '+fd(r.to):''}</b></div></div>`:'');
-  const leg=(t,dt,tm,pf)=>dt?`<div class="pt"><small>${t}</small><b style="font-size:15px">${fd(dt)}${tm?' · '+T12(tm):''}</b>${pf?`<span class="note">${esc(pf)}</span>`:''}</div>`:'';
+  const leg=(t,dt,tm,pf)=>dt?`<div class="pt"><small style="color:var(--tx)">${t}</small><b style="font-size:15px">${fd(dt)}${tm?' · '+T12(tm):''}</b>${pf?`<span style="font-weight:600">${esc(pf)}</span>`:''}</div>`:'';
   const legs=(D.from||D.to)&&(D.journeyDate||D.returnDate)?`<div class="route" style="margin-top:-6px">${leg('Onward',D.journeyDate,D.journeyTime,D.travelPref)}${leg('Return',D.returnDate,D.returnTime,D.returnPref)}</div>`:'';
   let h=`<div class="dh"><div class="ti big">${ic(tIcon,24)}</div><div><h2>${r.id}</h2><div>${badge(r.status)}${r.urgent?'<span class="urg">URGENT</span>':''} <span class="note">${esc(r.type)}</span></div></div></div>${stepper(r.status)}${route}${legs}
-  <div class="kv"><div>Employee</div><div>${esc(r.ben)} (${esc(r.benId)}) · ${esc(r.division)} · HQ ${esc(r.hq)}</div><div>Submitted by</div><div>${esc(r.by)}${r.onBehalf?' <span class="note">(on behalf'+(r.onBehalfReason?': '+esc(r.onBehalfReason):'')+')</span>':''}</div>
+  <div class="kv"><div>Employee</div><div>${esc(r.ben)} (${esc(r.benId)}) · ${esc(r.division)} · HQ ${esc(r.hq)}</div><div>Department</div><div>${esc(r.dept||'—')}</div><div>Submitted by</div><div>${esc(r.by)}${r.onBehalf?' <span class="note">(on behalf'+(r.onBehalfReason?': '+esc(r.onBehalfReason):'')+')</span>':''}</div>
   <div>Reporting manager</div><div>${esc(r.rm)}</div><div>Created</div><div>${fdt(r.created)}</div><div>Purpose</div><div>${esc(r.purpose)}</div>
   <div>Approval chain</div><div>${r.chain.map(esc).join(' → ')||'—'}${r.approver?' <span class="note">(waiting: '+esc(r.approver)+')</span>':''}</div>${r.cancelReason?`<div>Cancel reason</div><div>${esc(r.cancelReason)}</div>`:''}</div>`;
   let act='';
@@ -670,18 +718,46 @@ function renderReq(d){const r=d.req,p=d.perms,D=d.details,tIcon=d.groups.length>
   h+='</div>';
   h+=`<details class="sec"><summary>Audit trail (${d.audit.length})</summary><div class="tl" style="margin-top:10px">`+d.audit.map(a=>`<div><b>${esc(a.action)}</b> <small>${fdt(a.at)} · ${esc(a.user)} (${esc(a.role)})</small>${a.from||a.to?`<br><small>${esc(a.from)}${a.from&&a.to?' → ':''}${esc(a.to).slice(0,160)}</small>`:''}${a.remarks?'<br>'+esc(a.remarks):''}</div>`).join('')+'</div></details>';
   openM(h);CUR=d}
-function printReq(){const d=CUR;if(!d)return;const r=d.req,D=d.details,kv=(a,b)=>`<tr><td>${a}</td><td>${b}</td></tr>`,
-  val=(f,v)=>esc(f.t==='date'?fd(v):f.t==='time'?T12(v):f.k.match(/Amount|deposit/i)?'₹ '+inr(v):v);
-  const grp=d.groups.map(g=>{const rows=B.groups[g].fields.filter(f=>D[f.k]).map(f=>kv(f.l,val(f,D[f.k]))).join('');return rows?`<h3>${B.groups[g].title}</h3><table class="kvt">${rows}</table>`:''}).join('');
-  const ap=d.approvals.length?`<table class="gt"><thead><tr><th>Level</th><th>Approver</th><th>Decision</th><th>Date</th><th>Remarks</th></tr></thead><tbody>${d.approvals.map(a=>`<tr><td>${+a.level+1}</td><td>${esc(a.approver)}</td><td>${esc(a.decision)}</td><td>${a.at?fdt(a.at):''}</td><td>${esc(a.remarks)}</td></tr>`).join('')}</tbody></table>`:'<p>None</p>';
-  const bk=d.bookings.map(b=>`<h4>${b.segment}</h4><table class="kvt">${B.bookingFields[b.segment].filter(f=>b.details[f.k]).map(f=>kv(f.l,val(f,b.details[f.k]))).join('')}${b.remarks?kv('Remarks',esc(b.remarks)):''}</table>`).join('')||'<p>Not booked yet</p>';
-  $('#pr').innerHTML=`<div class="ph"><div><b>Pristine Pearl Pharma Pvt Ltd</b><span>Pearl Go · Stay &amp; Travel Request Summary</span></div><div style="text-align:right"><h2>${esc(r.id)}</h2><span>${esc(r.status)}${r.urgent?' · URGENT':''}</span></div></div>
-  <table class="kvt">${kv('Category',esc(r.type))}${kv('Employee',esc(r.ben)+' ('+esc(r.benId)+') · '+esc(r.division)+' · HQ '+esc(r.hq))}${kv('Submitted by',esc(r.by)+(r.onBehalf?' (on behalf'+(r.onBehalfReason?': '+esc(r.onBehalfReason):'')+')':''))}${kv('Reporting manager',esc(r.rm))}${kv('Created',fdt(r.created))}${kv('Purpose',esc(r.purpose))}${kv('Approval chain',r.chain.map(esc).join(' → ')||'—')}${r.cancelReason?kv('Cancel reason',esc(r.cancelReason)):''}</table>
-  ${grp}<h3>Approval history</h3>${ap}<h3>Booking details</h3>${bk}
-  <div class="pf">Printed by ${esc(B.user.name)} (${esc(B.user.id)}) on ${esc(new Date().toLocaleString('en-IN'))}</div>`;
+async function printReq(){const d=CUR;if(!d)return;const r=d.req,D=d.details,kv=(a,b)=>`<tr><td>${a}</td><td>${b}</td></tr>`,
+  val=(f,v)=>esc(f.t==='date'?fd(v):f.t==='time'?T12(v):f.k.match(/Amount|deposit/i)?'₹ '+inr(v):v),
+  col=x=>/^(Confirmed|Closed|Booking Modified)$/.test(x)?'#16a34a':/^(Rejected|Cancelled)$/.test(x)?'#dc2626':/^(Pending Booking|Booking in Progress|Modification Requested)$/.test(x)?'#2563eb':/^(Awaiting Approval|Clarification Requested)$/.test(x)?'#d97706':'#334155';
+  let qr='';const link=location.href.split('#')[0].split('?')[0]+'#'+r.id;
+  try{await lib(LIB.qr);const q=qrcode(0,'M');q.addData(link);q.make();qr=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){}
+  /* progress strip (SVG) */
+  const names=['Request','Approval','Booking','Confirmed'],cx=[60,220,380,540],cancelled=r.status==='Cancelled',bad=r.status==='Rejected',cur=SI[r.status]==null?0:SI[r.status];
+  const stepper=cancelled?`<div style="background:#fee2e2;color:#b91c1c;border-radius:8px;padding:6px 12px;font-weight:700;margin:10px 0 4px">This request was cancelled</div>`:
+   `<div class="stp2"><svg viewBox="0 0 600 54">${cx.map((x,k)=>k?`<line x1="${cx[k-1]+14}" y1="16" x2="${x-14}" y2="16" stroke="${k<=cur?(bad&&k===cur?'#dc2626':'#0f766e'):'#cbd5e1'}" stroke-width="3"/>`:'').join('')}${cx.map((x,k)=>{const dn=k<cur,cu=k===cur,c=cu&&bad?'#dc2626':'#0f766e';
+    return `<circle cx="${x}" cy="16" r="13" fill="${dn||cu&&r.status==='Confirmed'?c:'#fff'}" stroke="${dn||cu?c:'#cbd5e1'}" stroke-width="2.5"/><text x="${x}" y="21" text-anchor="middle" font-size="13" font-weight="700" fill="${dn||(cu&&r.status==='Confirmed')?'#fff':cu?c:'#475569'}">${dn?'✓':cu&&bad?'!':k+1}</text><text x="${x}" y="46" text-anchor="middle" font-size="12" font-weight="${cu?700:500}" fill="${cu?'#0f172a':'#334155'}">${names[k]}</text>`}).join('')}</svg></div>`;
+  /* route / location card */
+  const mk=MODE(D.mode),mg=(y,k)=>`<g transform="translate(100 ${y}) scale(${k}) translate(-12 -12)" fill="none" stroke="#0f766e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${IC[MICON[mk]]}</g>`;
+  const ends=y=>`<circle cx="6" cy="${y}" r="4" fill="#0f766e"/><circle cx="194" cy="${y}" r="4" fill="#f59e0b"/>`;
+  const planeArc=mk==='air'?`<svg viewBox="0 0 200 46">${ends(40)}<path d="M6 40Q100 -14 194 40" fill="none" stroke="#0f766e" stroke-width="1.8" stroke-dasharray="5 4"/><g transform="translate(100 9) rotate(90) scale(1.1) translate(-12 -12)" fill="#0f766e">${IC.plane}</g></svg>`
+   :mk==='train'?`<svg viewBox="0 0 200 46">${ends(40)}<path d="M6 38.5H194M6 41.5H194" stroke="#0f766e" stroke-width="1.4"/><path d="M10 36v8M18 36v8M26 36v8M34 36v8M42 36v8M50 36v8M58 36v8M66 36v8M74 36v8M82 36v8M90 36v8M98 36v8M106 36v8M114 36v8M122 36v8M130 36v8M138 36v8M146 36v8M154 36v8M162 36v8M170 36v8M178 36v8M186 36v8" stroke="#0f766e" stroke-width="1" opacity=".5"/><g transform="translate(46 6.5) scale(1.5)" color="#0f766e">${TRAINP}</g></svg>`
+   :(mk==='bus'||mk==='car')?`<svg viewBox="0 0 200 46">${ends(40)}<path d="M6 40H194" stroke="#0f766e" stroke-width="2" stroke-dasharray="8 6"/>${mg(22,1.5)}</svg>`
+   :`<svg viewBox="0 0 200 46">${ends(30)}<path d="M6 30H194" stroke="#0f766e" stroke-width="1.8" stroke-dasharray="5 4"/>${mg(30,1.2)}</svg>`;
+  const route=(D.from||D.to)?`<div class="route2"><div class="pt"><small>From</small><b>${esc(D.from||'—')}</b></div><div class="arc">${planeArc}</div><div class="pt rd"><small>To</small><b>${esc(D.to||r.dest||'—')}</b></div></div>`
+    :(r.dest?`<div class="route2"><span style="color:#0f766e">${ic(d.groups.indexOf('rent')>=0?'key':'bed',26)}</span><div class="pt" style="max-width:55%"><small>Location</small><b>${esc(r.dest)}</b></div><div class="pt rd" style="flex:1;max-width:none"><small>Dates</small><b>${fd(r.from)}${r.to?' → '+fd(r.to):''}</b></div></div>`:'');
+  const leg=(t,dt,tm,pf,cl)=>dt?`<div class="lgx ${cl}"><small>${t}</small><b>${fd(dt)}${tm?' · '+T12(tm):''}</b>${pf?`<i>${esc(pf)}</i>`:''}</div>`:'';
+  const legs=(D.from||D.to)&&(D.journeyDate||D.returnDate)?`<div class="legs">${leg('Onward journey',D.journeyDate,D.journeyTime,D.travelPref,'')}${leg('Return journey',D.returnDate,D.returnTime,D.returnPref,'rt')}</div>`:'';
+  const grp=d.groups.map(g=>{const rows=B.groups[g].fields.filter(f=>D[f.k]).map(f=>kv(f.l,val(f,D[f.k]))).join('');return rows?`<div class="sec2"><h3>${ic(GI[g]||'file')} ${B.groups[g].title}</h3><table class="kvt">${rows}</table></div>`:''}).join('');
+  const ap=d.approvals.length?`<table class="gt"><thead><tr><th>Level</th><th>Approver</th><th>Decision</th><th>Date &amp; channel</th><th>Remarks</th></tr></thead><tbody>${d.approvals.map(a=>`<tr><td>${+a.level+1}</td><td>${esc(a.approver)}</td><td class="dec" style="color:${/Approved/.test(a.decision)?'#16a34a':/Reject|Cancel/.test(a.decision)?'#dc2626':'#d97706'}">${esc(a.decision)}</td><td>${a.at?fdt(a.at)+'<br><span style="color:#334155">'+esc(a.channel)+'</span>':''}</td><td>${esc(a.remarks)}</td></tr>`).join('')}</tbody></table>`:'<p style="color:#334155;margin:0">No approval activity yet.</p>';
+  const bk=d.bookings.map(b=>`<h4>${ic(GI[b.segment.toLowerCase()]||'ticket',14)} ${b.segment} <span style="font-weight:400;color:#334155">· ${fdt(b.at)}</span></h4><table class="kvt">${B.bookingFields[b.segment].filter(f=>b.details[f.k]).map(f=>kv(f.l,val(f,b.details[f.k]))).join('')}${b.remarks?kv('Remarks',esc(b.remarks)):''}</table>`).join('')||'<p style="color:#334155;margin:0">Not booked yet.</p>';
+  const segOf=id=>{const b=d.bookings.find(x=>x.id===id);return b?b.segment:''};
+  const files=d.attachments.map(a=>`<div class="att">${ic('file',16)}<span>${esc(a.name)}</span><small>${a.cat==='BOOKING'?'Booking'+(segOf(a.bookingId)?' · '+segOf(a.bookingId):''):'Request'} · ${a.kb} KB</small></div>`).join('')||'<p style="color:#334155;margin:0">No documents attached.</p>';
+  const logo='https://pristinepearl.github.io/Home/alt-logo.png';
+  $('#pr').innerHTML=`<div class="sheet"><div class="zz"><div class="bandt"></div>
+  <div class="ph"><div class="brd"><img src="${logo}" alt="" onerror="this.style.display='none'"><div><b>Pristine Pearl Pharma Pvt Ltd</b><span>PEARL GO · STAY &amp; TRAVEL REQUEST SUMMARY</span></div></div>
+   <div class="rid"><h2>${esc(r.id)}</h2><span class="pill" style="background:${col(r.status)}">${esc(r.status)}</span>${r.urgent?'<span class="urg">URGENT</span>':''}</div></div>
+  ${stepper}${route}${legs}
+  <div class="g2"><div><div class="sec2"><h3>${ic('users')} Request information</h3><table class="kvt">${kv('Category',esc(r.type))}${kv('Employee',esc(r.ben)+' ('+esc(r.benId)+')')}${kv('Department',esc(r.dept||'—'))}${kv('Division / HQ',esc(r.division)+' · HQ '+esc(r.hq))}${kv('Submitted by',esc(r.by)+(r.onBehalf?' (on behalf'+(r.onBehalfReason?': '+esc(r.onBehalfReason):'')+')':''))}${kv('Reporting manager',esc(r.rm))}${kv('Created',fdt(r.created))}${kv('Purpose',esc(r.purpose))}${kv('Approval chain',r.chain.map(esc).join(' → ')||'—')}${r.cancelReason?kv('Cancel reason',esc(r.cancelReason)):''}</table></div></div><div>${grp}</div></div>
+  <div class="g2"><div class="sec2"><h3>${ic('check')} Approval history</h3>${ap}</div><div class="sec2"><h3>${ic('ticket')} Booking details</h3>${bk}</div></div>
+  <div class="sec2"><h3>${ic('file')} Attachments</h3><div class="attw"><div class="attl">${files}</div>${qr?`<div class="qrb"><div class="qr">${qr}</div><b>Scan to open</b><small>Opens ${esc(r.id)} in Pearl Go. Sign in to view or download the attachments.</small></div>`:''}</div></div>
+  <div class="pf"><span>Printed by ${esc(B.user.name)} (${esc(B.user.id)}) · ${esc(new Date().toLocaleString('en-IN'))}</span><span>Pristine Pearl Pharma Pvt Ltd · Pearl Go</span></div></div></div>`;
+  const imgs=[...document.querySelectorAll('#pr img')];await Promise.all(imgs.map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,2500)})));
+  const pr=$('#pr'),zz=pr.querySelector('.zz');pr.classList.add('m');const avail=272*3.7795,h=zz.scrollHeight;if(h>avail)zz.style.zoom=Math.max(.5,avail/h*.97);pr.classList.remove('m');
   const t0=document.title;document.title='Request '+r.id;
   window.onafterprint=()=>{document.title=t0;$('#pr').innerHTML='';window.onafterprint=null};
-  setTimeout(()=>window.print(),80)}
+  window.print()}
 async function decide(id,dec){const rm=$('#rmk').value.trim();if(dec!=='APPROVED'&&!rm){toast('Remarks are required.',true);return}await run(null,async()=>{await call('decide',{id,decision:dec,remarks:rm});toast('Decision recorded.');if(dec==='APPROVED')confetti();closeM();go(VIEW)})}
 async function editReq(id){await run(null,async()=>{const d=await call('getRequest',{id});closeM();$('#nav').querySelectorAll('button').forEach(b=>b.classList.remove('on'));viewNew(d)})}
 async function cancelReq(id){const r=await askText('Reason for cancellation',true,'Cancel request');if(r)await run(null,async()=>{await call('cancelRequest',{id,reason:r});toast('Cancelled.');closeM();go(VIEW)})}
@@ -696,7 +772,8 @@ async function dlFile(id){await run(null,async()=>saveF(await getF(id)))}
 
 /* ---------- attachment preview ---------- */
 const LIB={pdf:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',pdfw:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
-  xlsx:'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js',docx:'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js'};
+  xlsx:'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js',docx:'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js',
+  qr:'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'};
 const loaded={};
 function lib(src){return loaded[src]||(loaded[src]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>{delete loaded[src];s.remove();rej(new Error('Viewer could not load. Check your connection or use Download.'))};document.head.appendChild(s)}))}
 let PV=0,PVF=null,PDF=null,ZOOM=1,PVURL='';
