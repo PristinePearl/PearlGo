@@ -380,6 +380,26 @@ html.lock,html.lock body{overflow:hidden}
 #pr .g2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start}
 #pr .g2>div{min-width:0}
 #pr.m{display:block;position:fixed;left:-400mm;top:0;visibility:hidden}
+/* ---------- theme-safe form controls ---------- */
+:root{color-scheme:light;--warn:#b45309;--good:#15803d}
+[data-theme=dark]{color-scheme:dark;--warn:#fbbf24;--good:#4ade80}
+input[type=checkbox],input[type=radio]{display:inline-block;width:16px;height:16px;min-width:0;margin:0;padding:0;flex:none;vertical-align:middle;accent-color:var(--pri)}
+/* ---------- ledgers ---------- */
+.lg-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.lg-k{border:1px solid var(--line);border-radius:14px;padding:12px 16px;background:var(--soft)}
+.lg-k small{display:block;color:var(--mut);font-size:11.5px;font-weight:600}.lg-k b{display:block;font-size:19px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lg-k.main{background:var(--pri-soft);border-color:var(--pri)}.lg-k.main b{color:var(--pri);font-size:24px}
+.lg-k.warn b,.lg-warn,.tile small.lg-warn,.note.lg-warn{color:var(--warn)}.lg-good{color:var(--good)}
+.lg-alert{border:1px solid color-mix(in srgb,var(--warn) 45%,transparent);background:color-mix(in srgb,var(--warn) 11%,transparent);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:13px}
+table.lg td.n,table.lg th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+table.lg td.bal{font-weight:700}
+table.lg tr.pnd td{background:color-mix(in srgb,var(--warn) 11%,transparent)}
+table.lg tr.opn td,table.lg tr.tot td{background:var(--soft);font-weight:700}
+table.lg tr.tot td{border-top:2px solid var(--pri)}
+.lg-tag{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:1px 9px;margin-right:8px;background:color-mix(in srgb,var(--c,var(--mut)) 15%,transparent);color:var(--c,var(--mut));white-space:nowrap}
+.lg-sub{color:var(--mut);font-size:12px;margin-top:2px}
+.lg-chk{display:flex;align-items:center;gap:8px;align-self:end;padding:10px 0;color:var(--tx);cursor:pointer}
+@media(max-width:720px){table.lg.rt td>div{min-width:0}table.lg.rt td:empty{display:none}table.lg.rt tr.pnd{border-color:var(--warn)}table.lg.rt tr.tot td{border-top:0}}
 @media print{
   @page{size:A4;margin:0}
   html,body{margin:0!important;padding:0!important;height:auto!important}
@@ -474,14 +494,14 @@ const $=s=>document.querySelector(s);
 const esc=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const fd=d=>d?String(d).slice(0,10).split('-').reverse().join('-'):'';
 const fdt=d=>d?fd(d)+' '+String(d).slice(11,16):'';
-const inr=n=>{n=Number(n);if(isNaN(n)||n==='')return'';const p=n.toFixed(2).split('.');let l=p[0].slice(-3),r=p[0].slice(0,-3);if(r)l=r.replace(/\B(?=(\d{2})+(?!\d))/g,',')+','+l;return l+'.'+p[1]};
+const inr=n=>{n=Number(n);if(isNaN(n)||n==='')return'';const p=Math.abs(n).toFixed(2).split('.');let l=p[0].slice(-3),r=p[0].slice(0,-3);if(r)l=r.replace(/\B(?=(\d{2})+(?!\d))/g,',')+','+l;return(n<0&&Number(p.join('.'))?'-':'')+l+'.'+p[1]};
 const badge=s=>`<span class="st ${String(s).replace(/ /g,'')}">${esc(s)}</span>`;
 const ini=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
 const IC={
  book:'<path d="M4 19V5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zm0 0a2 2 0 002 2h13"/><path d="M9 7h6"/>',home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',plus:'<path d="M12 5v14M5 12h14"/>',
  check:'<path d="M20 6L9 17l-5-5"/>',users:'<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>',
  ticket:'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/>',globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 010 20M12 2a15 15 0 000 20"/>',
- chart:'<path d="M18 20V10M12 20V4M6 20v-6"/>',sliders:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+ chart:'<path d="M18 20V10M12 20V4M6 20v-6"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/>',sliders:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
  plane:'<path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
  bed:'<path d="M2 4v16M2 8h18a2 2 0 012 2v10M2 17h20M6 8v9"/>',key:'<circle cx="7.5" cy="15.5" r="5.5"/><path d="M21 2l-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>',
  map:'<path d="M1 6v16l7-4 8 4 7-4V2l-7 4-8-4-7 4zM8 2v16M16 6v16"/>',moon:'<path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/>',
@@ -568,6 +588,10 @@ async function call(action,p){
 async function run(btn,fn){if(btn)btn.disabled=true;try{return await fn()}catch(e){toast(e.message,true)}finally{if(btn)btn.disabled=false}}
 function openM(h,cls){OID++;$('#mb').innerHTML=h;$('#ov').className=cls||'';$('#mb').scrollTop=0;document.documentElement.classList.add('lock')}
 function closeM(){OID++;FORCE=false;$('#ov').className='hide';$('#mb').innerHTML='';document.documentElement.classList.remove('lock')}
+/* paid more than payable: ask whether the extra is booking charges or stays as excess. Resolves 'CHARGES' | 'KEEP' | null (go back) */
+function askExcess(over,what){return new Promise(res=>{$('#mb2').innerHTML=`<h2>Amount is more than payable</h2><p>${esc(what||'The payment')} is <b>₹ ${inr(over)}</b> more than the amount payable.</p><p class="note">Adjust it as <b>booking charges</b>? If not, it stays as <b>excess</b> and is adjusted against the next payable pending (or you can convert it to booking charges later).</p><div class="bar" style="margin:12px 0 0"><button class="b" id="exc">Yes, booking charges</button><button class="b g" id="exk">No, keep as excess</button><button class="b g" id="exx">Back</button></div>`;
+  $('#ov2').classList.remove('hide');const done=v=>{$('#ov2').classList.add('hide');res(v)};
+  $('#exc').onclick=()=>done('CHARGES');$('#exk').onclick=()=>done('KEEP');$('#exx').onclick=()=>done(null)})}
 function askText(title,required,okLabel){return new Promise(res=>{$('#mb2').innerHTML=`<h2>${esc(title)}</h2><textarea id="at" rows="4" placeholder="${required?'Required':'Optional'}"></textarea><div class="bar" style="margin:12px 0 0"><button class="b" id="atok">${okLabel||'Submit'}</button><button class="b g" id="atx">Cancel</button></div>`;
   $('#ov2').classList.remove('hide');$('#at').focus();const done=v=>{$('#ov2').classList.add('hide');res(v)};
   $('#atok').onclick=()=>{const v=$('#at').value.trim();if(required&&!v){toast('This field is required.',true);return}done(v)};$('#atx').onclick=()=>done(null)})}
@@ -978,19 +1002,39 @@ async function statementPdf(r){await lib(PDFJS[0]);await lib(PDFJS[1]);
   const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120);doc.text('Pearl Go',10,H-6);doc.text('Page '+i+' of '+n,W-10,H-6,{align:'right'})}
   doc.save(('PearlGo_'+r.title).replace(/[^A-Za-z0-9_-]+/g,'_')+'_'+localToday()+'.pdf')}
 
+/* opening / movement / closing of ONE ledger's statement rows */
+function lgSum(r,rows){const v=(x,n)=>Number(x[colOf(r,n)])||0,add=n=>money(rows.reduce((a,x)=>a+v(x,n),0)),first=rows[0];
+  return{opening:first&&first[colOf(r,'Entry')]==='Opening balance'?v(first,'Net Amount (₹)'):0,booked:add('Booking Amount (₹)'),paid:add('Payment Released (₹)'),charges:add('Booking Charges (₹)'),pending:add('Pending Release (₹)'),closing:add('Net Amount (₹)')}}
+/* what happens to the payable balance once the pending entries are released */
+const lgAfter=(bal,pend)=>({left:money(Math.max(bal-pend,Math.min(bal,0))),extra:money(Math.max(pend-Math.max(bal,0),0))});
+
 async function ledgerPdf(r){await lib(PDFJS[0]);await lib(PDFJS[1]);
-  const doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'}),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),teal=[15,118,110],all=!r.agent,g=(x,n)=>x[colOf(r,n)],nm=v=>Number(v)||0,n0=all?1:0;
-  let tb=0,tp=0,tc=0;const last={};
-  r.rows.forEach(x=>{tb+=nm(g(x,'Booking Amount (₹)'));tp+=nm(g(x,'Payment Released (₹)'));tc+=nm(g(x,'Booking Charges (₹)'));last[g(x,'Ledger')]=nm(g(x,'Balance (₹)'))});
-  const close=money(Object.keys(last).reduce((a,k)=>a+last[k],0)),m=v=>v===''||v==null?'':inr(v);
-  doc.setFont('helvetica','bold');doc.setFontSize(15);doc.setTextColor(...teal);doc.text('Pristine Pearl Pharma Pvt Ltd',10,13);
-  doc.setFontSize(12);doc.setTextColor(20);doc.text(pdfTxt(r.title),10,20);
-  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(80);doc.text(pdfTxt(r.filters+'  |  Generated '+new Date().toLocaleString('en-IN')+' by '+B.user.name),10,26);
-  const head=(all?['Ledger']:[]).concat(['Date','Entry','Request','Employee','Particulars','Reference','Booking (Rs.)','Paid (Rs.)','Charges (Rs.)','Balance (Rs.)']);
-  const body=r.rows.map(x=>(all?[g(x,'Ledger')]:[]).concat([fd(g(x,'Date')),g(x,'Entry'),g(x,'Request ID'),g(x,'Employee'),g(x,'Particulars'),g(x,'Reference (PNR / UTR)'),m(g(x,'Booking Amount (₹)')),m(g(x,'Payment Released (₹)')),m(g(x,'Booking Charges (₹)')),m(g(x,'Balance (₹)'))]).map(pdfTxt));
-  const cs={};[6,7,8,9].forEach(i=>cs[n0+i]={halign:'right',cellWidth:22});
-  doc.autoTable({theme:'grid',startY:30,head:[head],body,foot:[[{content:'TOTAL  |  Closing balance Rs. '+inr(close),colSpan:6+n0},m(money(tb)),m(money(tp)),m(money(tc)),inr(close)]],showFoot:'lastPage',rowPageBreak:'avoid',columnStyles:cs,
-    styles:{fontSize:8,cellPadding:1.6,overflow:'linebreak',valign:'top',lineColor:[203,213,225],lineWidth:.1},headStyles:{fillColor:teal,textColor:255},footStyles:{fillColor:[204,251,241],textColor:20,fontStyle:'bold'},margin:{left:10,right:10,bottom:14}});
+  const doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'}),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),teal=[15,118,110],g=(x,n)=>x[colOf(r,n)],m=v=>Number(v)?inr(v):'';
+  const groups={};r.rows.forEach(x=>(groups[g(x,'Ledger')]=groups[g(x,'Ledger')]||[]).push(x));
+  Object.keys(groups).forEach((name,gi)=>{
+    const rows=groups[name],s=lgSum(r,rows),agent=r.isAgent!=null?r.isAgent:rows.some(x=>g(x,'Entry')==='Booking'||Number(g(x,'Pending Release (₹)'))||/^Payment to agent/.test(g(x,'Particulars')));
+    if(gi)doc.addPage();
+    doc.setFillColor(...teal);doc.rect(0,0,W,22,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text('Pristine Pearl Pharma Pvt Ltd',10,10);
+    doc.setFontSize(11);doc.text(pdfTxt('Ledger Statement - '+name),10,17);
+    doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.text(pdfTxt('Generated '+fd(localToday())+' by '+B.user.name),W-10,10,{align:'right'});
+    doc.text(pdfTxt(r.filters),W-10,17,{align:'right'});
+    const boxes=agent?[['Opening balance',s.opening],['Bookings',s.booked],['Paid (released)',s.paid],['Booking charges',s.charges],['Pending release',s.pending],['Closing balance payable',s.closing]]:[['Opening balance',s.opening],['Paid through account',s.paid],['Closing total',s.closing]];
+    const bw=(W-20-(boxes.length-1)*3)/boxes.length;
+    boxes.forEach((b,i)=>{const x=10+i*(bw+3),end=i===boxes.length-1;doc.setDrawColor(203,213,225);doc.setFillColor(...(end?[204,251,241]:[248,250,252]));doc.roundedRect(x,26,bw,15,2,2,'FD');
+      doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(100);doc.text(b[0],x+3,31);doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(20);doc.text('Rs. '+inr(b[1]),x+3,37.5)});
+    const cols=agent?[['Booking','Booking Amount (₹)'],['Paid','Payment Released (₹)'],['Charges','Booking Charges (₹)'],['Pending release','Pending Release (₹)']]:[['Paid','Payment Released (₹)']];
+    const head=['Date','Entry','Request / Employee','Particulars','Reference'].concat(cols.map(c=>c[0]+' (Rs.)'),[(agent?'Amount payable':'Amount')+' (Rs.)']);
+    const body=rows.map(x=>[fd(g(x,'Date')),g(x,'Entry'),[g(x,'Request ID'),g(x,'Employee')].filter(Boolean).join('\n'),g(x,'Particulars'),g(x,'Reference (PNR / UTR)')].concat(cols.map(c=>m(g(x,c[1]))),[m(g(x,'Net Amount (₹)'))]).map(pdfTxt));
+    const foot=[[{content:'TOTAL / CLOSING',colSpan:5}].concat(cols.map(c=>({content:inr(money(rows.reduce((a,x)=>a+(Number(g(x,c[1]))||0),0))),styles:{halign:'right'}})),[{content:inr(s.closing),styles:{halign:'right'}}])];
+    const cs={0:{cellWidth:19},1:{cellWidth:28},2:{cellWidth:32},4:{cellWidth:24}};head.forEach((h,i)=>{if(i>4)cs[i]={halign:'right',cellWidth:i===head.length-1?27:22}});
+    doc.autoTable({theme:'grid',startY:45,head:[head],body,foot,showFoot:'lastPage',rowPageBreak:'avoid',columnStyles:cs,styles:{fontSize:8,cellPadding:1.8,overflow:'linebreak',valign:'top',lineColor:[203,213,225],lineWidth:.1},
+      headStyles:{fillColor:teal,textColor:255},footStyles:{fillColor:[204,251,241],textColor:20,fontStyle:'bold'},alternateRowStyles:{fillColor:[248,250,252]},margin:{left:10,right:10,top:12,bottom:14},
+      didParseCell:d=>{if(d.section==='head'&&d.column.index>4)d.cell.styles.halign='right';if(d.section!=='body')return;if(/pending release/.test(body[d.row.index][1]))d.cell.styles.fillColor=[254,243,199];if(d.column.index===head.length-1)d.cell.styles.fontStyle='bold'}});
+    let y=doc.lastAutoTable.finalY+7;
+    if(y>H-36){doc.addPage();y=18}
+    if(agent&&s.pending>0&&!r.to){const a=lgAfter(s.closing,s.pending);doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(146,64,14);
+      doc.text('Rs. '+inr(s.pending)+' is entered but not yet released. On release: balance payable Rs. '+inr(Math.max(a.left,0))+(a.extra?', excess Rs. '+inr(a.extra):'')+'.',10,y);y+=5}
+    doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(20);doc.setDrawColor(100);['Prepared by','Verified by','Approved by'].forEach((t,i)=>{const x=10+i*(W-70)/2;doc.line(x,y+14,x+50,y+14);doc.text(t,x,y+19)})});
   const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120);doc.text('Pearl Go',10,H-6);doc.text('Page '+i+' of '+n,W-10,H-6,{align:'right'})}
   doc.save(('PearlGo_'+r.title).replace(/[^A-Za-z0-9_-]+/g,'_')+'_'+localToday()+'.pdf')}
 
@@ -1000,45 +1044,50 @@ const payState=s=>`<b style="color:${s==='Updated'?'#16a34a':s==='Partial'?'#d97
 const money=v=>Math.round(v*100)/100;
 /* draws the payments of one request into box: one row per booking to start with, rows can be added or removed */
 function payEditor(box,id,d,done){
-  const sum=`<p style="margin:0 0 10px">Booked <b>₹ ${inr(d.booked)}</b> · Paid <b>₹ ${inr(d.paid)}</b> · Balance <b>₹ ${inr(d.balance)}</b> · ${payState(d.state)}</p>`;
-  if(!d.canEdit){box.innerHTML=sum+(d.lines.length?`<div class="tw"><table><thead><tr><th>Payment for</th><th>Mode</th><th>Amount (₹)</th><th>Date</th><th>Reference</th><th>Remarks</th><th>Updated by</th></tr></thead><tbody>${d.lines.map(l=>`<tr><td>${esc(l.label)}</td><td>${esc(l.mode)}</td><td style="text-align:right">${inr(l.amount)}</td><td>${fd(l.date)}</td><td>${esc(l.ref)}</td><td>${esc(l.remarks)}</td><td>${esc(l.by)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">No payments updated yet.</p>');return}
+  const sum=`<p style="margin:0 0 10px">Booked <b>₹ ${inr(d.booked)}</b> · Paid <b>₹ ${inr(d.paid)}</b> · Balance <b>₹ ${inr(d.balance)}</b>${d.charges>0?` · Booking charges <b>₹ ${inr(d.charges)}</b>`:''}${d.excess>0?` · Excess <b style="color:#d97706">₹ ${inr(d.excess)}</b>`:''} · ${payState(d.state)}</p>${d.excess>0&&d.canEdit?`<div class="note" style="margin:0 0 10px">₹ ${inr(d.excess)} was paid above the payable amount and is held as <b>excess</b> (it adjusts against the next payable pending). <button class="b sm" data-toch>Convert to booking charges</button></div>`:''}${d.charges>0&&d.canEdit?`<div class="note" style="margin:0 0 10px">₹ ${inr(d.charges)} is booked as booking charges. <button class="b g sm" data-tokeep>Move back to excess</button></div>`:''}`;
+  if(!d.canEdit){box.innerHTML=sum+(d.lines.length?`<div class="tw"><table><thead><tr><th>Payment for</th><th>Mode</th><th>Amount (₹)</th><th>Date</th><th>Status</th><th>Reference</th><th>Remarks</th><th>Updated by</th></tr></thead><tbody>${d.lines.map(l=>`<tr><td>${esc(l.label)}</td><td>${esc(l.mode)}</td><td style="text-align:right">${inr(l.amount)}</td><td>${fd(l.date)}</td><td>${l.paid?'<b style="color:#16a34a">Paid</b>':'<b style="color:#d97706">Pending release</b>'}</td><td>${esc(l.ref)}</td><td>${esc(l.remarks)}</td><td>${esc(l.by)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">No payments updated yet.</p>');return}
   const seen=d.lines.map(l=>l.id),whole=d.lines.some(l=>l.label==='Whole request');
-  box.innerHTML=sum+`${B.roles.admin&&!B.roles.readOnly?'<p class="note" style="margin:0 0 10px">Paying a travel booking agent more than the booking amount records the extra as booking charges in the agent ledger. Every payment also posts to the ledger mapped to its payment type (Ledgers tab).</p>':''}<div class="plines"></div><div class="bar" style="margin:12px 0 0"><button class="b g" data-add>${ic('plus',16)} Add payment</button><button class="b" data-save>Save payments</button><span class="note" data-tot></span></div>`;
+  box.innerHTML=sum+`${B.roles.admin&&!B.roles.readOnly?'<p class="note" style="margin:0 0 10px">Travel booking agent payments: leave <b>Paid (released)</b> unticked while the payment is only entered; it shows as <i>pending release</i> in the agent ledger. Tick it (or use the Ledgers tab) once the money is released. A payment bigger than one ticket automatically settles the other unpaid tickets. Whatever is still above the payable amount: you are asked to book it as booking charges, otherwise it is held as excess and adjusts against the next payable pending.</p>':''}<div class="plines"></div><div class="bar" style="margin:12px 0 0"><button class="b g" data-add>${ic('plus',16)} Add payment</button><button class="b" data-save>Save payments</button><span class="note" data-tot></span></div>`;
   const wrap=box.querySelector('.plines');
   const total=()=>{box.querySelector('[data-tot]').textContent='Total on screen: ₹ '+inr(money([...wrap.querySelectorAll('[data-f=amount]')].reduce((a,e)=>a+(Number(e.value)||0),0)))};
   const add=l=>{const el=document.createElement('div');el.className='fs pline';el.dataset.id=l.id||'';el.dataset.new=l.id?'':'1';
     const isW=l.label==='Whole request';
     el.innerHTML=`<div class="row"><label>Payment for<select data-f="bookingId">${d.items.map(i=>`<option value="${esc(i.bookingId)}" ${i.bookingId===l.bookingId?'selected':''}>${esc(i.label)} (₹ ${inr(i.amount)})</option>`).join('')}${isW?'<option value="whole" selected>Whole request</option>':''}<option value="" ${!l.bookingId&&!isW?'selected':''}>Other charges</option></select></label>
     <label>Payment mode <i class="req">*</i><select data-f="mode">${modeOpts(d.modes,l.mode)}</select></label><label>Amount (₹) <i class="req">*</i><input data-f="amount" type="number" min="0" step="any" value="${esc(l.amount)}"></label>
-    <label>Payment date<input data-f="date" type="date" max="${localToday()}" value="${esc(l.date||localToday())}"></label><label>Reference / UTR no.<input data-f="ref" value="${esc(l.ref||'')}"></label><label>Remarks<input data-f="remarks" value="${esc(l.remarks||'')}"></label></div><button class="b g sm" data-del style="margin-top:8px">${ic('x',14)} Remove</button>`;
+    <label>Payment date<input data-f="date" type="date" max="${localToday()}" value="${esc(l.date||localToday())}"></label><label>Reference / UTR no.<input data-f="ref" value="${esc(l.ref||'')}"></label><label>Remarks<input data-f="remarks" value="${esc(l.remarks||'')}"></label><label style="flex-direction:row;align-items:center;gap:8px"><input data-f="paid" type="checkbox" ${l.paid!==false&&!(!l.id&&l.mode==='Travel Booking Agent')?'checked':''}> Paid (released)</label></div><button class="b g sm" data-del style="margin-top:8px">${ic('x',14)} Remove</button>`;
     wrap.appendChild(el);total()};
   d.lines.forEach(add);
   if(!whole)d.items.filter(i=>!d.lines.some(l=>l.bookingId===i.bookingId)).forEach(i=>add({bookingId:i.bookingId,amount:i.amount}));
   if(!wrap.children.length)add({amount:d.balance>0?d.balance:''});
   wrap.oninput=total;
+  wrap.onchange=e=>{const m=e.target.closest('[data-f=mode]'),el=e.target.closest('.pline');if(m&&el&&el.dataset.new)el.querySelector('[data-f=paid]').checked=m.value!=='Travel Booking Agent'};
   wrap.onclick=e=>{const b=e.target.closest('[data-del]');if(b){b.closest('.pline').remove();total()}};
   box.querySelector('[data-add]').onclick=()=>add({bookingId:d.items.length?d.items[0].bookingId:'',amount:''});
+  const flip=(sel,as)=>{const b=box.querySelector(sel);if(b)b.onclick=()=>run(b,async()=>{await call('excessSet',{ids:seen,as});toast(as==='CHARGES'?'Excess booked as booking charges.':'Moved back to excess.');done()})};
+  flip('[data-toch]','CHARGES');flip('[data-tokeep]','KEEP');
   const btn=box.querySelector('[data-save]');
   btn.onclick=()=>run(btn,async()=>{
     /* a new row with no mode chosen is not paid yet: it is left pending */
-    const lines=[...wrap.children].map(el=>{const v=k=>el.querySelector(`[data-f=${k}]`).value,b=v('bookingId');return {fresh:el.dataset.new,id:el.dataset.id,bookingId:b==='whole'?'':b,whole:b==='whole',mode:v('mode'),amount:v('amount'),date:v('date'),ref:v('ref'),remarks:v('remarks')}}).filter(l=>!(l.fresh&&!l.mode&&!l.ref&&!l.remarks));
+    const lines=[...wrap.children].map(el=>{const v=k=>el.querySelector(`[data-f=${k}]`).value,b=v('bookingId');return {fresh:el.dataset.new,id:el.dataset.id,bookingId:b==='whole'?'':b,whole:b==='whole',mode:v('mode'),amount:v('amount'),date:v('date'),ref:v('ref'),remarks:v('remarks'),paid:el.querySelector('[data-f=paid]').checked}}).filter(l=>!(l.fresh&&!l.mode&&!l.ref&&!l.remarks));
     if(!lines.length&&!seen.length)throw new Error('Select a payment mode for at least one payment.');
     const gone=seen.filter(x=>!lines.some(l=>l.id===x)).length;
     if(gone&&!confirm(gone+' saved payment(s) will be deleted. Continue?'))return;
-    await call('savePayments',{id,lines,seen});toast('Payments saved.');done()})}
+    const tot=money(lines.reduce((a,l)=>a+(Number(l.amount)||0),0)),over=money(tot-(d.booked||0));let excessAs;
+    if(d.booked>0&&over>=1){excessAs=await askExcess(over,'Total payment of ₹ '+inr(tot));if(!excessAs)return}
+    await call('savePayments',{id,lines,seen,excessAs});toast('Payments saved.');done()})}
 function viewPayments(){const vid=VID;let data=null,seq=0;
   $('#main').innerHTML=`<div class="card"><div class="ch"><h2>Payments — closed requests</h2></div>
   <div class="bar"><div class="sw">${ic('search')}<input id="pq" placeholder="Search ID / name / place"></div><select id="ps"><option value="PENDING">Pending / partial</option><option value="UPDATED">Fully updated</option><option value="">All closed</option></select><button class="b" id="pgo">Search</button><button class="b g" id="pbulk">Update selected</button></div><div id="pl"></div></div>`;
   const edit=rid=>run(null,async()=>{openM('<div class="load"><span class="spin"></span> Loading…</div>');const my=OID;
     try{const d=await call('getPayment',{id:rid});if(my!==OID)return;$('#mb').innerHTML=`<h2>${esc(rid)} — payments</h2><p class="note">${esc(d.ben)}</p><div id="pe"></div>`;payEditor($('#pe'),rid,d,()=>{closeM();load()})}
     catch(e){if(my===OID)closeM();throw e}});
-  const bulk=ids=>{openM(`<h2>Update ${ids.length} request(s)</h2><p class="note">Adds one payment for every unpaid booking, with its own booked (balance) amount.</p><div class="row"><label>Payment mode <i class="req">*</i><select id="pm">${modeOpts(data.modes,'')}</select></label><label>Payment date<input id="pd" type="date" max="${localToday()}" value="${localToday()}"></label><label>Reference / UTR no.<input id="pref"></label><label>Remarks<input id="prm"></label></div><div class="bar" style="margin:14px 0 0"><button class="b" id="psv">Save payments</button></div>`,'c');
-    $('#psv').onclick=()=>run($('#psv'),async()=>{if(!$('#pm').value)throw new Error('Select a payment mode.');const r=await call('bulkPay',{ids,mode:$('#pm').value,date:$('#pd').value,ref:$('#pref').value,remarks:$('#prm').value});toast(r.count+' payment(s) saved.');closeM();load()})};
+  const bulk=ids=>{openM(`<h2>Update ${ids.length} request(s)</h2><p class="note">Adds one payment for every unpaid booking, with its own booked (balance) amount.</p><div class="row"><label>Payment mode <i class="req">*</i><select id="pm">${modeOpts(data.modes,'')}</select></label><label>Payment date<input id="pd" type="date" max="${localToday()}" value="${localToday()}"></label><label>Reference / UTR no.<input id="pref"></label><label>Remarks<input id="prm"></label><label style="flex-direction:row;align-items:center;gap:8px"><input id="ppaid" type="checkbox" checked> Paid (released)</label></div><div class="bar" style="margin:14px 0 0"><button class="b" id="psv">Save payments</button></div>`,'c');
+    $('#psv').onclick=()=>run($('#psv'),async()=>{if(!$('#pm').value)throw new Error('Select a payment mode.');const r=await call('bulkPay',{ids,mode:$('#pm').value,date:$('#pd').value,ref:$('#pref').value,remarks:$('#prm').value,paid:$('#ppaid').checked});toast(r.count+' payment(s) saved.');closeM();load()})};
   const load=()=>run($('#pgo'),async()=>{const n=++seq;data=null;$('#pl').innerHTML='<div class="load"><span class="spin"></span> Loading…</div>';
     const d=await call('paymentList',{q:$('#pq').value,state:$('#ps').value});if(vid!==VID||n!==seq)return;data=d;$('#pbulk').classList.toggle('hide',!d.canEdit);
     if(!d.rows.length){$('#pl').innerHTML=`<div class="empty">${emptyArt()}<p>No closed requests here.</p></div>`;return}
     const R='style="text-align:right"';
-    $('#pl').innerHTML=`<p class="note" style="margin:0 0 8px">${d.total} request(s)${d.total>d.rows.length?' · first 500 shown':''}</p><div class="tw"><table><thead><tr>${d.canEdit?'<th><input type="checkbox" id="pall"></th>':''}<th>Request</th><th>Employee</th><th>Destination</th><th>Bookings / paid</th><th>Amount (₹)</th><th>Paid (₹)</th><th>Balance (₹)</th><th>Mode(s)</th><th>Status</th><th></th></tr></thead><tbody>${d.rows.map(r=>`<tr>${d.canEdit?`<td><input type="checkbox" class="pck" value="${esc(r.id)}"></td>`:''}<td><a href="#" data-o="${esc(r.id)}"><b>${esc(r.id)}</b></a><br><span class="note">${esc(r.type)}</span></td><td>${esc(r.ben)}<br><span class="note">${esc(r.benId)}</span></td><td>${esc(r.dest)}</td><td>${r.bookings} / ${r.count}</td><td ${R}>${inr(r.amount)}</td><td ${R}>${inr(r.paid)}</td><td ${R}>${inr(r.balance)}</td><td>${esc(r.modes)}</td><td>${payState(r.state)}</td><td><button class="b g sm" data-e="${esc(r.id)}">${d.canEdit?'Payments':'View'}</button></td></tr>`).join('')}</tbody></table></div>`;
+    $('#pl').innerHTML=`<p class="note" style="margin:0 0 8px">${d.total} request(s)${d.total>d.rows.length?' · first 500 shown':''}</p><div class="tw"><table><thead><tr>${d.canEdit?'<th><input type="checkbox" id="pall"></th>':''}<th>Request</th><th>Employee</th><th>Destination</th><th>Bookings / paid</th><th>Amount (₹)</th><th>Paid (₹)</th><th>Balance (₹)</th><th>Booking chgs (₹)</th><th>Excess (₹)</th><th>Mode(s)</th><th>Status</th><th></th></tr></thead><tbody>${d.rows.map(r=>`<tr>${d.canEdit?`<td><input type="checkbox" class="pck" value="${esc(r.id)}"></td>`:''}<td><a href="#" data-o="${esc(r.id)}"><b>${esc(r.id)}</b></a><br><span class="note">${esc(r.type)}</span></td><td>${esc(r.ben)}<br><span class="note">${esc(r.benId)}</span></td><td>${esc(r.dest)}</td><td>${r.bookings} / ${r.count}</td><td ${R}>${inr(r.amount)}</td><td ${R}>${inr(r.paid)}</td><td ${R}>${inr(r.balance)}</td><td ${R}>${r.charges>0?inr(r.charges):''}</td><td ${R}>${r.excess>0?`<b style="color:#d97706">${inr(r.excess)}</b>`:''}</td><td>${esc(r.modes)}</td><td>${payState(r.state)}</td><td><button class="b g sm" data-e="${esc(r.id)}">${d.canEdit?'Payments':'View'}</button></td></tr>`).join('')}</tbody></table></div>`;
     if($('#pall'))$('#pall').onchange=e=>document.querySelectorAll('.pck').forEach(c=>c.checked=e.target.checked)});
   $('#pl').onclick=e=>{const b=e.target.closest('[data-e]'),o=e.target.closest('[data-o]');if(b)edit(b.dataset.e);else if(o){e.preventDefault();openReq(o.dataset.o)}};
   $('#pbulk').onclick=()=>{if(!data)return;const ids=[...document.querySelectorAll('.pck:checked')].map(c=>c.value);if(!ids.length){toast('Tick at least one request.',true);return}if(ids.length>100){toast('Select at most 100 at a time.',true);return}bulk(ids)};
@@ -1064,9 +1113,24 @@ let RENT=[];
 
 /* ---------- ledgers & accounts (Admin only) ---------- */
 let LG=null;
-async function viewLedgers(){const vid=VID;await run(null,async()=>{const d=await call('ledgerList');if(vid!==VID||!$('#main'))return;LG=d;const R='style="text-align:right"',ag=l=>l.group===d.agentGroup;
-  $('#main').innerHTML=`<div class="card"><div class="ch"><h2>Ledgers &amp; accounts</h2></div>
-  <p class="note">Create a ledger for each travel booking agent, bank account, card, cash or UPI account and map it to a payment type. <b>${esc(d.agentGroup)}</b> ledgers use the payment type <b>${esc(d.agentMode)}</b> and are filled from the agent chosen on each booking (anything paid above the booking amount becomes booking charges). Any other ledger collects every payment made with its mapped payment type. A ledger name cannot be changed later; make it inactive instead.</p>
+const lgFind=n=>LG.ledgers.find(l=>l.name===n);
+const lgIsAgent=l=>l.group===LG.agentGroup;
+const lgK=(t,v,c)=>`<div class="lg-k ${c||''}"><small>${t}</small><b>₹ ${inr(v)}</b></div>`;
+let LGTAB='st';
+/* 1) the tab opens with the ledger names; the gear icon opens ledger settings */
+async function viewLedgers(){const vid=VID;await run(null,async()=>{const d=await call('ledgerList');if(vid!==VID||!$('#main'))return;LG=d;
+  const groups=d.groups.filter(g=>d.ledgers.some(l=>l.group===g)),ags=d.ledgers.filter(lgIsAgent),sum=k=>money(ags.reduce((a,l)=>a+l[k],0));
+  const tile=l=>`<button class="tile" data-n="${esc(l.name)}" style="${l.active?'':'opacity:.6'}"><span class="ti">${ic(lgIsAgent(l)?'users':'book',20)}</span><b>${esc(l.name)}</b><small>${esc(l.payMode)}${l.active?'':' · Inactive'}</small><span style="font-size:20px;font-weight:700">₹ ${inr(l.balance)}</span><small>${lgIsAgent(l)?'Balance payable':'Total paid through account'}</small>${l.pending>0?`<small class="lg-warn" style="font-weight:600">₹ ${inr(l.pending)} pending release</small>`:''}</button>`;
+  $('#main').innerHTML=`<div class="card"><div class="ch"><h2>Ledgers &amp; accounts</h2><button class="b g sm" id="lg_gear" title="Ledger settings" aria-label="Ledger settings">${ic('gear',18)}</button></div>
+  ${ags.length?`<div class="lg-kpi">${lgK('Payable to travel agents',sum('balance'),'main')}${lgK('Payments pending release',sum('pending'),sum('pending')>0?'warn':'')}${lgK('Booking charges to date',sum('charges'))}</div>`:''}
+  <div id="lg_list">${groups.length?groups.map(g=>`<h3 style="margin:16px 0 4px;color:var(--mut)">${esc(g)}</h3><div class="tiles">${d.ledgers.filter(l=>l.group===g).map(tile).join('')}</div>`).join(''):'<p class="note">No ledgers yet. Open settings (gear icon) to add one; travel agents typed on bookings are added automatically.</p>'}</div></div>`;
+  $('#lg_gear').onclick=lgSettings;
+  $('#lg_list').onclick=e=>{const t=e.target.closest('[data-n]');if(t){LGTAB='st';lgOpen(t.dataset.n)}}})}
+
+/* 2) ledger settings (add / edit ledgers, tag old bookings) */
+async function lgSettings(){const vid=VID;await run(null,async()=>{const d=await call('ledgerList');if(vid!==VID||!$('#main'))return;LG=d;const R='style="text-align:right"',ag=lgIsAgent;
+  $('#main').innerHTML=`<div class="card"><div class="ch"><h2>${ic('gear',20)} Ledger settings</h2><button class="b g sm" id="lg_back">← Back to ledgers</button></div>
+  <p class="note">Create a ledger for each travel booking agent, bank account, card, cash or UPI account and map it to a payment type. <b>${esc(d.agentGroup)}</b> ledgers use the payment type <b>${esc(d.agentMode)}</b> and are filled from the agent chosen on each booking. A payment above the agent's pending balance becomes booking charges. Any other ledger collects every released payment made with its mapped payment type. A ledger name cannot be changed later; make it inactive instead.</p>
   <div class="fs"><h3>${ic('plus')} <span id="lg_t">Add ledger</span></h3><input type="hidden" id="lg_id"><div class="row">
    <label>Ledger name <i class="req">*</i><input id="lg_n" placeholder="e.g. Yatra Online or ICICI Corp Card"></label>
    <label>Ledger type <i class="req">*</i><select id="lg_g">${d.groups.map(g=>`<option>${esc(g)}</option>`).join('')}</select></label>
@@ -1076,11 +1140,11 @@ async function viewLedgers(){const vid=VID;await run(null,async()=>{const d=awai
    <label>Remarks<input id="lg_r"></label></div>
    <div class="bar" style="margin:12px 0 0"><button class="b" id="lg_ok">${ic('check',16)} Save ledger</button><button class="b g hide" id="lg_cx">Cancel edit</button></div>
    <p class="note" style="margin-bottom:0">Opening balance: for an agent, the amount already owed to them; for an account, the total already paid through it before this portal was used.</p></div>
-  <div class="tw"><table><thead><tr><th>Ledger</th><th>Type</th><th>Payment type</th><th>Opening (₹)</th><th>Booked (₹)</th><th>Paid (₹)</th><th>Booking charges (₹)</th><th>Balance (₹)</th><th>Status</th><th></th></tr></thead><tbody>${d.ledgers.map((l,i)=>`<tr><td><b>${esc(l.name)}</b>${l.remarks?`<br><span class="note">${esc(l.remarks)}</span>`:''}</td><td>${esc(l.group)}</td><td>${esc(l.payMode)}</td><td ${R}>${inr(l.opening)}</td><td ${R}>${ag(l)?inr(l.booked):'—'}</td><td ${R}>${inr(l.paid)}</td><td ${R}>${ag(l)?inr(l.charges):'—'}</td><td ${R}><b>${inr(l.balance)}</b><br><span class="note">${ag(l)?'payable':'total paid'}</span></td><td>${l.active?'Active':'Inactive'}</td><td style="white-space:nowrap"><button class="b g sm" onclick="lgEdit(${i})">Edit</button> <button class="b sm" onclick="lgView(${i})">Ledger</button></td></tr>`).join('')||'<tr><td colspan="10">No ledgers yet. Add one above; travel agents typed on bookings are added automatically.</td></tr>'}</tbody></table></div></div>`;
+  <div class="tw"><table><thead><tr><th>Ledger</th><th>Type</th><th>Payment type</th><th>Opening (₹)</th><th>Balance (₹)</th><th>Status</th><th></th></tr></thead><tbody>${d.ledgers.map((l,i)=>`<tr><td><b>${esc(l.name)}</b>${l.remarks?`<br><span class="note">${esc(l.remarks)}</span>`:''}</td><td>${esc(l.group)}</td><td>${esc(l.payMode)}</td><td ${R}>${inr(l.opening)}</td><td ${R}>${inr(l.balance)}</td><td>${l.active?'Active':'Inactive'}</td><td style="white-space:nowrap"><button class="b g sm" onclick="lgEdit(${i})">Edit</button> <button class="b sm" data-open="${i}">Open</button></td></tr>`).join('')||'<tr><td colspan="7">No ledgers yet. Add one above; travel agents typed on bookings are added automatically.</td></tr>'}</tbody></table></div></div>`;
   const sync=(mode)=>{const a=$('#lg_g').value===d.agentGroup;$('#lg_m').innerHTML=a?`<option>${esc(d.agentMode)}</option>`:'<option value="">— select —</option>'+d.modes.filter(m=>m!==d.agentMode).map(m=>`<option ${m===mode?'selected':''}>${esc(m)}</option>`).join('');$('#lg_m').disabled=a};
   sync();$('#lg_g').onchange=()=>sync();LG.sync=sync;$('#main').insertAdjacentHTML('beforeend','<div class="card" id="lgtag"></div>');tagLoad();
-  $('#lg_cx').onclick=()=>viewLedgers();
-  $('#lg_ok').onclick=()=>run($('#lg_ok'),async()=>{await call('ledgerSave',{id:$('#lg_id').value,name:$('#lg_n').value,group:$('#lg_g').value,payMode:$('#lg_m').value,opening:$('#lg_o').value,active:$('#lg_a').value,remarks:$('#lg_r').value});toast('Ledger saved.');viewLedgers()})})}
+  $('#main').querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{LGTAB='st';lgOpen(d.ledgers[+b.dataset.open].name)});$('#lg_back').onclick=viewLedgers;$('#lg_cx').onclick=()=>lgSettings();
+  $('#lg_ok').onclick=()=>run($('#lg_ok'),async()=>{await call('ledgerSave',{id:$('#lg_id').value,name:$('#lg_n').value,group:$('#lg_g').value,payMode:$('#lg_m').value,opening:$('#lg_o').value,active:$('#lg_a').value,remarks:$('#lg_r').value});toast('Ledger saved.');lgSettings()})})}
 async function tagLoad(scope){const box=$('#lgtag');if(!box)return;scope=scope||'AGENT';box.innerHTML='<div class="load"><span class="spin"></span> Loading…</div>';
   await run(null,async()=>{const d=await call('agentTagList',{scope});if(!$('#lgtag'))return;const R='style="text-align:right"';
     box.innerHTML=`<div class="ch"><h2>Tag existing bookings with their travel agent</h2></div><p class="note" style="margin-top:0">Payments you have already recorded are linked to their booking, so tagging the booking with its agent puts it, with its payments, in that agent's ledger. Tick the bookings, choose the agent and apply.</p>
@@ -1090,16 +1154,53 @@ async function tagLoad(scope){const box=$('#lgtag');if(!box)return;scope=scope||
     $('#tg_s').onchange=()=>tagLoad($('#tg_s').value);
     if($('#tg_all'))$('#tg_all').onchange=e=>document.querySelectorAll('.tgc').forEach(c=>c.checked=e.target.checked);
     $('#tg_ok').onclick=()=>run($('#tg_ok'),async()=>{const ids=[...document.querySelectorAll('.tgc:checked')].map(c=>c.value);if(!ids.length)throw new Error('Tick at least one booking.');if(!$('#tg_a').value.trim())throw new Error('Enter the travel agent.');
-      const r=await call('agentTagSave',{ids,agent:$('#tg_a').value});toast(r.count+' booking(s) tagged to '+r.agent+'.');viewLedgers()})})}
+      const r=await call('agentTagSave',{ids,agent:$('#tg_a').value});toast(r.count+' booking(s) tagged to '+r.agent+'.');lgSettings()})})}
 function lgEdit(i){const l=LG.ledgers[i];$('#lg_t').textContent='Edit ledger';$('#lg_id').value=l.id;$('#lg_n').value=l.name;$('#lg_n').disabled=true;$('#lg_g').value=l.group;$('#lg_g').disabled=true;LG.sync(l.payMode);
   $('#lg_o').value=l.opening;$('#lg_a').value=l.active?'Y':'N';$('#lg_r').value=l.remarks||'';$('#lg_cx').classList.remove('hide');$('#lg_n').scrollIntoView({behavior:'smooth',block:'center'})}
-async function lgView(i){const l=LG.ledgers[i];await run(null,async()=>{const r=await call('report',{kind:'LEDGER',ledger:l.name,basis:'CREATED'});
-  r.title='Ledger - '+l.name;r.agent=l.name;r.filters='Ledger: '+l.name+' ('+l.group+' · '+l.payMode+') | All time';
-  const tot=totals(r),td=(v,t)=>`<td${isTotal(t)||t==='int'||t==='bal'?' style="text-align:right;white-space:nowrap"':''}>${esc(cellTxt(v,t))}</td>`;
-  openM(`<h2>${esc(l.name)}</h2><p class="note">${esc(l.group)} · mapped to ${esc(l.payMode)}</p><div class="bar"><button class="b sm" id="lv_p">${ic('download',14)} PDF</button><button class="b sm" id="lv_x">${ic('download',14)} Excel</button></div>
-   ${r.rows.length?`<div class="tw"><table><thead><tr>${r.cols.slice(1).map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${r.rows.map(x=>`<tr>${x.slice(1).map((v,k)=>td(v,r.types[k+1])).join('')}</tr>`).join('')}${tot?`<tr style="font-weight:700">${tot.slice(1).map((v,k)=>td(v,r.types[k+1])).join('')}</tr>`:''}</tbody></table></div>`:'<p class="note">No entries yet.</p>'}`);
-  $('#lv_p').onclick=()=>run($('#lv_p'),async()=>{if(!r.rows.length)throw new Error('No entries yet.');await ledgerPdf(r)});
-  $('#lv_x').onclick=()=>run($('#lv_x'),async()=>{if(!r.rows.length)throw new Error('No entries yet.');await exportXlsx([r],r.filters,'PearlGo_'+r.title)})})}
+/* 3) one ledger: summary, then Statement and Payment entries tabs */
+function lgTable(r,isA){const g=(x,n)=>x[colOf(r,n)],s=lgSum(r,r.rows),num=(v,label,cls)=>`<td class="n ${cls||''}" data-label="${label}">${v===''||v==null||(!Number(v)&&cls!=='bal tot')?'':inr(v)}</td>`;
+  const cols=isA?[['Booking','Booking Amount (₹)','booked'],['Paid','Payment Released (₹)','paid'],['Charges','Booking Charges (₹)','charges'],['Pending release','Pending Release (₹)','pending']]:[['Paid','Payment Released (₹)','paid']],balName=isA?'Amount payable':'Amount';
+  const row=x=>{const e=g(x,'Entry'),opn=e==='Opening balance',pnd=/pending release/.test(e),tag=e==='Booking'?['Booking','var(--pri)']:pnd?['Pending release','var(--warn)']:opn?['Opening','var(--mut)']:['Paid','var(--good)'],
+    sub=[g(x,'Request ID'),g(x,'Employee'),g(x,'Reference (PNR / UTR)')&&String(g(x,'Particulars')).indexOf(g(x,'Reference (PNR / UTR)'))<0&&'Ref '+g(x,'Reference (PNR / UTR)'),/^Payment - /.test(e)&&e.slice(10)].filter(Boolean).join(' · ');
+    return`<tr class="${opn?'opn':pnd?'pnd':''}"><td data-label="Date" style="white-space:nowrap">${fd(g(x,'Date'))}</td><td data-label="Particulars"><div><span class="lg-tag" style="--c:${tag[1]}">${tag[0]}</span>${esc(g(x,'Particulars'))}${sub?`<div class="lg-sub">${esc(sub)}</div>`:''}</div></td>${cols.map(c=>num(g(x,c[1]),c[0])).join('')}${num(g(x,'Net Amount (₹)'),balName,'bal')}</tr>`};
+  return`<div class="tw"><table class="lg rt"><thead><tr><th>Date</th><th>Particulars</th>${cols.map(c=>`<th class="n">${c[0]} (₹)</th>`).join('')}<th class="n">${balName} (₹)</th></tr></thead><tbody>${r.rows.map(row).join('')}<tr class="tot"><td></td><td data-label="">Total / closing</td>${cols.map(c=>num(s[c[2]],c[0])).join('')}${num(s.closing,balName,'bal tot')}</tr></tbody></table></div>`}
+
+async function lgOpen(name,from,to){const vid=VID;await run(null,async()=>{LG=await call('ledgerList');const l=lgFind(name);if(!l)throw new Error('Ledger not found.');const isA=lgIsAgent(l);
+  const [r,pays]=await Promise.all([call('report',{kind:'LEDGER',ledger:name,basis:'CREATED',from:from||'',to:to||''}),isA?call('ledgerPayments',{ledger:name}):[]]);
+  if(vid!==VID||!$('#main'))return;
+  const s=lgSum(r,r.rows),ranged=!!(from||to),today=localToday(),R='class="n"';
+  r.title='Ledger - '+name;r.agent=name;r.isAgent=isA;r.to=to;r.filters=l.group+' | '+(ranged?(fd(from)||'Start')+' to '+(fd(to)||fd(today)):'All time');
+  const kpi=isA?lgK(ranged?'Closing balance (period)':'Balance payable',ranged?s.closing:l.balance,'main')+lgK('Opening balance',ranged?s.opening:l.opening)+lgK('Bookings',s.booked)+lgK('Paid (released)',s.paid)+lgK('Booking charges',s.charges)+lgK('Pending release',s.pending,s.pending>0?'warn':'')
+    :lgK(ranged?'Closing total (period)':'Total paid through account',ranged?s.closing:l.balance,'main')+lgK('Opening',ranged?s.opening:l.opening)+lgK(ranged?'Paid in period':'Paid in portal',s.paid);
+  const a=lgAfter(l.balance,l.pending),pend=pays.filter(q=>!q.paid).length;
+  const alert=isA&&l.pending>0?`<div class="lg-alert"><b>₹ ${inr(l.pending)}</b> is entered but not released, so it is not yet deducted. On release: balance payable <b>₹ ${inr(Math.max(a.left,0))}</b>${a.extra?`, excess <b>₹ ${inr(a.extra)}</b> (you will be asked whether to book it as booking charges)`:''}.</div>`:'';
+  const statement=`<div class="bar" style="margin:0 0 12px"><label>From<input id="lv_f" type="date" value="${esc(from||'')}"></label><label>To<input id="lv_t" type="date" value="${esc(to||'')}"></label><button class="b sm" id="lv_go">Apply</button>${ranged?'<button class="b g sm" id="lv_all">All time</button>':''}<button class="b g sm" id="lv_p">${ic('download',14)} PDF</button><button class="b g sm" id="lv_x">${ic('download',14)} Excel</button></div>
+  ${r.rows.length?lgTable(r,isA):'<p class="note">No entries for this selection.</p>'}`;
+  const entries=isA?`<div class="fs" style="margin:0 0 14px"><h3>${ic('plus')} New payment entry</h3>
+   <div class="row"><label>Amount (₹) <i class="req">*</i><input id="lgp_a" type="number" min="0" step="any"></label><label>Entry date<input id="lgp_d" type="date" max="${today}" value="${today}"></label><label>Reference / UTR no.<input id="lgp_ref"></label><label>Remarks<input id="lgp_rm"></label><label class="lg-chk"><input id="lgp_paid" type="checkbox"> Paid (released)</label></div>
+   <p class="note lg-warn" id="lgp_n" style="margin:8px 0 0"></p><div class="bar" style="margin:10px 0 0"><button class="b" id="lgp_ok">${ic('check',16)} Add payment entry</button></div>
+   <p class="note" style="margin:10px 0 0">Leave <i>Paid</i> unticked until the money is released. A released amount above the balance payable is asked about: book it as booking charges, or keep it as excess, which is adjusted against the next bookings. You can switch later with the buttons below.</p></div>
+   ${pays.length?`<div class="bar" style="margin:0 0 10px"><label>Paid on<input id="lgp_on" type="date" max="${today}" value="${today}"></label><button class="b ok sm" id="lgp_mp">Mark selected as paid</button><button class="b g sm" id="lgp_mu">Mark selected as unpaid</button><button class="b sm" id="lgp_tc">Selected: excess → booking charges</button><button class="b g sm" id="lgp_tk">Selected: keep as excess</button></div>
+   <div class="tw"><table class="lg"><thead><tr><th><input type="checkbox" id="lgp_all" aria-label="Select all"></th><th>Date</th><th>Request</th><th ${R}>Amount (₹)</th><th>Reference</th><th>Remarks</th><th>Status</th><th>Excess</th><th></th></tr></thead><tbody>${pays.map(q=>`<tr class="${q.paid?'':'pnd'}"><td><input type="checkbox" class="lgpc" value="${esc(q.id)}"></td><td style="white-space:nowrap">${fd(q.date)}</td><td>${esc(q.rid)||'—'}</td><td ${R}>${inr(q.amount)}</td><td>${esc(q.ref)}</td><td>${esc(q.remarks)}</td><td>${q.paid?`<b class="lg-good">Paid</b><div class="lg-sub">${fd(q.paidOn)}</div>`:'<b class="lg-warn">Pending release</b>'}</td><td>${q.chg?'<span class="lg-sub">Booking charges</span>':'<span class="lg-sub">Excess if any</span>'}</td><td>${q.own?`<button class="b r sm" data-del="${esc(q.id)}">Del</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">No payment entries yet.</p>'}`:'';
+  if(!isA)LGTAB='st';
+  $('#main').innerHTML=`<div class="card"><div class="ch"><div><h2>${esc(name)}</h2><span class="note">${esc(l.group)} · mapped to ${esc(l.payMode)}${l.active?'':' · Inactive'}</span></div><div class="bar" style="margin:0"><button class="b g sm" id="lv_back">← Ledgers</button><button class="b g sm" id="lv_gear" title="Ledger settings" aria-label="Ledger settings">${ic('gear',16)}</button></div></div>
+  <div class="lg-kpi">${kpi}</div>${alert}
+  ${isA?`<div class="seg" id="lv_tabs"><button data-t="st">Statement</button><button data-t="pe">Payment entries${pend?` (${pend} pending)`:''}</button></div>`:''}
+  <div id="lv_st">${statement}</div>${isA?`<div id="lv_pe">${entries}</div>`:''}</div>`;
+  const tab=t=>{LGTAB=t;$('#lv_st').classList.toggle('hide',t!=='st');if($('#lv_pe'))$('#lv_pe').classList.toggle('hide',t!=='pe');document.querySelectorAll('#lv_tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t))};
+  tab(LGTAB);if($('#lv_tabs'))$('#lv_tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b)tab(b.dataset.t)};
+  const again=()=>lgOpen(name,$('#lv_f').value,$('#lv_t').value);
+  $('#lv_back').onclick=viewLedgers;$('#lv_gear').onclick=lgSettings;$('#lv_go').onclick=again;
+  if($('#lv_all'))$('#lv_all').onclick=()=>lgOpen(name);
+  $('#lv_p').onclick=()=>run($('#lv_p'),async()=>{if(!r.rows.length)throw new Error('No entries.');await ledgerPdf(r)});
+  $('#lv_x').onclick=()=>run($('#lv_x'),async()=>{if(!r.rows.length)throw new Error('No entries.');await exportXlsx([r],name+' | '+r.filters,'PearlGo_'+r.title)});
+  if(!isA)return;
+  $('#lgp_a').oninput=()=>{const x=lgAfter(l.balance,Number($('#lgp_a').value)||0).extra;$('#lgp_n').textContent=x>0?'₹ '+inr(x)+' of this payment is more than the balance payable; on release you will be asked whether to book it as booking charges or keep it as excess.':''};
+  $('#lgp_ok').onclick=()=>run($('#lgp_ok'),async()=>{let excessAs;const amt=Number($('#lgp_a').value)||0,x=lgAfter(l.balance,amt).extra;if($('#lgp_paid').checked&&x>=1){excessAs=await askExcess(x,'This payment of ₹ '+inr(amt));if(!excessAs)return}await call('ledgerPayAdd',{ledger:name,amount:$('#lgp_a').value,date:$('#lgp_d').value,ref:$('#lgp_ref').value,remarks:$('#lgp_rm').value,paid:$('#lgp_paid').checked,excessAs});toast($('#lgp_paid').checked?'Payment recorded as paid.':'Payment entry added as pending release.');again()});
+  const mark=(btn,paid)=>run(btn,async()=>{const ids=[...document.querySelectorAll('.lgpc:checked')].map(c=>c.value);if(!ids.length)throw new Error('Tick at least one payment entry.');let excessAs;if(paid){const sum=money(pays.filter(q=>ids.includes(q.id)&&!q.paid).reduce((a,q)=>a+q.amount,0)),x=lgAfter(l.balance,sum).extra;if(x>=1){excessAs=await askExcess(x,'The selected payment(s) of ₹ '+inr(sum));if(!excessAs)return}}await call('payMark',{ids,paid,paidOn:$('#lgp_on').value,excessAs});toast(ids.length+' entr'+(ids.length>1?'ies':'y')+(paid?' marked paid.':' marked unpaid.'));again()});
+  const flipE=(id,as)=>{if($(id))$(id).onclick=()=>run($(id),async()=>{const ids=[...document.querySelectorAll('.lgpc:checked')].map(c=>c.value);if(!ids.length)throw new Error('Tick at least one payment entry.');await call('excessSet',{ids,as});toast(as==='CHARGES'?'Excess booked as booking charges.':'Kept as excess.');again()})};flipE('#lgp_tc','CHARGES');flipE('#lgp_tk','KEEP');
+  if($('#lgp_mp')){$('#lgp_mp').onclick=()=>mark($('#lgp_mp'),true);$('#lgp_mu').onclick=()=>mark($('#lgp_mu'),false);$('#lgp_all').onchange=e=>document.querySelectorAll('.lgpc').forEach(c=>c.checked=e.target.checked)}
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(!confirm('Delete this payment entry?'))return;run(b,async()=>{await call('ledgerPayDelete',{id:b.dataset.del});toast('Entry deleted.');again()})})})}
 
 /* ---------- admin settings ---------- */
 const ASH=['Portal','Rent','Employees','RequestTypeMaster','RequestPermissions','CCSettings','Roles','Settings'];
