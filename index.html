@@ -650,7 +650,7 @@ document.addEventListener('change',e=>{const t=e.target,w=t&&t.closest&&t.closes
 function fld(f,val,pre){const id=pre+f.k,v=val==null?'':val;let h;
   if(f.t==='select')h=`<select id="${id}"><option value=""></option>${f.o.map(o=>`<option ${o==v?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
   else if(f.t==='time')h=timeFld(id,v);
-  else h=`<input id="${id}" type="${f.t||'text'}" ${f.t==='number'?'min="0" step="any"':''} value="${esc(v)}">`;
+  else h=`<input id="${id}" type="${f.t||'text'}" ${f.t==='number'?'min="0" step="any"':''} ${f.dl?`list="${id}_dl" autocomplete="off"`:''} value="${esc(v)}">${f.dl?`<datalist id="${id}_dl">${(B.agents||[]).map(a=>`<option value="${esc(a)}">`).join('')}</datalist>`:''}`;
   return `<label>${f.l}${f.r?' <i class="req">*</i>':''}${h}</label>`}
 const collect=(fs,pre)=>{const o={};fs.forEach(f=>o[f.k]=($('#'+pre+f.k)||{}).value||'');return o};
 const readFiles=inp=>Promise.all([...(inp&&inp.files||[])].map(f=>new Promise((res,rej)=>{if(f.size>B.limits.maxMB*1048576)return rej(new Error(f.name+' exceeds '+B.limits.maxMB+' MB'));
@@ -824,7 +824,7 @@ function bookForm(seg,bid){const d=CUR,ex=bid?d.bookings.find(b=>b.id===bid):nul
 
 /* ---------- reports ---------- */
 /* [kind, name, what it contains, default date basis] */
-const RPTS=[['Payments',[['PAY_REG','Payment register','Every payment with mode and reference','PAYMENT'],['PAY_SUM','Payment mode summary','Totals for each payment mode','PAYMENT'],['PAY_REQ','Request-wise payment status','Booked, paid and balance per closed request'],['PAY_PENDING','Pending payments','Bookings still to be paid or updated']]],
+const RPTS=[['Payments',[['AGENT_SUM','Agent-wise payable summary','Total we still owe each travel booking agent'],['AGENT_PENDING','Pending agent payments','Agent-wise detail: employee, trip, PNR, booked on, days pending, balance'],['PAY_REG','Payment register','Every payment with mode and reference','PAYMENT'],['PAY_SUM','Payment mode summary','Totals for each payment mode','PAYMENT'],['PAY_REQ','Request-wise payment status','Booked, paid and balance per closed request'],['PAY_PENDING','Pending payments','Bookings still to be paid or updated']]],
   ['Requests',[['REGISTER','Request register','All requests with amounts'],['CLOSED','Closed requests','Closed requests with payment details'],['CONFIRMED','Confirmed bookings','Confirmed and closed with spend'],['AGEING','Pending approval ageing','Who is holding approvals, and how long'],['PENDING_BOOKING','Pending booking','Approved, waiting for booking'],['CANCEL_MOD','Cancellations & modifications','Cancelled or changed requests']]],
   ['Bookings',[['BOOKINGS','Booking register','Every booking entry with amount'],['TRAVEL','Travel tickets','PNR, operator, route and fare','TRAVEL'],['STAY','Hotel stays','Hotel, nights and cost','TRAVEL'],['ROOMRENT','Room rent','Property, period, rent and deposit']]],
   ['Summaries',[['EMP_SUM','Employee-wise','Spend per employee'],['DIV_SUM','Division-wise','Spend per division'],['CAT_SUM','Category-wise','Spend per category'],['DEST_SUM','Destination-wise','Spend per place'],['MONTH_SUM','Month-wise','Monthly trend']]]];
@@ -832,7 +832,8 @@ const opts=a=>a.map(x=>`<option value="${esc(x[0])}">${esc(x[1])}</option>`).joi
 /* [from, to] of a ready-made period, as yyyy-mm-dd; financial year starts in April */
 function periodDates(k,today){const [y,m,d]=today.split('-').map(Number),iso=(y,m,d)=>new Date(Date.UTC(y,m,d)).toISOString().slice(0,10),i=m-1,fy=i>=3?y:y-1,q=Math.floor(i/3)*3;
   return k==='TODAY'?[today,today]:k==='7D'?[iso(y,i,d-6),today]:k==='MONTH'?[iso(y,i,1),today]:k==='LASTMONTH'?[iso(y,i-1,1),iso(y,i,0)]:k==='QUARTER'?[iso(y,q,1),today]:k==='FY'?[iso(fy,3,1),today]:k==='LASTFY'?[iso(fy-1,3,1),iso(fy,2,31)]:['','']}
-function viewReports(){const vid=VID,groups=B.roles.admin?RPTS.concat([['System',[['EMAILLOG','E-mail log','Mails sent by the portal'],['AUDIT','Audit trail','Who did what, and when']]]]):RPTS;
+function viewReports(){const vid=VID,AG=B.roles.admin&&!B.roles.readOnly,RB=AG?RPTS:RPTS.map(g=>[g[0],g[1].filter(x=>x[0].indexOf('AGENT_')!==0)]),   /* travel-agent reports: Administrator only */
+  groups=B.roles.admin?RB.concat([['System',[['EMAILLOG','E-mail log','Mails sent by the portal'],['AUDIT','Audit trail','Who did what, and when']]]]):RB;
   const all=[].concat(...groups.map(g=>g[1])),info=k=>all.find(x=>x[0]===k);
   $('#main').innerHTML=`<div class="card"><div class="ch"><h2>1. Choose the period</h2></div><div class="bar">
   <label>Period<select id="rpr">${opts([['ALL','All time'],['TODAY','Today'],['7D','Last 7 days'],['MONTH','This month'],['LASTMONTH','Last month'],['QUARTER','This quarter'],['FY','This financial year'],['LASTFY','Last financial year'],['CUSTOM','Custom dates']])}</select></label>
@@ -844,6 +845,8 @@ function viewReports(){const vid=VID,groups=B.roles.admin?RPTS.concat([['System'
   <label>Payment mode<select id="rpm"><option value="">All</option></select></label><label>Search<input id="rsq" placeholder="ID / name / place"></label><button class="b g" id="rclr">Clear</button></div></details></div>
   <div class="card"><div class="ch"><h2>Payment statement</h2></div><p class="note" style="margin-top:0">Detailed statement of payments made by the selected mode, for the period chosen above (by payment date).</p><div class="bar">
   <label>Payment mode<select id="smode"><option value="">All modes</option></select></label><button class="b" id="spdf">${ic('download',16)} PDF</button><button class="b" id="sxl">${ic('download',16)} Excel</button><button class="b g" id="sview">View</button></div></div>
+  ${AG?`<div class="card"><div class="ch"><h2>Ledgers</h2></div><p class="note" style="margin-top:0">Statement of any ledger created in Settings &rsaquo; Ledgers &amp; Accounts. Travel agent ledgers show bookings against payments released (anything paid above the booking amount is booking charges); other ledgers list every payment made with their mapped payment type. Uses the period chosen above (by entry date); earlier entries are carried forward as the opening balance.</p><div class="bar">
+  <label>Ledger<select id="lagent"><option value="">All ledgers</option></select></label><button class="b" id="lpdf">${ic('download',16)} PDF</button><button class="b" id="lxl">${ic('download',16)} Excel</button><button class="b g" id="lview">View</button></div></div>`:''}
   <div class="card"><div class="ch"><h2>2. Pick a report</h2></div>${groups.map(g=>`<h3 style="margin:14px 0 8px">${esc(g[0])}</h3><div class="rgrid">${g[1].map(x=>`<div class="rcard" data-k="${x[0]}"><b>${esc(x[1])}</b><small>${esc(x[2])}</small><div><button class="b sm" data-dl>${ic('download',14)} Excel</button><button class="b g sm" data-view>View</button></div></div>`).join('')}</div>`).join('')}</div>
   <div class="card hide" id="rpv"><div class="ch"><h2 id="rpt"></h2><button class="b g sm" id="rxl">${ic('download',14)} Excel</button></div><div id="rt"></div></div>`;
   let last=null,seq=0;
@@ -854,7 +857,7 @@ function viewReports(){const vid=VID,groups=B.roles.admin?RPTS.concat([['System'
     if(p.from||p.to)a.push({CREATED:'Request date',TRAVEL:'Travel / stay date',PAYMENT:'Payment date'}[p.basis]+': '+(fd(p.from)||'start')+' to '+(fd(p.to)||'today'));
     if(p.status)a.push('Status: '+p.status);if(p.typeId)a.push('Category: '+txt('rty'));if(p.division)a.push('Division: '+p.division);if(p.mode)a.push('Payment mode: '+p.mode);if(p.q)a.push('Search: '+p.q);return a.join(' | ')||'All records'};
   const fetchR=async p=>{const r=await call('report',p);if(!(r.types||r.sheets))throw new Error('Server is outdated: update Code.gs and deploy a new version.');return r};
-  const show=r=>{last=r;const tot=totals(r),td=(v,i)=>`<td${isTotal(r.types[i])||r.types[i]==='int'?' style="text-align:right;white-space:nowrap"':''}>${esc(cellTxt(v,r.types[i]))}</td>`;
+  const show=r=>{last=r;const tot=totals(r),td=(v,i)=>`<td${isTotal(r.types[i])||r.types[i]==='int'||r.types[i]==='bal'?' style="text-align:right;white-space:nowrap"':''}>${esc(cellTxt(v,r.types[i]))}</td>`;
     $('#rpv').classList.remove('hide');$('#rpt').textContent=r.title;
     $('#rt').innerHTML=`<p class="note" style="margin:0 0 8px">${r.rows.length} row(s) · ${esc(r.filters)}${r.rows.length>500?' · first 500 shown, Excel has all':''}</p><div class="tw"><table><thead><tr>${r.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${r.rows.slice(0,500).map(x=>`<tr>${x.map(td).join('')}</tr>`).join('')}${tot&&r.rows.length?`<tr style="font-weight:700">${tot.map(td).join('')}</tr>`:''}</tbody></table></div>`};
   $('#main').querySelectorAll('.rcard').forEach(card=>{const k=card.dataset.k,dl=card.querySelector('[data-dl]'),vw=card.querySelector('[data-view]');
@@ -864,6 +867,14 @@ function viewReports(){const vid=VID,groups=B.roles.admin?RPTS.concat([['System'
   const statement=async()=>{const mode=$('#smode').value,p=Object.assign(params('REGISTER'),{kind:'STATEMENT',basis:'PAYMENT',mode}),f=filterText(p),r=await fetchR(p);
     r.title='Payment Statement - '+(mode||'All Modes');r.filters=f;r.mode=mode;
     if(!r.rows.length){toast('No payments for this mode and period.',true);return null}return r};
+  /* travel agent ledger: built from all history on the server, period only limits the rows */
+  const ledger=async()=>{const ag=$('#lagent').value,p=Object.assign(params('REGISTER'),{kind:'LEDGER',ledger:ag}),r=await fetchR(p);
+    r.title='Ledger - '+(ag||'All Ledgers');r.agent=ag;r.filters='Ledger: '+(ag||'All ledgers')+' | Entries: '+((p.from||p.to)?(fd(p.from)||'start')+' to '+(fd(p.to)||'today'):'All time');
+    if(!r.rows.length){toast('No ledger entries for this selection.',true);return null}return r};
+  if(AG){
+  $('#lpdf').onclick=()=>run($('#lpdf'),async()=>{const r=await ledger();if(r){await ledgerPdf(r);toast('PDF downloaded.')}});
+  $('#lxl').onclick=()=>run($('#lxl'),async()=>{const r=await ledger();if(r){await exportXlsx([r],r.filters,'PearlGo_'+r.title);toast('Excel downloaded.')}});
+  $('#lview').onclick=()=>run($('#lview'),async()=>{const n=++seq,r=await ledger();if(!r||vid!==VID||n!==seq)return;show(r);$('#rpv').scrollIntoView({behavior:'smooth'})})}
   $('#spdf').onclick=()=>run($('#spdf'),async()=>{const r=await statement();if(r){await statementPdf(r);toast('PDF downloaded.')}});
   $('#sxl').onclick=()=>run($('#sxl'),async()=>{const r=await statement();if(r){await exportXlsx(statementSheets(r),r.filters,'PearlGo_'+r.title);toast('Excel downloaded.')}});
   $('#sview').onclick=()=>run($('#sview'),async()=>{const n=++seq,r=await statement();if(!r||vid!==VID||n!==seq)return;show(r);$('#rpv').scrollIntoView({behavior:'smooth'})});
@@ -872,10 +883,10 @@ function viewReports(){const vid=VID,groups=B.roles.admin?RPTS.concat([['System'
   $('#rpr').onchange=()=>{const k=$('#rpr').value;if(k==='CUSTOM'){$('#rfrom').focus();return}[$('#rfrom').value,$('#rto').value]=periodDates(k,localToday())};
   $('#rfrom').onchange=$('#rto').onchange=()=>{$('#rpr').value='CUSTOM'};
   $('#rclr').onclick=()=>['rbs','rst','rty','rdv','rpm','rsq'].forEach(id=>$('#'+id).value='');
-  run(null,async()=>{const m=await call('reportMeta');if(vid!==VID)return;$('#rty').innerHTML+=opts(m.types.map(t=>[t.id,t.name]));$('#rdv').innerHTML+=opts(m.divisions.map(d=>[d,d]));$('#rpm').innerHTML+=opts(m.modes.map(d=>[d,d]));$('#smode').innerHTML+=opts(m.modes.map(d=>[d,d]))})}
+  run(null,async()=>{const m=await call('reportMeta');if(vid!==VID)return;$('#rty').innerHTML+=opts(m.types.map(t=>[t.id,t.name]));$('#rdv').innerHTML+=opts(m.divisions.map(d=>[d,d]));$('#rpm').innerHTML+=opts(m.modes.map(d=>[d,d]));$('#smode').innerHTML+=opts(m.modes.map(d=>[d,d]));if(AG)$('#lagent').innerHTML+=opts((m.ledgers||[]).map(l=>[l.name,l.name+' ('+l.group+')']))})}
 
 const isTotal=t=>t==='money'||t==='count';
-const cellTxt=(v,t)=>v===''||v==null?'':t==='money'?inr(v):t==='date'?fd(v):t==='datetime'?fdt(v):String(v);
+const cellTxt=(v,t)=>v===''||v==null?'':t==='money'||t==='bal'?inr(v):t==='date'?fd(v):t==='datetime'?fdt(v):String(v);
 const totals=r=>r.types.some(isTotal)?r.types.map((t,i)=>isTotal(t)?Math.round(r.rows.reduce((a,x)=>a+(Number(x[i])||0),0)*100)/100:i?'':'TOTAL'):null;
 /* ---------- Excel export (formatted: title, filters, header colour, number/date formats, totals) ---------- */
 const XLSXS='https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js';
@@ -895,7 +906,7 @@ function buildSheet(X,r,filters){
     const d=(t==='date'||t==='datetime')&&v?serial(String(v)):null;
     if(v===''||v==null)put(R,i,'','s',st);
     else if(d!==null)put(R,i,d,'n',st,t==='date'?'dd-mm-yyyy':'dd-mm-yyyy hh:mm');
-    else if((t==='money'||t==='count'||t==='int')&&!isNaN(v))put(R,i,Number(v),'n',st,t==='money'?'#,##0.00':'0');
+    else if((t==='money'||t==='bal'||t==='count'||t==='int')&&!isNaN(v))put(R,i,Number(v),'n',st,t==='money'||t==='bal'?'#,##0.00':'0');
     else put(R,i,String(v).slice(0,32000),'s',st);
     width[i]=Math.min(45,Math.max(width[i],len+2))};
   r.rows.forEach((row,j)=>row.forEach((v,i)=>cell(H+j,i,v,j%2?{fill:{fgColor:{rgb:'F1F5F9'}}}:null)));
@@ -943,6 +954,22 @@ async function statementPdf(r){await lib(PDFJS[0]);await lib(PDFJS[1]);
   const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120);doc.text('Pearl Go',10,H-6);doc.text('Page '+i+' of '+n,W-10,H-6,{align:'right'})}
   doc.save(('PearlGo_'+r.title).replace(/[^A-Za-z0-9_-]+/g,'_')+'_'+localToday()+'.pdf')}
 
+async function ledgerPdf(r){await lib(PDFJS[0]);await lib(PDFJS[1]);
+  const doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'}),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),teal=[15,118,110],all=!r.agent,g=(x,n)=>x[colOf(r,n)],nm=v=>Number(v)||0,n0=all?1:0;
+  let tb=0,tp=0,tc=0;const last={};
+  r.rows.forEach(x=>{tb+=nm(g(x,'Booking Amount (₹)'));tp+=nm(g(x,'Payment Released (₹)'));tc+=nm(g(x,'Booking Charges (₹)'));last[g(x,'Ledger')]=nm(g(x,'Balance (₹)'))});
+  const close=money(Object.keys(last).reduce((a,k)=>a+last[k],0)),m=v=>v===''||v==null?'':inr(v);
+  doc.setFont('helvetica','bold');doc.setFontSize(15);doc.setTextColor(...teal);doc.text('Pristine Pearl Pharma Pvt Ltd',10,13);
+  doc.setFontSize(12);doc.setTextColor(20);doc.text(pdfTxt(r.title),10,20);
+  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(80);doc.text(pdfTxt(r.filters+'  |  Generated '+new Date().toLocaleString('en-IN')+' by '+B.user.name),10,26);
+  const head=(all?['Ledger']:[]).concat(['Date','Entry','Request','Employee','Particulars','Reference','Booking (Rs.)','Paid (Rs.)','Charges (Rs.)','Balance (Rs.)']);
+  const body=r.rows.map(x=>(all?[g(x,'Ledger')]:[]).concat([fd(g(x,'Date')),g(x,'Entry'),g(x,'Request ID'),g(x,'Employee'),g(x,'Particulars'),g(x,'Reference (PNR / UTR)'),m(g(x,'Booking Amount (₹)')),m(g(x,'Payment Released (₹)')),m(g(x,'Booking Charges (₹)')),m(g(x,'Balance (₹)'))]).map(pdfTxt));
+  const cs={};[6,7,8,9].forEach(i=>cs[n0+i]={halign:'right',cellWidth:22});
+  doc.autoTable({theme:'grid',startY:30,head:[head],body,foot:[[{content:'TOTAL  |  Closing balance Rs. '+inr(close),colSpan:6+n0},m(money(tb)),m(money(tp)),m(money(tc)),inr(close)]],showFoot:'lastPage',rowPageBreak:'avoid',columnStyles:cs,
+    styles:{fontSize:8,cellPadding:1.6,overflow:'linebreak',valign:'top',lineColor:[203,213,225],lineWidth:.1},headStyles:{fillColor:teal,textColor:255},footStyles:{fillColor:[204,251,241],textColor:20,fontStyle:'bold'},margin:{left:10,right:10,bottom:14}});
+  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120);doc.text('Pearl Go',10,H-6);doc.text('Page '+i+' of '+n,W-10,H-6,{align:'right'})}
+  doc.save(('PearlGo_'+r.title).replace(/[^A-Za-z0-9_-]+/g,'_')+'_'+localToday()+'.pdf')}
+
 /* ---------- payments (closed requests, several per request) ---------- */
 const modeOpts=(modes,v)=>`<option value=""></option>${modes.map(m=>`<option ${m===v?'selected':''}>${esc(m)}</option>`).join('')}`;
 const payState=s=>`<b style="color:${s==='Updated'?'#16a34a':s==='Partial'?'#d97706':'#dc2626'}">${s}</b>`;
@@ -952,7 +979,7 @@ function payEditor(box,id,d,done){
   const sum=`<p style="margin:0 0 10px">Booked <b>₹ ${inr(d.booked)}</b> · Paid <b>₹ ${inr(d.paid)}</b> · Balance <b>₹ ${inr(d.balance)}</b> · ${payState(d.state)}</p>`;
   if(!d.canEdit){box.innerHTML=sum+(d.lines.length?`<div class="tw"><table><thead><tr><th>Payment for</th><th>Mode</th><th>Amount (₹)</th><th>Date</th><th>Reference</th><th>Remarks</th><th>Updated by</th></tr></thead><tbody>${d.lines.map(l=>`<tr><td>${esc(l.label)}</td><td>${esc(l.mode)}</td><td style="text-align:right">${inr(l.amount)}</td><td>${fd(l.date)}</td><td>${esc(l.ref)}</td><td>${esc(l.remarks)}</td><td>${esc(l.by)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">No payments updated yet.</p>');return}
   const seen=d.lines.map(l=>l.id),whole=d.lines.some(l=>l.label==='Whole request');
-  box.innerHTML=sum+`<div class="plines"></div><div class="bar" style="margin:12px 0 0"><button class="b g" data-add>${ic('plus',16)} Add payment</button><button class="b" data-save>Save payments</button><span class="note" data-tot></span></div>`;
+  box.innerHTML=sum+`${B.roles.admin&&!B.roles.readOnly?'<p class="note" style="margin:0 0 10px">Paying a travel booking agent more than the booking amount records the extra as booking charges in the agent ledger. Every payment also posts to the ledger mapped to its payment type (Settings &rsaquo; Ledgers).</p>':''}<div class="plines"></div><div class="bar" style="margin:12px 0 0"><button class="b g" data-add>${ic('plus',16)} Add payment</button><button class="b" data-save>Save payments</button><span class="note" data-tot></span></div>`;
   const wrap=box.querySelector('.plines');
   const total=()=>{box.querySelector('[data-tot]').textContent='Total on screen: ₹ '+inr(money([...wrap.querySelectorAll('[data-f=amount]')].reduce((a,e)=>a+(Number(e.value)||0),0)))};
   const add=l=>{const el=document.createElement('div');el.className='fs pline';el.dataset.id=l.id||'';el.dataset.new=l.id?'':'1';
@@ -1010,9 +1037,49 @@ function rentEdit(i){const u=RENT[i];$('#rn_ids').value=u.id;$('#rn_lim').value=
 async function rentDel(i){const u=RENT[i],ok=await askText('Type REMOVE to withdraw room rent access for '+u.name,true,'Remove');if(ok!=='REMOVE')return;await run(null,async()=>{await call('rentRevoke',{empId:u.id});toast('Access removed.');viewRent()})}
 let RENT=[];
 
+
+/* ---------- ledgers & accounts (Admin only) ---------- */
+let LG=null;
+async function viewLedgers(){const vid=VID;await run(null,async()=>{const d=await call('ledgerList');if(vid!==VID||!$('#main'))return;LG=d;const R='style="text-align:right"',ag=l=>l.group===d.agentGroup;
+  $('#main').innerHTML=`<div class="card"><div class="ch"><h2>Administrator settings</h2></div>${segHtml('Ledgers')}
+  <p class="note">Create a ledger for each travel booking agent, bank account, card, cash or UPI account and map it to a payment type. <b>${esc(d.agentGroup)}</b> ledgers use the payment type <b>${esc(d.agentMode)}</b> and are filled from the agent chosen on each booking (anything paid above the booking amount becomes booking charges). Any other ledger collects every payment made with its mapped payment type. A ledger name cannot be changed later; make it inactive instead.</p>
+  <div class="fs"><h3>${ic('plus')} <span id="lg_t">Add ledger</span></h3><input type="hidden" id="lg_id"><div class="row">
+   <label>Ledger name <i class="req">*</i><input id="lg_n" placeholder="e.g. Yatra Online or ICICI Corp Card"></label>
+   <label>Ledger type <i class="req">*</i><select id="lg_g">${d.groups.map(g=>`<option>${esc(g)}</option>`).join('')}</select></label>
+   <label>Mapped payment type <i class="req">*</i><select id="lg_m"></select></label>
+   <label>Opening balance ₹<input id="lg_o" type="number" step="any" value="0"></label>
+   <label>Status<select id="lg_a"><option value="Y">Active</option><option value="N">Inactive</option></select></label>
+   <label>Remarks<input id="lg_r"></label></div>
+   <div class="bar" style="margin:12px 0 0"><button class="b" id="lg_ok">${ic('check',16)} Save ledger</button><button class="b g hide" id="lg_cx">Cancel edit</button></div>
+   <p class="note" style="margin-bottom:0">Opening balance: for an agent, the amount already owed to them; for an account, the total already paid through it before this portal was used.</p></div>
+  <div class="tw"><table><thead><tr><th>Ledger</th><th>Type</th><th>Payment type</th><th>Opening (₹)</th><th>Booked (₹)</th><th>Paid (₹)</th><th>Booking charges (₹)</th><th>Balance (₹)</th><th>Status</th><th></th></tr></thead><tbody>${d.ledgers.map((l,i)=>`<tr><td><b>${esc(l.name)}</b>${l.remarks?`<br><span class="note">${esc(l.remarks)}</span>`:''}</td><td>${esc(l.group)}</td><td>${esc(l.payMode)}</td><td ${R}>${inr(l.opening)}</td><td ${R}>${ag(l)?inr(l.booked):'—'}</td><td ${R}>${inr(l.paid)}</td><td ${R}>${ag(l)?inr(l.charges):'—'}</td><td ${R}><b>${inr(l.balance)}</b><br><span class="note">${ag(l)?'payable':'total paid'}</span></td><td>${l.active?'Active':'Inactive'}</td><td style="white-space:nowrap"><button class="b g sm" onclick="lgEdit(${i})">Edit</button> <button class="b sm" onclick="lgView(${i})">Ledger</button></td></tr>`).join('')||'<tr><td colspan="10">No ledgers yet. Add one above; travel agents typed on bookings are added automatically.</td></tr>'}</tbody></table></div></div>`;
+  const sync=(mode)=>{const a=$('#lg_g').value===d.agentGroup;$('#lg_m').innerHTML=a?`<option>${esc(d.agentMode)}</option>`:'<option value="">— select —</option>'+d.modes.filter(m=>m!==d.agentMode).map(m=>`<option ${m===mode?'selected':''}>${esc(m)}</option>`).join('');$('#lg_m').disabled=a};
+  sync();$('#lg_g').onchange=()=>sync();LG.sync=sync;$('#main').insertAdjacentHTML('beforeend','<div class="card" id="lgtag"></div>');tagLoad();
+  $('#lg_cx').onclick=()=>viewLedgers();
+  $('#lg_ok').onclick=()=>run($('#lg_ok'),async()=>{await call('ledgerSave',{id:$('#lg_id').value,name:$('#lg_n').value,group:$('#lg_g').value,payMode:$('#lg_m').value,opening:$('#lg_o').value,active:$('#lg_a').value,remarks:$('#lg_r').value});toast('Ledger saved.');viewLedgers()})})}
+async function tagLoad(scope){const box=$('#lgtag');if(!box)return;scope=scope||'AGENT';box.innerHTML='<div class="load"><span class="spin"></span> Loading…</div>';
+  await run(null,async()=>{const d=await call('agentTagList',{scope});if(!$('#lgtag'))return;const R='style="text-align:right"';
+    box.innerHTML=`<div class="ch"><h2>Tag existing bookings with their travel agent</h2></div><p class="note" style="margin-top:0">Payments you have already recorded are linked to their booking, so tagging the booking with its agent puts it, with its payments, in that agent's ledger. Tick the bookings, choose the agent and apply.</p>
+    <div class="bar"><label>Show<select id="tg_s"><option value="AGENT" ${scope==='AGENT'?'selected':''}>Paid with payment type ${esc(LG.agentMode)}</option><option value="ALL" ${scope==='ALL'?'selected':''}>All bookings without an agent</option></select></label>
+    <label>Travel agent<input id="tg_a" list="tg_dl" placeholder="Select or type a new agent"><datalist id="tg_dl">${d.agents.map(a=>`<option value="${esc(a)}">`).join('')}</datalist></label><button class="b" id="tg_ok">${ic('check',16)} Assign to selected</button></div>
+    ${d.rows.length?`<p class="note" style="margin:0 0 8px">${d.total} booking(s) without an agent${d.total>d.rows.length?' · first 500 shown':''}</p><div class="tw"><table><thead><tr><th><input type="checkbox" id="tg_all"></th><th>Request</th><th>Employee</th><th>Booking</th><th>Amount (₹)</th><th>Paid (₹)</th><th>Payment type</th><th>Status</th></tr></thead><tbody>${d.rows.map(r=>`<tr><td><input type="checkbox" class="tgc" value="${esc(r.id)}"></td><td><b>${esc(r.rid)}</b></td><td>${esc(r.ben)}<br><span class="note">${esc(r.benId)}</span></td><td>${esc(r.seg)}<br><span class="note">${esc(r.part)}</span></td><td ${R}>${inr(r.amount)}</td><td ${R}>${inr(r.paid)}</td><td>${esc(r.modes)}</td><td>${badge(r.status)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">Nothing to tag here.</p>'}`;
+    $('#tg_s').onchange=()=>tagLoad($('#tg_s').value);
+    if($('#tg_all'))$('#tg_all').onchange=e=>document.querySelectorAll('.tgc').forEach(c=>c.checked=e.target.checked);
+    $('#tg_ok').onclick=()=>run($('#tg_ok'),async()=>{const ids=[...document.querySelectorAll('.tgc:checked')].map(c=>c.value);if(!ids.length)throw new Error('Tick at least one booking.');if(!$('#tg_a').value.trim())throw new Error('Enter the travel agent.');
+      const r=await call('agentTagSave',{ids,agent:$('#tg_a').value});toast(r.count+' booking(s) tagged to '+r.agent+'.');viewLedgers()})})}
+function lgEdit(i){const l=LG.ledgers[i];$('#lg_t').textContent='Edit ledger';$('#lg_id').value=l.id;$('#lg_n').value=l.name;$('#lg_n').disabled=true;$('#lg_g').value=l.group;$('#lg_g').disabled=true;LG.sync(l.payMode);
+  $('#lg_o').value=l.opening;$('#lg_a').value=l.active?'Y':'N';$('#lg_r').value=l.remarks||'';$('#lg_cx').classList.remove('hide');$('#lg_n').scrollIntoView({behavior:'smooth',block:'center'})}
+async function lgView(i){const l=LG.ledgers[i];await run(null,async()=>{const r=await call('report',{kind:'LEDGER',ledger:l.name,basis:'CREATED'});
+  r.title='Ledger - '+l.name;r.agent=l.name;r.filters='Ledger: '+l.name+' ('+l.group+' · '+l.payMode+') | All time';
+  const tot=totals(r),td=(v,t)=>`<td${isTotal(t)||t==='int'||t==='bal'?' style="text-align:right;white-space:nowrap"':''}>${esc(cellTxt(v,t))}</td>`;
+  openM(`<h2>${esc(l.name)}</h2><p class="note">${esc(l.group)} · mapped to ${esc(l.payMode)}</p><div class="bar"><button class="b sm" id="lv_p">${ic('download',14)} PDF</button><button class="b sm" id="lv_x">${ic('download',14)} Excel</button></div>
+   ${r.rows.length?`<div class="tw"><table><thead><tr>${r.cols.slice(1).map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${r.rows.map(x=>`<tr>${x.slice(1).map((v,k)=>td(v,r.types[k+1])).join('')}</tr>`).join('')}${tot?`<tr style="font-weight:700">${tot.slice(1).map((v,k)=>td(v,r.types[k+1])).join('')}</tr>`:''}</tbody></table></div>`:'<p class="note">No entries yet.</p>'}`);
+  $('#lv_p').onclick=()=>run($('#lv_p'),async()=>{if(!r.rows.length)throw new Error('No entries yet.');await ledgerPdf(r)});
+  $('#lv_x').onclick=()=>run($('#lv_x'),async()=>{if(!r.rows.length)throw new Error('No entries yet.');await exportXlsx([r],r.filters,'PearlGo_'+r.title)})})}
+
 /* ---------- admin settings ---------- */
-const ASH=['Portal','Rent','Employees','RequestTypeMaster','RequestPermissions','CCSettings','Roles','Settings'];
-const segHtml=on=>`<div class="seg">${ASH.map(s=>`<button class="${s===on?'on':''}" onclick="viewSettings('${s}')">${s==='Portal'?'Notice &amp; CC':s==='Rent'?'Room Rent Access':s}</button>`).join('')}</div>`;
+const ASH=['Portal','Rent','Ledgers','Employees','RequestTypeMaster','RequestPermissions','CCSettings','Roles','Settings'];
+const segHtml=on=>`<div class="seg">${ASH.filter(s=>s!=='Ledgers'||!B.roles.readOnly).map(s=>`<button class="${s===on?'on':''}" onclick="viewSettings('${s}')">${s==='Portal'?'Notice &amp; CC':s==='Rent'?'Room Rent Access':s==='Ledgers'?'Ledgers &amp; Accounts':s}</button>`).join('')}</div>`;
 async function viewPortal(){const vid=VID;await run(null,async()=>{const d=await call('getPortal');if(vid!==VID)return;let cc=d.fixedCc.slice();
   $('#main').innerHTML=`<div class="card"><div class="ch"><h2>Administrator settings</h2></div>${segHtml('Portal')}
   ${B.roles.readOnly?`<div class="fs"><h3>${ic('alert')} Dashboard notice</h3><p>${esc(d.notice)||'<span class="note">No notice</span>'}</p></div><div class="fs"><h3>${ic('users')} Fixed CC e-mails</h3><p>${d.fixedCc.map(esc).join('<br>')||'<span class="note">None</span>'}</p></div></div>`:`<div class="fs"><h3>${ic('alert')} Dashboard notice</h3><label>Notice text (shown running on everyone's dashboard)<textarea id="ntx" rows="2" maxlength="200" placeholder="Type the notice">${esc(d.notice)}</textarea></label>
@@ -1027,7 +1094,7 @@ async function viewPortal(){const vid=VID;await run(null,async()=>{const d=await
   const add=async()=>{const v=$('#ccin').value.trim();if(!v||$('#ccadd').disabled)return;if(!/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(v)){toast('Enter a valid e-mail ID.',true);return}if(cc.some(x=>x.toLowerCase()===v.toLowerCase())){toast('Already added.',true);return}if(await saveC(cc.concat(v),'CC added.')&&$('#ccin'))$('#ccin').value=''};
   $('#ccadd').onclick=add;$('#ccin').addEventListener('keydown',e=>{if(e.key==='Enter')add()});
   $('#ccl').onclick=e=>{const c=e.target.closest('[data-i]');if(c&&!$('#ccadd').disabled)saveC(cc.filter((x,i)=>i!==+c.dataset.i),'CC removed.')}})}
-async function viewSettings(sheet){if(sheet==='Portal')return viewPortal();if(sheet==='Rent')return viewRent();const vid=VID;await run(null,async()=>{const d=await call('adminList',{sheet});if(vid!==VID||!$('#main'))return;ADM={sheet,d};
+async function viewSettings(sheet){if(sheet==='Portal')return viewPortal();if(sheet==='Rent')return viewRent();if(sheet==='Ledgers')return viewLedgers();const vid=VID;await run(null,async()=>{const d=await call('adminList',{sheet});if(vid!==VID||!$('#main'))return;ADM={sheet,d};
   $('#main').innerHTML=`<div class="card"><div class="ch"><h2>Administrator settings${d.readonly?' (view only)':''}</h2></div>${segHtml(sheet)}
   ${d.readonly?'':`<div class="bar">${sheet==='Employees'?`<button class="b ok" onclick="impForm()">${ic('upload',16)} Import employees</button>`:''}<button class="b g" onclick="resetPw()">${ic('lock',16)} Reset a user's password</button><button class="b g" onclick="runRem(this)">${ic('clock',16)} Run reminders / e-mail replies</button><button class="b" onclick="admForm()">${ic('plus',16)} Add row</button></div>`}
   ${sheet==='Employees'?'<p class="note">This is the employee master. Login uses Employee ID. Enter the reporting manager\'s Employee ID in RMID — RMName / RMEmail fill automatically. Set Active = N for leavers (do not delete).</p>':''}
