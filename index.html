@@ -388,6 +388,7 @@ html.lock,html.lock body{overflow:hidden}
   body{background:#fff!important}
   #pr{display:block!important;padding:12mm;break-after:avoid;page-break-after:avoid}
 }
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}.rcard{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid rgba(100,116,139,.25);border-radius:12px}.rcard small{opacity:.7;flex:1}.rcard div{display:flex;gap:8px;margin-top:4px}
 </style>
 <script>try{if(localStorage.getItem('str_t')||sessionStorage.getItem('str_t')||(JSON.parse(localStorage.getItem('str_cred'))||{}).p)document.documentElement.classList.add('boot')}catch(e){}</script>
 </head>
@@ -822,37 +823,60 @@ function bookForm(seg,bid){const d=CUR,ex=bid?d.bookings.find(b=>b.id===bid):nul
   $('#bf').scrollIntoView({behavior:'smooth'})}
 
 /* ---------- reports ---------- */
-const RPTS=[['Requests',[['REGISTER','Request register'],['AGEING','Pending approval ageing'],['PENDING_BOOKING','Pending booking'],['CONFIRMED','Confirmed bookings'],['CLOSED','Closed requests'],['CANCEL_MOD','Cancellations & modifications']]],
-  ['Bookings & spend',[['BOOKINGS','Booking register'],['TRAVEL','Travel tickets'],['STAY','Hotel stays'],['ROOMRENT','Room rent']]],
-  ['Summaries',[['EMP_SUM','Employee-wise'],['DIV_SUM','Division-wise'],['CAT_SUM','Category-wise'],['DEST_SUM','Destination-wise'],['MONTH_SUM','Month-wise']]],
-  ['Payments',[['PAY_REG','Payment register'],['PAY_REQ','Request-wise payment status'],['PAY_PENDING','Pending payments'],['PAY_SUM','Payment mode summary']]]];
+/* [kind, name, what it contains, default date basis] */
+const RPTS=[['Payments',[['PAY_REG','Payment register','Every payment with mode and reference','PAYMENT'],['PAY_SUM','Payment mode summary','Totals for each payment mode','PAYMENT'],['PAY_REQ','Request-wise payment status','Booked, paid and balance per closed request'],['PAY_PENDING','Pending payments','Bookings still to be paid or updated']]],
+  ['Requests',[['REGISTER','Request register','All requests with amounts'],['CLOSED','Closed requests','Closed requests with payment details'],['CONFIRMED','Confirmed bookings','Confirmed and closed with spend'],['AGEING','Pending approval ageing','Who is holding approvals, and how long'],['PENDING_BOOKING','Pending booking','Approved, waiting for booking'],['CANCEL_MOD','Cancellations & modifications','Cancelled or changed requests']]],
+  ['Bookings',[['BOOKINGS','Booking register','Every booking entry with amount'],['TRAVEL','Travel tickets','PNR, operator, route and fare','TRAVEL'],['STAY','Hotel stays','Hotel, nights and cost','TRAVEL'],['ROOMRENT','Room rent','Property, period, rent and deposit']]],
+  ['Summaries',[['EMP_SUM','Employee-wise','Spend per employee'],['DIV_SUM','Division-wise','Spend per division'],['CAT_SUM','Category-wise','Spend per category'],['DEST_SUM','Destination-wise','Spend per place'],['MONTH_SUM','Month-wise','Monthly trend']]]];
 const opts=a=>a.map(x=>`<option value="${esc(x[0])}">${esc(x[1])}</option>`).join('');
+/* [from, to] of a ready-made period, as yyyy-mm-dd; financial year starts in April */
+function periodDates(k,today){const [y,m,d]=today.split('-').map(Number),iso=(y,m,d)=>new Date(Date.UTC(y,m,d)).toISOString().slice(0,10),i=m-1,fy=i>=3?y:y-1,q=Math.floor(i/3)*3;
+  return k==='TODAY'?[today,today]:k==='7D'?[iso(y,i,d-6),today]:k==='MONTH'?[iso(y,i,1),today]:k==='LASTMONTH'?[iso(y,i-1,1),iso(y,i,0)]:k==='QUARTER'?[iso(y,q,1),today]:k==='FY'?[iso(fy,3,1),today]:k==='LASTFY'?[iso(fy-1,3,1),iso(fy,2,31)]:['','']}
+function viewReports(){const vid=VID,groups=B.roles.admin?RPTS.concat([['System',[['EMAILLOG','E-mail log','Mails sent by the portal'],['AUDIT','Audit trail','Who did what, and when']]]]):RPTS;
+  const all=[].concat(...groups.map(g=>g[1])),info=k=>all.find(x=>x[0]===k);
+  $('#main').innerHTML=`<div class="card"><div class="ch"><h2>1. Choose the period</h2></div><div class="bar">
+  <label>Period<select id="rpr">${opts([['ALL','All time'],['TODAY','Today'],['7D','Last 7 days'],['MONTH','This month'],['LASTMONTH','Last month'],['QUARTER','This quarter'],['FY','This financial year'],['LASTFY','Last financial year'],['CUSTOM','Custom dates']])}</select></label>
+  <label>From<input id="rfrom" type="date"></label><label>To<input id="rto" type="date"></label><button class="b g" id="rall">${ic('download',16)} All reports in one Excel</button></div>
+  <details style="margin-top:6px"><summary>More filters</summary><div class="bar" style="margin-top:10px">
+  <label>Date applies to<select id="rbs">${opts([['','Auto (best for the report)'],['CREATED','Request date'],['TRAVEL','Travel / stay date'],['PAYMENT','Payment date']])}</select></label>
+  <label>Status<select id="rst"><option value="">All</option>${B.statuses.filter(s=>s!=='Draft').map(s=>`<option>${s}</option>`).join('')}</select></label>
+  <label>Category<select id="rty"><option value="">All</option></select></label><label>Division<select id="rdv"><option value="">All</option></select></label>
+  <label>Payment mode<select id="rpm"><option value="">All</option></select></label><label>Search<input id="rsq" placeholder="ID / name / place"></label><button class="b g" id="rclr">Clear</button></div></details></div>
+  <div class="card"><div class="ch"><h2>Payment statement</h2></div><p class="note" style="margin-top:0">Detailed statement of payments made by the selected mode, for the period chosen above (by payment date).</p><div class="bar">
+  <label>Payment mode<select id="smode"><option value="">All modes</option></select></label><button class="b" id="spdf">${ic('download',16)} PDF</button><button class="b" id="sxl">${ic('download',16)} Excel</button><button class="b g" id="sview">View</button></div></div>
+  <div class="card"><div class="ch"><h2>2. Pick a report</h2></div>${groups.map(g=>`<h3 style="margin:14px 0 8px">${esc(g[0])}</h3><div class="rgrid">${g[1].map(x=>`<div class="rcard" data-k="${x[0]}"><b>${esc(x[1])}</b><small>${esc(x[2])}</small><div><button class="b sm" data-dl>${ic('download',14)} Excel</button><button class="b g sm" data-view>View</button></div></div>`).join('')}</div>`).join('')}</div>
+  <div class="card hide" id="rpv"><div class="ch"><h2 id="rpt"></h2><button class="b g sm" id="rxl">${ic('download',14)} Excel</button></div><div id="rt"></div></div>`;
+  let last=null,seq=0;
+  const basisOf=k=>$('#rbs').value||(k!=='ALL'&&info(k)[3])||'CREATED';
+  const params=k=>{const from=$('#rfrom').value,to=$('#rto').value;if(from&&to&&from>to)throw new Error('"From" date is after "To" date.');
+    return {kind:k,basis:basisOf(k),from,to,status:$('#rst').value,typeId:$('#rty').value,division:$('#rdv').value,mode:$('#rpm').value,q:$('#rsq').value}};
+  const filterText=p=>{const txt=id=>$('#'+id).options[$('#'+id).selectedIndex].text,a=[];
+    if(p.from||p.to)a.push({CREATED:'Request date',TRAVEL:'Travel / stay date',PAYMENT:'Payment date'}[p.basis]+': '+(fd(p.from)||'start')+' to '+(fd(p.to)||'today'));
+    if(p.status)a.push('Status: '+p.status);if(p.typeId)a.push('Category: '+txt('rty'));if(p.division)a.push('Division: '+p.division);if(p.mode)a.push('Payment mode: '+p.mode);if(p.q)a.push('Search: '+p.q);return a.join(' | ')||'All records'};
+  const fetchR=async p=>{const r=await call('report',p);if(!(r.types||r.sheets))throw new Error('Server is outdated: update Code.gs and deploy a new version.');return r};
+  const show=r=>{last=r;const tot=totals(r),td=(v,i)=>`<td${isTotal(r.types[i])||r.types[i]==='int'?' style="text-align:right;white-space:nowrap"':''}>${esc(cellTxt(v,r.types[i]))}</td>`;
+    $('#rpv').classList.remove('hide');$('#rpt').textContent=r.title;
+    $('#rt').innerHTML=`<p class="note" style="margin:0 0 8px">${r.rows.length} row(s) · ${esc(r.filters)}${r.rows.length>500?' · first 500 shown, Excel has all':''}</p><div class="tw"><table><thead><tr>${r.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${r.rows.slice(0,500).map(x=>`<tr>${x.map(td).join('')}</tr>`).join('')}${tot&&r.rows.length?`<tr style="font-weight:700">${tot.map(td).join('')}</tr>`:''}</tbody></table></div>`};
+  $('#main').querySelectorAll('.rcard').forEach(card=>{const k=card.dataset.k,dl=card.querySelector('[data-dl]'),vw=card.querySelector('[data-view]');
+    dl.onclick=()=>run(dl,async()=>{const p=params(k),f=filterText(p),r=await fetchR(p);if(!r.rows.length){toast('No records for this selection.',true);return}await exportXlsx([r],f,'PearlGo_'+r.title);toast(r.title+' downloaded.')});
+    vw.onclick=()=>run(vw,async()=>{const n=++seq,p=params(k),f=filterText(p),r=await fetchR(p);if(vid!==VID||n!==seq)return;r.filters=f;show(r);$('#rpv').scrollIntoView({behavior:'smooth'})})});
+  /* payment statement: always by payment date; its own mode box replaces the filter one */
+  const statement=async()=>{const mode=$('#smode').value,p=Object.assign(params('REGISTER'),{kind:'STATEMENT',basis:'PAYMENT',mode}),f=filterText(p),r=await fetchR(p);
+    r.title='Payment Statement - '+(mode||'All Modes');r.filters=f;r.mode=mode;
+    if(!r.rows.length){toast('No payments for this mode and period.',true);return null}return r};
+  $('#spdf').onclick=()=>run($('#spdf'),async()=>{const r=await statement();if(r){await statementPdf(r);toast('PDF downloaded.')}});
+  $('#sxl').onclick=()=>run($('#sxl'),async()=>{const r=await statement();if(r){await exportXlsx(statementSheets(r),r.filters,'PearlGo_'+r.title);toast('Excel downloaded.')}});
+  $('#sview').onclick=()=>run($('#sview'),async()=>{const n=++seq,r=await statement();if(!r||vid!==VID||n!==seq)return;show(r);$('#rpv').scrollIntoView({behavior:'smooth'})});
+  $('#rxl').onclick=()=>run($('#rxl'),async()=>{if(last)await exportXlsx([last],last.filters,'PearlGo_'+last.title)});
+  $('#rall').onclick=()=>run($('#rall'),async()=>{const p=params('ALL'),f=filterText(p),r=await fetchR(p);await exportXlsx(r.sheets,f,'PearlGo_All_Reports')});
+  $('#rpr').onchange=()=>{const k=$('#rpr').value;if(k==='CUSTOM'){$('#rfrom').focus();return}[$('#rfrom').value,$('#rto').value]=periodDates(k,localToday())};
+  $('#rfrom').onchange=$('#rto').onchange=()=>{$('#rpr').value='CUSTOM'};
+  $('#rclr').onclick=()=>['rbs','rst','rty','rdv','rpm','rsq'].forEach(id=>$('#'+id).value='');
+  run(null,async()=>{const m=await call('reportMeta');if(vid!==VID)return;$('#rty').innerHTML+=opts(m.types.map(t=>[t.id,t.name]));$('#rdv').innerHTML+=opts(m.divisions.map(d=>[d,d]));$('#rpm').innerHTML+=opts(m.modes.map(d=>[d,d]));$('#smode').innerHTML+=opts(m.modes.map(d=>[d,d]))})}
+
 const isTotal=t=>t==='money'||t==='count';
 const cellTxt=(v,t)=>v===''||v==null?'':t==='money'?inr(v):t==='date'?fd(v):t==='datetime'?fdt(v):String(v);
 const totals=r=>r.types.some(isTotal)?r.types.map((t,i)=>isTotal(t)?Math.round(r.rows.reduce((a,x)=>a+(Number(x[i])||0),0)*100)/100:i?'':'TOTAL'):null;
-function viewReports(){const vid=VID,groups=B.roles.admin?RPTS.concat([['System',[['EMAILLOG','E-mail log'],['AUDIT','Audit trail']]]]):RPTS;
-  $('#main').innerHTML=`<div class="card"><div class="ch"><h2>Reports</h2></div><div class="bar">
-  <label>Report<select id="rk">${groups.map(g=>`<optgroup label="${esc(g[0])}">${opts(g[1])}</optgroup>`).join('')}</select></label>
-  <label>Date basis<select id="rbs">${opts([['CREATED','Request date'],['TRAVEL','Travel / stay date'],['PAYMENT','Payment date']])}</select></label>
-  <label>From<input id="rfrom" type="date"></label><label>To<input id="rto" type="date"></label>
-  <label>Status<select id="rst"><option value="">All</option>${B.statuses.filter(s=>s!=='Draft').map(s=>`<option>${s}</option>`).join('')}</select></label>
-  <label>Category<select id="rty"><option value="">All</option></select></label><label>Division<select id="rdv"><option value="">All</option></select></label>
-  <label>Payment mode<select id="rpm"><option value="">All</option></select></label><label>Search<input id="rsq" placeholder="ID / name / place"></label>
-  <button class="b" id="rrun">Run</button><button class="b g" id="rxl">${ic('download',16)} Excel</button><button class="b g" id="rall">${ic('download',16)} All reports (Excel)</button></div><div id="rt"></div></div>`;
-  let last=null,seq=0;
-  const params=kind=>({kind,basis:$('#rbs').value,from:$('#rfrom').value,to:$('#rto').value,status:$('#rst').value,typeId:$('#rty').value,division:$('#rdv').value,mode:$('#rpm').value,q:$('#rsq').value});
-  const filterText=()=>[['rbs','Basis'],['rfrom','From'],['rto','To'],['rst','Status'],['rty','Category'],['rdv','Division'],['rpm','Payment mode'],['rsq','Search']].map(([id,l])=>{const e=$('#'+id);if(!e.value||(id==='rbs'&&!$('#rfrom').value&&!$('#rto').value))return'';return l+': '+(e.tagName==='SELECT'?e.options[e.selectedIndex].text:e.type==='date'?fd(e.value):e.value)}).filter(Boolean).join(' | ')||'All records';
-  const show=()=>run($('#rrun'),async()=>{const n=++seq,p=params($('#rk').value);last=null;$('#rt').innerHTML='<div class="load"><span class="spin"></span> Loading…</div>';
-    try{const r=await call('report',p);if(vid!==VID||n!==seq)return;if(!r.types)throw new Error('Server is outdated: add Reports.gs and deploy a new version.');
-      last=r;last.filters=filterText();const tot=totals(r),td=(v,i)=>`<td${isTotal(r.types[i])||r.types[i]==='int'?' style="text-align:right;white-space:nowrap"':''}>${esc(cellTxt(v,r.types[i]))}</td>`;
-      $('#rt').innerHTML=`<p class="note" style="margin:0 0 8px">${r.rows.length} row(s)${r.rows.length>500?' · first 500 shown, Excel has all':''}</p><div class="tw"><table><thead><tr>${r.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${r.rows.slice(0,500).map(x=>`<tr>${x.map(td).join('')}</tr>`).join('')}${tot&&r.rows.length?`<tr style="font-weight:700">${tot.map(td).join('')}</tr>`:''}</tbody></table></div>`}
-    catch(e){if(n===seq&&$('#rt'))$('#rt').innerHTML='';throw e}});
-  $('#rrun').onclick=show;$('#rk').onchange=show;
-  $('#rxl').onclick=()=>run($('#rxl'),async()=>{if(!last)throw new Error('Run the report first.');await exportXlsx([last],last.filters,'PearlGo_'+last.title)});
-  $('#rall').onclick=()=>run($('#rall'),async()=>{const f=filterText(),r=await call('report',params('ALL'));if(!r.sheets)throw new Error('Server is outdated: add Reports.gs and deploy a new version.');await exportXlsx(r.sheets,f,'PearlGo_All_Reports')});
-  run(null,async()=>{const m=await call('reportMeta');if(vid!==VID)return;$('#rty').innerHTML+=opts(m.types.map(t=>[t.id,t.name]));$('#rdv').innerHTML+=opts(m.divisions.map(d=>[d,d]));$('#rpm').innerHTML+=opts(m.modes.map(d=>[d,d]))});
-  show()}
-
 /* ---------- Excel export (formatted: title, filters, header colour, number/date formats, totals) ---------- */
 const XLSXS='https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js';
 let XS=null;
@@ -886,6 +910,38 @@ async function exportXlsx(list,filters,name){const X=await xlsxStyled(),wb=X.uti
   list.forEach(r=>{let t=r.title.replace(/[\\\/?*\[\]:]/g,' ').slice(0,31);while(used[t])t=t.slice(0,29)+'_2';used[t]=1;X.utils.book_append_sheet(wb,buildSheet(X,r,filters),t)});
   X.writeFile(wb,name.replace(/[^A-Za-z0-9_-]+/g,'_')+'_'+localToday()+'.xlsx')}
 const localToday=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+
+/* ---------- payment statement ---------- */
+const colOf=(r,name)=>r.cols.indexOf(name);
+/* mode -> {rows, total} */
+function byMode(r){const m={},im=colOf(r,'Payment Mode'),ia=colOf(r,'Amount (₹)');r.rows.forEach(x=>{const g=m[x[im]]||(m[x[im]]={rows:[],total:0});g.rows.push(x);g.total=money(g.total+Number(x[ia]))});return m}
+/* one mode: a single sheet. All modes: summary + all payments + one sheet per mode */
+function statementSheets(r){if(r.mode)return [Object.assign({},r,{title:r.mode+' Statement'})];
+  const m=byMode(r),names=Object.keys(m).sort(),renum=rows=>rows.map((x,i)=>[i+1].concat(x.slice(1)));
+  return [{title:'Summary',cols:['Payment Mode','Payments','Amount (₹)'],types:['text','count','money'],rows:names.map(n=>[n,m[n].rows.length,m[n].total])},Object.assign({},r,{title:'All Payments'})]
+    .concat(names.map(n=>({title:n,cols:r.cols,types:r.types,rows:renum(m[n].rows)})))}
+const PDFJS=['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js'];
+/* the built-in PDF fonts have no rupee sign or other non-Latin symbols */
+const pdfTxt=v=>String(v==null?'':v).replace(/₹/g,'Rs.').replace(/[–—]/g,'-').replace(/→/g,'to').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF]/g,'?');
+async function statementPdf(r){await lib(PDFJS[0]);await lib(PDFJS[1]);
+  const doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'}),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),g=(x,n)=>x[colOf(r,n)],all=!r.mode,teal=[15,118,110];
+  const modes=byMode(r),total=money(Object.keys(modes).reduce((a,k)=>a+modes[k].total,0));
+  doc.setFont('helvetica','bold');doc.setFontSize(15);doc.setTextColor(...teal);doc.text('Pristine Pearl Pharma Pvt Ltd',10,13);
+  doc.setFontSize(12);doc.setTextColor(20);doc.text(pdfTxt(r.title),10,20);
+  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(80);
+  const sub=doc.splitTextToSize(pdfTxt(r.filters),W-20);doc.text(sub,10,26);
+  let y=26+sub.length*4;doc.text(pdfTxt('Generated '+new Date().toLocaleString('en-IN')+' by '+B.user.name+' ('+B.user.id+')  |  '+r.rows.length+' payment(s)  |  Total Rs. '+inr(total)),10,y);
+  const head=['S.No','Paid on','Request ID','Employee','Particulars','Travel / Stay','Reference / Remarks'].concat(all?['Mode']:[],['Amount (Rs.)']),last=head.length-1;
+  const body=r.rows.map(x=>[x[0],fd(g(x,'Payment Date')),g(x,'Request ID'),g(x,'Employee')+'\n'+[g(x,'Emp ID'),g(x,'Division'),g(x,'HQ')].filter(Boolean).join(' · '),g(x,'Particulars'),fd(g(x,'Travel / Stay Date')),[g(x,'Reference No.'),g(x,'Remarks')].filter(Boolean).join('\n')].concat(all?[g(x,'Payment Mode')]:[],[inr(g(x,'Amount (₹)'))]).map(pdfTxt));
+  const style={theme:'grid',styles:{fontSize:8,cellPadding:1.6,overflow:'linebreak',valign:'top',lineColor:[203,213,225],lineWidth:.1},headStyles:{fillColor:teal,textColor:255},footStyles:{fillColor:[204,251,241],textColor:20,fontStyle:'bold'},margin:{left:10,right:10,bottom:14}};
+  const cs={0:{cellWidth:10},1:{cellWidth:19},2:{cellWidth:27},3:{cellWidth:40},5:{cellWidth:20},6:{cellWidth:36}};if(all)cs[7]={cellWidth:28};cs[last]={cellWidth:25,halign:'right'};
+  doc.autoTable(Object.assign({},style,{startY:y+4,head:[head],body,foot:[[{content:'TOTAL',colSpan:last},{content:inr(total),styles:{halign:'right'}}]],showFoot:'lastPage',rowPageBreak:'avoid',columnStyles:cs}));
+  y=doc.lastAutoTable.finalY+8;
+  if(all){doc.autoTable(Object.assign({},style,{startY:y,tableWidth:110,head:[['Payment mode','Payments','Amount (Rs.)']],body:Object.keys(modes).sort().map(k=>[pdfTxt(k),modes[k].rows.length,inr(modes[k].total)]),foot:[['TOTAL',r.rows.length,inr(total)]],columnStyles:{1:{halign:'right'},2:{halign:'right'}}}));y=doc.lastAutoTable.finalY+8}
+  if(y>H-30){doc.addPage();y=20}
+  doc.setFontSize(9);doc.setTextColor(20);['Prepared by','Verified by','Approved by'].forEach((t,i)=>{const x=10+i*(W-70)/2;doc.line(x,y+14,x+50,y+14);doc.text(t,x,y+19)});
+  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120);doc.text('Pearl Go',10,H-6);doc.text('Page '+i+' of '+n,W-10,H-6,{align:'right'})}
+  doc.save(('PearlGo_'+r.title).replace(/[^A-Za-z0-9_-]+/g,'_')+'_'+localToday()+'.pdf')}
 
 /* ---------- payments (closed requests, several per request) ---------- */
 const modeOpts=(modes,v)=>`<option value=""></option>${modes.map(m=>`<option ${m===v?'selected':''}>${esc(m)}</option>`).join('')}`;
