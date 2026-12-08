@@ -599,39 +599,40 @@ $('#tavbtn').onclick=e=>{e.stopPropagation();$('#umenu').classList.toggle('open'
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#pv').classList.contains('hide')){pvClose();return}if(!$('#ov2').classList.contains('hide')){$('#atx')&&$('#atx').click()}else if(!$('#ov').classList.contains('hide')&&!FORCE)closeM();closeSide();$('#umenu').classList.remove('open')});
 
 /* ---------- navigation ---------- */
-const TITLES={home:'Dashboard',mine:'My requests',new:'New request',approvals:'Pending my approval',team:'Team requests',booking:'Booking desk',all:'All requests',reports:'Reports',settings:'Settings'};
+const TITLES={home:'Dashboard',mine:'My requests',new:'New request',approvals:'Pending my approval',team:'Team requests',booking:'Booking desk',all:'All requests',payments:'Payments',reports:'Reports',settings:'Settings'};
 function buildNav(){const r=B.roles,t=[['home','Dashboard','home']],w=[],m=[];if(!r.admin)t.push(['mine','My Requests','list'],['new','New Request','plus']);
   if(r.approver)w.push(['approvals','Approvals','check']);if(r.manager)w.push(['team','Team Requests','users']);if(r.booking)w.push(['booking','Booking Desk','ticket']);
-  if(r.admin||r.booking||r.viewer)m.push(['all','All Requests','globe'],['reports','Reports','chart']);if(r.admin)m.push(['settings','Settings','sliders']);
+  if(r.admin||r.booking||r.viewer)m.push(['all','All Requests','globe'],['payments','Payments','file'],['reports','Reports','chart']);if(r.admin)m.push(['settings','Settings','sliders']);
   const btn=x=>`<button data-v="${x[0]}">${ic(x[2])}<span>${x[1]}</span><em class="nb hide" id="nb_${x[0]}"></em></button>`;
   $('#nav').innerHTML=t.map(btn).join('')+(w.length?'<div class="nsep">Work queue</div>'+w.map(btn).join(''):'')+(m.length?'<div class="nsep">Insights &amp; admin</div>'+m.map(btn).join(''):'');
   $('#nav').onclick=e=>{const b=e.target.closest('button[data-v]');if(b){go(b.dataset.v);closeSide()}}}
 function go(v){if(B.roles.admin&&(v==='mine'||v==='new'))v='all';VIEW=v;VID++;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#ptitle').textContent=TITLES[v]||'';window.scrollTo(0,0);
   if(v!=='home')loadDash().catch(()=>{});
   ({home:viewHome,mine:()=>listView('mine','My requests'),new:()=>viewNew(),approvals:()=>listView('approvals','Pending my approval'),team:()=>listView('team','Team requests'),
-   booking:()=>listView('booking','Booking desk'),all:()=>listView('all','All requests'),reports:viewReports,settings:()=>viewSettings('Portal')})[v]()}
+   booking:()=>listView('booking','Booking desk'),all:()=>listView('all','All requests'),reports:viewReports,payments:viewPayments,settings:()=>viewSettings('Portal')})[v]()}
 async function loadDash(){DASH=await call('dashboard');if(DASH.notice!==undefined&&DASH.notice!==B.notice){B.notice=DASH.notice;const w=$('#ntw');if(w)w.innerHTML=notice()}[['approvals',DASH.approvals],['booking',DASH.booking],['team',DASH.teamPending],['all',0]].forEach(([k,n])=>{const e=$('#nb_'+k);if(!e)return;e.textContent=n;e.classList.toggle('hide',!n)});return DASH}
 
 /* ---------- dashboard ---------- */
+const PENDING_ST=['Awaiting Approval','Clarification Requested','Pending Booking','Booking in Progress','Modification Requested'];
 const DEFAULT_NOTICE='Raise Requests before 48 Hours';
 const notice=()=>{const t=B.notice===undefined?DEFAULT_NOTICE:B.notice;if(!t)return'';const g=`<div>${`<span>${ic('clock',14)} ${esc(t)}</span>`.repeat(2)}</div>`;return `<div class="ntc" role="note" aria-label="${esc(t)}"><b>${ic('alert',14)} Notice</b><div class="mq"><div class="mt" style="animation-duration:${Math.max(14,Math.round(t.length*.45))}s" aria-hidden="true">${g}${g}</div></div></div>`};
 async function viewHome(){const vid=VID,hr=new Date().getHours(),g=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening',adm=B.roles.admin,scope=adm?'all':'mine';
   $('#main').innerHTML=`<div class="hero">${heroArt()}<div><h2>${g}, ${esc(String(B.user.name).split(' ')[0])}</h2><p>${adm?'Monitor every request, approval and booking in one place.':'Plan trips, book stays and track every approval in one place.'}</p></div>${adm?'':`<div class="bar" style="margin:0"><button class="b w" onclick="go('new')">${ic('plus')} New request</button></div>`}</div>
   <div id="ntw">${notice()}</div><div id="hs" class="stats"></div><div id="pp"></div>
-  <div class="card"><div class="ch"><h2>Recent requests</h2><button class="b g sm" onclick="go('${scope}')">View all ${ic('arrow',14)}</button></div><div id="lt"><div class="load"><span class="spin"></span> Loading…</div></div></div>`;
+  <div class="card"><div class="ch"><h2>Recent pending requests</h2><button class="b g sm" onclick="go('${scope}')">View all ${ic('arrow',14)}</button></div><div id="lt"><div class="load"><span class="spin"></span> Loading…</div></div></div>`;
   await run(null,async()=>{const [d,rows]=await Promise.all([loadDash(),call('listRequests',{scope})]);if(vid!==VID||!$('#hs'))return;const m=d.mine;
     const grp=(v,p,x)=>x?[[v,p+' requests',x.total,'list','#0f766e'],[v,p+' · in approval',x.awaiting,'clock','#d97706'],[v,p+' · pending booking',x.pending,'ticket','#2563eb'],[v,p+' · confirmed',x.confirmed,'check','#16a34a'],[v,p+' · rejected / cancelled',x.rejected,'x','#dc2626']]:[];
     const T=adm?grp('all','All',d.all):[['mine','My requests',m.total,'list','#0f766e'],['mine','In approval',m.awaiting,'clock','#d97706'],['mine','Confirmed',m.confirmed,'check','#16a34a'],['mine','Needs your action',m.attention,'alert','#dc2626']];
     if(B.roles.approver)T.push(['approvals','Awaiting my approval',d.approvals,'check','#2563eb']);if(B.roles.booking)T.push(['booking','Booking queue',d.booking,'ticket','#7c3aed']);
     if(B.roles.manager)T.push(...grp('team','Team',d.team));
     $('#hs').innerHTML=T.map(t=>`<button class="stat" style="--c:${t[4]}" onclick="go('${t[0]}')"><div class="si">${ic(t[3])}</div><div><b>${t[2]}</b><span class="l">${t[1]}</span></div></button>`).join('');
-    countUp();$('#pp').innerHTML=pipeline(rows,adm?'Request pipeline':'My request pipeline');$('#lt').innerHTML=reqTable(rows.slice(0,6),scope)})}
+    countUp();$('#pp').innerHTML=pipeline(rows,adm?'Request pipeline':'My request pipeline');$('#lt').innerHTML=reqTable(rows.filter(r=>PENDING_ST.indexOf(r.status)>=0).slice(0,6),scope,'No pending requests.')})}
 function pipeline(rows,title){if(!rows.length)return'';const G=[['Draft',['Draft'],'#94a3b8'],['In approval',['Awaiting Approval','Clarification Requested'],'#d97706'],['Booking',['Pending Booking','Booking in Progress','Modification Requested'],'#2563eb'],['Confirmed',['Confirmed','Booking Modified','Closed'],'#16a34a'],['Rejected / cancelled',['Rejected','Cancelled'],'#dc2626']];
   const c=G.map(g=>[g[0],rows.filter(r=>g[1].indexOf(r.status)>=0).length,g[2]]).filter(x=>x[1]);
   return `<div class="card"><div class="ch" style="margin-bottom:4px"><h2>${title}</h2><span class="note">${rows.length} request(s)</span></div><div class="pipe">${c.map(x=>`<i title="${x[0]}: ${x[1]}" style="width:${x[1]*100/rows.length}%;background:${x[2]}"></i>`).join('')}</div><div class="leg">${c.map(x=>`<span style="--c:${x[2]}">${x[0]} <b>${x[1]}</b></span>`).join('')}</div></div>`}
 
 /* ---------- lists ---------- */
-function reqTable(rows,scope){if(!rows.length)return `<div class="empty">${emptyArt()}<p>No requests found.</p></div>`;const last=scope==='approvals'||scope==='all'?'Approver / age':'Raised by';
+function reqTable(rows,scope,none){if(!rows.length)return `<div class="empty">${emptyArt()}<p>${none||'No requests found.'}</p></div>`;const last=scope==='approvals'||scope==='all'?'Approver / age':'Raised by';
   return `<div class="tw"><table class="rt"><thead><tr><th>Request</th><th>Category</th><th>Employee</th><th>Route</th><th>Date(s)</th><th>Status</th><th>${last}</th></tr></thead><tbody>${rows.map(r=>`<tr class="cl" onclick="openReq('${r.id}')"><td data-label="Request"><span><b>${r.id}</b>${r.urgent&&!/^(Confirmed|Closed)$/.test(r.status)?'<span class="urg">URGENT</span>':''}<br><span class="note">${fd(r.created)}</span></span></td><td data-label="Category">${esc(r.type)}</td><td data-label="Employee"><span>${esc(r.ben)}<br><span class="note">${esc(r.benId)} · ${esc(r.division)}</span></span></td><td data-label="Route"><span class="route-c">${r.origin?esc(r.origin)+' '+ic('arrow')+' ':''}${esc(r.dest)}</span></td><td data-label="Date(s)">${fd(r.from)}${r.to?' → '+fd(r.to):''}</td><td data-label="Status">${badge(r.status)}</td><td data-label="${last}">${scope==='approvals'||scope==='all'?esc(r.approver)+(r.approver?`<br><span class="note">${r.ageHrs} h</span>`:''):esc(r.by)}</td></tr>`).join('')}</tbody></table></div>`}
 function listView(scope,title){const vid=VID;$('#main').innerHTML=`<div class="card"><div class="ch"><h2>${title}</h2>${scope==='mine'?`<button class="b" onclick="go('new')">${ic('plus')} New request</button>`:''}</div>
   <div class="bar"><div class="sw">${ic('search')}<input id="lq" placeholder="Search ID / name / place"></div><select id="ls"><option value="">All statuses</option>${B.statuses.map(s=>`<option>${s}</option>`).join('')}</select><button class="b" id="lgo">Search</button></div><div id="lt"><div class="load"><span class="spin"></span> Loading…</div></div></div>`;
@@ -721,7 +722,7 @@ function renderReq(d){const r=d.req,p=d.perms,D=d.details,tIcon=d.groups.length>
   if(p.book)h+=`<div class="bar" style="margin-top:10px">${d.segments.map(s=>`<button class="b g" onclick="bookForm('${s}')">${ic('plus',16)} Add ${s} booking</button>`).join('')}</div><div id="bf"></div>`;
   h+='</div>';
   h+=`<details class="sec"><summary>Audit trail (${d.audit.length})</summary><div class="tl" style="margin-top:10px">`+d.audit.map(a=>`<div><b>${esc(a.action)}</b> <small>${fdt(a.at)} · ${esc(a.user)} (${esc(a.role)})</small>${a.from||a.to?`<br><small>${esc(a.from)}${a.from&&a.to?' → ':''}${esc(a.to).slice(0,160)}</small>`:''}${a.remarks?'<br>'+esc(a.remarks):''}</div>`).join('')+'</div></details>';
-  openM(h);CUR=d}
+  openM(h);CUR=d;if(r.status==='Closed'&&(B.roles.admin||B.roles.booking||B.roles.viewer))payPanel(r.id)}
 async function printReq(){const d=CUR;if(!d)return;const r=d.req,D=d.details,kv=(a,b)=>`<tr><td>${a}</td><td>${b}</td></tr>`,
   val=(f,v)=>esc(f.t==='date'?fd(v):f.t==='time'?T12(v):f.k.match(/Amount|deposit/i)?'₹ '+inr(v):v),
   col=x=>/^(Confirmed|Closed|Booking Modified)$/.test(x)?'#16a34a':/^(Rejected|Cancelled)$/.test(x)?'#dc2626':/^(Pending Booking|Booking in Progress|Modification Requested)$/.test(x)?'#2563eb':/^(Awaiting Approval|Clarification Requested)$/.test(x)?'#d97706':'#334155';
@@ -821,15 +822,124 @@ function bookForm(seg,bid){const d=CUR,ex=bid?d.bookings.find(b=>b.id===bid):nul
   $('#bf').scrollIntoView({behavior:'smooth'})}
 
 /* ---------- reports ---------- */
-function viewReports(){const k=[['REGISTER','Request register'],['AGEING','Pending approval ageing'],['PENDING_BOOKING','Pending booking'],['CONFIRMED','Confirmed bookings'],['ROOMRENT','Room rent'],['CANCEL_MOD','Cancellations & modifications']];
-  if(B.roles.admin)k.push(['EMAILLOG','E-mail log'],['AUDIT','Audit trail']);
-  $('#main').innerHTML=`<div class="card"><div class="ch"><h2>Reports</h2></div><div class="bar"><label>Report<select id="rk">${k.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</select></label><label>From<input id="rfrom" type="date"></label><label>To<input id="rto" type="date"></label>
-  <label>Status<select id="rst"><option value="">All</option>${B.statuses.filter(s=>s!=='Draft').map(s=>`<option>${s}</option>`).join('')}</select></label><label>Search<input id="rsq"></label><button class="b" id="rrun">Run</button><button class="b g" id="rcsv">${ic('download',16)} Export CSV</button></div><div id="rt"></div></div>`;
-  let last=null;$('#rrun').onclick=()=>run($('#rrun'),async()=>{last=await call('report',{kind:$('#rk').value,from:$('#rfrom').value,to:$('#rto').value,status:$('#rst').value,q:$('#rsq').value});
-    if(!$('#rt'))return;$('#rt').innerHTML=`<p class="note" style="margin:0 0 8px">${last.rows.length} row(s)</p><div class="tw"><table><thead><tr>${last.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${last.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`});
-  $('#rcsv').onclick=()=>{if(!last){toast('Run the report first.',true);return}const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',t='﻿'+[last.cols].concat(last.rows).map(r=>r.map(q).join(',')).join('\r\n');
-    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download='PearlGo_'+$('#rk').value+'_'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove()};
-  $('#rrun').click()}
+const RPTS=[['Requests',[['REGISTER','Request register'],['AGEING','Pending approval ageing'],['PENDING_BOOKING','Pending booking'],['CONFIRMED','Confirmed bookings'],['CLOSED','Closed requests'],['CANCEL_MOD','Cancellations & modifications']]],
+  ['Bookings & spend',[['BOOKINGS','Booking register'],['TRAVEL','Travel tickets'],['STAY','Hotel stays'],['ROOMRENT','Room rent']]],
+  ['Summaries',[['EMP_SUM','Employee-wise'],['DIV_SUM','Division-wise'],['CAT_SUM','Category-wise'],['DEST_SUM','Destination-wise'],['MONTH_SUM','Month-wise']]],
+  ['Payments',[['PAY_REG','Payment register'],['PAY_REQ','Request-wise payment status'],['PAY_PENDING','Pending payments'],['PAY_SUM','Payment mode summary']]]];
+const opts=a=>a.map(x=>`<option value="${esc(x[0])}">${esc(x[1])}</option>`).join('');
+const isTotal=t=>t==='money'||t==='count';
+const cellTxt=(v,t)=>v===''||v==null?'':t==='money'?inr(v):t==='date'?fd(v):t==='datetime'?fdt(v):String(v);
+const totals=r=>r.types.some(isTotal)?r.types.map((t,i)=>isTotal(t)?Math.round(r.rows.reduce((a,x)=>a+(Number(x[i])||0),0)*100)/100:i?'':'TOTAL'):null;
+function viewReports(){const vid=VID,groups=B.roles.admin?RPTS.concat([['System',[['EMAILLOG','E-mail log'],['AUDIT','Audit trail']]]]):RPTS;
+  $('#main').innerHTML=`<div class="card"><div class="ch"><h2>Reports</h2></div><div class="bar">
+  <label>Report<select id="rk">${groups.map(g=>`<optgroup label="${esc(g[0])}">${opts(g[1])}</optgroup>`).join('')}</select></label>
+  <label>Date basis<select id="rbs">${opts([['CREATED','Request date'],['TRAVEL','Travel / stay date'],['PAYMENT','Payment date']])}</select></label>
+  <label>From<input id="rfrom" type="date"></label><label>To<input id="rto" type="date"></label>
+  <label>Status<select id="rst"><option value="">All</option>${B.statuses.filter(s=>s!=='Draft').map(s=>`<option>${s}</option>`).join('')}</select></label>
+  <label>Category<select id="rty"><option value="">All</option></select></label><label>Division<select id="rdv"><option value="">All</option></select></label>
+  <label>Payment mode<select id="rpm"><option value="">All</option></select></label><label>Search<input id="rsq" placeholder="ID / name / place"></label>
+  <button class="b" id="rrun">Run</button><button class="b g" id="rxl">${ic('download',16)} Excel</button><button class="b g" id="rall">${ic('download',16)} All reports (Excel)</button></div><div id="rt"></div></div>`;
+  let last=null,seq=0;
+  const params=kind=>({kind,basis:$('#rbs').value,from:$('#rfrom').value,to:$('#rto').value,status:$('#rst').value,typeId:$('#rty').value,division:$('#rdv').value,mode:$('#rpm').value,q:$('#rsq').value});
+  const filterText=()=>[['rbs','Basis'],['rfrom','From'],['rto','To'],['rst','Status'],['rty','Category'],['rdv','Division'],['rpm','Payment mode'],['rsq','Search']].map(([id,l])=>{const e=$('#'+id);if(!e.value||(id==='rbs'&&!$('#rfrom').value&&!$('#rto').value))return'';return l+': '+(e.tagName==='SELECT'?e.options[e.selectedIndex].text:e.type==='date'?fd(e.value):e.value)}).filter(Boolean).join(' | ')||'All records';
+  const show=()=>run($('#rrun'),async()=>{const n=++seq,p=params($('#rk').value);last=null;$('#rt').innerHTML='<div class="load"><span class="spin"></span> Loading…</div>';
+    try{const r=await call('report',p);if(vid!==VID||n!==seq)return;if(!r.types)throw new Error('Server is outdated: add Reports.gs and deploy a new version.');
+      last=r;last.filters=filterText();const tot=totals(r),td=(v,i)=>`<td${isTotal(r.types[i])||r.types[i]==='int'?' style="text-align:right;white-space:nowrap"':''}>${esc(cellTxt(v,r.types[i]))}</td>`;
+      $('#rt').innerHTML=`<p class="note" style="margin:0 0 8px">${r.rows.length} row(s)${r.rows.length>500?' · first 500 shown, Excel has all':''}</p><div class="tw"><table><thead><tr>${r.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${r.rows.slice(0,500).map(x=>`<tr>${x.map(td).join('')}</tr>`).join('')}${tot&&r.rows.length?`<tr style="font-weight:700">${tot.map(td).join('')}</tr>`:''}</tbody></table></div>`}
+    catch(e){if(n===seq&&$('#rt'))$('#rt').innerHTML='';throw e}});
+  $('#rrun').onclick=show;$('#rk').onchange=show;
+  $('#rxl').onclick=()=>run($('#rxl'),async()=>{if(!last)throw new Error('Run the report first.');await exportXlsx([last],last.filters,'PearlGo_'+last.title)});
+  $('#rall').onclick=()=>run($('#rall'),async()=>{const f=filterText(),r=await call('report',params('ALL'));if(!r.sheets)throw new Error('Server is outdated: add Reports.gs and deploy a new version.');await exportXlsx(r.sheets,f,'PearlGo_All_Reports')});
+  run(null,async()=>{const m=await call('reportMeta');if(vid!==VID)return;$('#rty').innerHTML+=opts(m.types.map(t=>[t.id,t.name]));$('#rdv').innerHTML+=opts(m.divisions.map(d=>[d,d]));$('#rpm').innerHTML+=opts(m.modes.map(d=>[d,d]))});
+  show()}
+
+/* ---------- Excel export (formatted: title, filters, header colour, number/date formats, totals) ---------- */
+const XLSXS='https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js';
+let XS=null;
+/* xlsx-js-style also defines window.XLSX: keep it apart so the attachment preview keeps its own copy */
+async function xlsxStyled(){if(XS)return XS;const prev=window.XLSX;await lib(XLSXS);XS=window.XLSX;if(prev)window.XLSX=prev;else{delete loaded[LIB.xlsx];window.XLSX=undefined}return XS}
+const serial=v=>{const m=/^(\d{4})-(\d\d)-(\d\d)(?:[T ](\d\d):(\d\d))?/.exec(v);return m?(Date.UTC(+m[1],m[2]-1,+m[3],+(m[4]||0),+(m[5]||0))-Date.UTC(1899,11,30))/864e5:null};
+function buildSheet(X,r,filters){
+  const n=r.cols.length,H=4,ws={},line={style:'thin',color:{rgb:'CBD5E1'}},bd={top:line,bottom:line,left:line,right:line};
+  const put=(R,C,v,t,st,z)=>{const c={v:v,t:t,s:st};if(z)c.z=z;ws[X.utils.encode_cell({r:R,c:C})]=c};
+  put(0,0,'Pristine Pearl Pharma Pvt Ltd — '+r.title,'s',{font:{bold:true,sz:14,color:{rgb:'0F766E'}}});
+  put(1,0,filters,'s',{font:{sz:10,color:{rgb:'475569'}}});
+  put(2,0,'Generated '+new Date().toLocaleString('en-IN')+' by '+B.user.name+' · '+r.rows.length+' row(s)','s',{font:{sz:10,color:{rgb:'475569'}}});
+  r.cols.forEach((c,i)=>put(H-1,i,c,'s',{font:{bold:true,color:{rgb:'FFFFFF'}},fill:{fgColor:{rgb:'0F766E'}},alignment:{horizontal:'center',vertical:'center',wrapText:true},border:bd}));
+  const width=r.cols.map(c=>Math.max(10,String(c).length+3));
+  const cell=(R,i,v,extra)=>{const t=r.types[i],st=Object.assign({border:bd,alignment:{vertical:'top'}},extra);let len=String(cellTxt(v,t)).length;
+    const d=(t==='date'||t==='datetime')&&v?serial(String(v)):null;
+    if(v===''||v==null)put(R,i,'','s',st);
+    else if(d!==null)put(R,i,d,'n',st,t==='date'?'dd-mm-yyyy':'dd-mm-yyyy hh:mm');
+    else if((t==='money'||t==='count'||t==='int')&&!isNaN(v))put(R,i,Number(v),'n',st,t==='money'?'#,##0.00':'0');
+    else put(R,i,String(v).slice(0,32000),'s',st);
+    width[i]=Math.min(45,Math.max(width[i],len+2))};
+  r.rows.forEach((row,j)=>row.forEach((v,i)=>cell(H+j,i,v,j%2?{fill:{fgColor:{rgb:'F1F5F9'}}}:null)));
+  let end=H+r.rows.length-1;const tot=totals(r);
+  if(tot&&r.rows.length){end++;const x={font:{bold:true},fill:{fgColor:{rgb:'CCFBF1'}}};
+    tot.forEach((v,i)=>{cell(end,i,v,x);if(isTotal(r.types[i])){const col=X.utils.encode_col(i);ws[X.utils.encode_cell({r:end,c:i})].f='SUBTOTAL(9,'+col+(H+1)+':'+col+end+')'}})}
+  ws['!ref']=X.utils.encode_range({s:{r:0,c:0},e:{r:Math.max(end,H-1),c:n-1}});
+  ws['!cols']=width.map(w=>({wch:w}));
+  ws['!autofilter']={ref:X.utils.encode_range({s:{r:H-1,c:0},e:{r:Math.max(H-1,H+r.rows.length-1),c:n-1}})};
+  return ws}
+async function exportXlsx(list,filters,name){const X=await xlsxStyled(),wb=X.utils.book_new(),used={};
+  list.forEach(r=>{let t=r.title.replace(/[\\\/?*\[\]:]/g,' ').slice(0,31);while(used[t])t=t.slice(0,29)+'_2';used[t]=1;X.utils.book_append_sheet(wb,buildSheet(X,r,filters),t)});
+  X.writeFile(wb,name.replace(/[^A-Za-z0-9_-]+/g,'_')+'_'+localToday()+'.xlsx')}
+const localToday=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+
+/* ---------- payments (closed requests, several per request) ---------- */
+const modeOpts=(modes,v)=>`<option value=""></option>${modes.map(m=>`<option ${m===v?'selected':''}>${esc(m)}</option>`).join('')}`;
+const payState=s=>`<b style="color:${s==='Updated'?'#16a34a':s==='Partial'?'#d97706':'#dc2626'}">${s}</b>`;
+const money=v=>Math.round(v*100)/100;
+/* draws the payments of one request into box: one row per booking to start with, rows can be added or removed */
+function payEditor(box,id,d,done){
+  const sum=`<p style="margin:0 0 10px">Booked <b>₹ ${inr(d.booked)}</b> · Paid <b>₹ ${inr(d.paid)}</b> · Balance <b>₹ ${inr(d.balance)}</b> · ${payState(d.state)}</p>`;
+  if(!d.canEdit){box.innerHTML=sum+(d.lines.length?`<div class="tw"><table><thead><tr><th>Payment for</th><th>Mode</th><th>Amount (₹)</th><th>Date</th><th>Reference</th><th>Remarks</th><th>Updated by</th></tr></thead><tbody>${d.lines.map(l=>`<tr><td>${esc(l.label)}</td><td>${esc(l.mode)}</td><td style="text-align:right">${inr(l.amount)}</td><td>${fd(l.date)}</td><td>${esc(l.ref)}</td><td>${esc(l.remarks)}</td><td>${esc(l.by)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">No payments updated yet.</p>');return}
+  const seen=d.lines.map(l=>l.id),whole=d.lines.some(l=>l.label==='Whole request');
+  box.innerHTML=sum+`<div class="plines"></div><div class="bar" style="margin:12px 0 0"><button class="b g" data-add>${ic('plus',16)} Add payment</button><button class="b" data-save>Save payments</button><span class="note" data-tot></span></div>`;
+  const wrap=box.querySelector('.plines');
+  const total=()=>{box.querySelector('[data-tot]').textContent='Total on screen: ₹ '+inr(money([...wrap.querySelectorAll('[data-f=amount]')].reduce((a,e)=>a+(Number(e.value)||0),0)))};
+  const add=l=>{const el=document.createElement('div');el.className='fs pline';el.dataset.id=l.id||'';el.dataset.new=l.id?'':'1';
+    const isW=l.label==='Whole request';
+    el.innerHTML=`<div class="row"><label>Payment for<select data-f="bookingId">${d.items.map(i=>`<option value="${esc(i.bookingId)}" ${i.bookingId===l.bookingId?'selected':''}>${esc(i.label)} (₹ ${inr(i.amount)})</option>`).join('')}${isW?'<option value="whole" selected>Whole request</option>':''}<option value="" ${!l.bookingId&&!isW?'selected':''}>Other charges</option></select></label>
+    <label>Payment mode <i class="req">*</i><select data-f="mode">${modeOpts(d.modes,l.mode)}</select></label><label>Amount (₹) <i class="req">*</i><input data-f="amount" type="number" min="0" step="any" value="${esc(l.amount)}"></label>
+    <label>Payment date<input data-f="date" type="date" max="${localToday()}" value="${esc(l.date||localToday())}"></label><label>Reference / UTR no.<input data-f="ref" value="${esc(l.ref||'')}"></label><label>Remarks<input data-f="remarks" value="${esc(l.remarks||'')}"></label></div><button class="b g sm" data-del style="margin-top:8px">${ic('x',14)} Remove</button>`;
+    wrap.appendChild(el);total()};
+  d.lines.forEach(add);
+  if(!whole)d.items.filter(i=>!d.lines.some(l=>l.bookingId===i.bookingId)).forEach(i=>add({bookingId:i.bookingId,amount:i.amount}));
+  if(!wrap.children.length)add({amount:d.balance>0?d.balance:''});
+  wrap.oninput=total;
+  wrap.onclick=e=>{const b=e.target.closest('[data-del]');if(b){b.closest('.pline').remove();total()}};
+  box.querySelector('[data-add]').onclick=()=>add({bookingId:d.items.length?d.items[0].bookingId:'',amount:''});
+  const btn=box.querySelector('[data-save]');
+  btn.onclick=()=>run(btn,async()=>{
+    /* a new row with no mode chosen is not paid yet: it is left pending */
+    const lines=[...wrap.children].map(el=>{const v=k=>el.querySelector(`[data-f=${k}]`).value,b=v('bookingId');return {fresh:el.dataset.new,id:el.dataset.id,bookingId:b==='whole'?'':b,whole:b==='whole',mode:v('mode'),amount:v('amount'),date:v('date'),ref:v('ref'),remarks:v('remarks')}}).filter(l=>!(l.fresh&&!l.mode&&!l.ref&&!l.remarks));
+    if(!lines.length&&!seen.length)throw new Error('Select a payment mode for at least one payment.');
+    const gone=seen.filter(x=>!lines.some(l=>l.id===x)).length;
+    if(gone&&!confirm(gone+' saved payment(s) will be deleted. Continue?'))return;
+    await call('savePayments',{id,lines,seen});toast('Payments saved.');done()})}
+function viewPayments(){const vid=VID;let data=null,seq=0;
+  $('#main').innerHTML=`<div class="card"><div class="ch"><h2>Payments — closed requests</h2></div>
+  <div class="bar"><div class="sw">${ic('search')}<input id="pq" placeholder="Search ID / name / place"></div><select id="ps"><option value="PENDING">Pending / partial</option><option value="UPDATED">Fully updated</option><option value="">All closed</option></select><button class="b" id="pgo">Search</button><button class="b g" id="pbulk">Update selected</button></div><div id="pl"></div></div>`;
+  const edit=rid=>run(null,async()=>{openM('<div class="load"><span class="spin"></span> Loading…</div>');const my=OID;
+    try{const d=await call('getPayment',{id:rid});if(my!==OID)return;$('#mb').innerHTML=`<h2>${esc(rid)} — payments</h2><p class="note">${esc(d.ben)}</p><div id="pe"></div>`;payEditor($('#pe'),rid,d,()=>{closeM();load()})}
+    catch(e){if(my===OID)closeM();throw e}});
+  const bulk=ids=>{openM(`<h2>Update ${ids.length} request(s)</h2><p class="note">Adds one payment for every unpaid booking, with its own booked (balance) amount.</p><div class="row"><label>Payment mode <i class="req">*</i><select id="pm">${modeOpts(data.modes,'')}</select></label><label>Payment date<input id="pd" type="date" max="${localToday()}" value="${localToday()}"></label><label>Reference / UTR no.<input id="pref"></label><label>Remarks<input id="prm"></label></div><div class="bar" style="margin:14px 0 0"><button class="b" id="psv">Save payments</button></div>`,'c');
+    $('#psv').onclick=()=>run($('#psv'),async()=>{if(!$('#pm').value)throw new Error('Select a payment mode.');const r=await call('bulkPay',{ids,mode:$('#pm').value,date:$('#pd').value,ref:$('#pref').value,remarks:$('#prm').value});toast(r.count+' payment(s) saved.');closeM();load()})};
+  const load=()=>run($('#pgo'),async()=>{const n=++seq;data=null;$('#pl').innerHTML='<div class="load"><span class="spin"></span> Loading…</div>';
+    const d=await call('paymentList',{q:$('#pq').value,state:$('#ps').value});if(vid!==VID||n!==seq)return;data=d;$('#pbulk').classList.toggle('hide',!d.canEdit);
+    if(!d.rows.length){$('#pl').innerHTML=`<div class="empty">${emptyArt()}<p>No closed requests here.</p></div>`;return}
+    const R='style="text-align:right"';
+    $('#pl').innerHTML=`<p class="note" style="margin:0 0 8px">${d.total} request(s)${d.total>d.rows.length?' · first 500 shown':''}</p><div class="tw"><table><thead><tr>${d.canEdit?'<th><input type="checkbox" id="pall"></th>':''}<th>Request</th><th>Employee</th><th>Destination</th><th>Bookings / paid</th><th>Amount (₹)</th><th>Paid (₹)</th><th>Balance (₹)</th><th>Mode(s)</th><th>Status</th><th></th></tr></thead><tbody>${d.rows.map(r=>`<tr>${d.canEdit?`<td><input type="checkbox" class="pck" value="${esc(r.id)}"></td>`:''}<td><a href="#" data-o="${esc(r.id)}"><b>${esc(r.id)}</b></a><br><span class="note">${esc(r.type)}</span></td><td>${esc(r.ben)}<br><span class="note">${esc(r.benId)}</span></td><td>${esc(r.dest)}</td><td>${r.bookings} / ${r.count}</td><td ${R}>${inr(r.amount)}</td><td ${R}>${inr(r.paid)}</td><td ${R}>${inr(r.balance)}</td><td>${esc(r.modes)}</td><td>${payState(r.state)}</td><td><button class="b g sm" data-e="${esc(r.id)}">${d.canEdit?'Payments':'View'}</button></td></tr>`).join('')}</tbody></table></div>`;
+    if($('#pall'))$('#pall').onchange=e=>document.querySelectorAll('.pck').forEach(c=>c.checked=e.target.checked)});
+  $('#pl').onclick=e=>{const b=e.target.closest('[data-e]'),o=e.target.closest('[data-o]');if(b)edit(b.dataset.e);else if(o){e.preventDefault();openReq(o.dataset.o)}};
+  $('#pbulk').onclick=()=>{if(!data)return;const ids=[...document.querySelectorAll('.pck:checked')].map(c=>c.value);if(!ids.length){toast('Tick at least one request.',true);return}if(ids.length>100){toast('Select at most 100 at a time.',true);return}bulk(ids)};
+  $('#pgo').onclick=load;$('#ps').onchange=load;$('#pq').addEventListener('keydown',e=>{if(e.key==='Enter')load()});load()}
+
+async function payPanel(id){const my=OID;await run(null,async()=>{const d=await call('getPayment',{id});if(my!==OID||!d.visible)return;const box=document.createElement('div');box.className='sec';
+  box.innerHTML=`<h3>${ic('file')} Payments</h3><div></div>`;const first=$('#mb').querySelector('.sec');if(first)first.before(box);else $('#mb').appendChild(box);
+  payEditor(box.lastElementChild,id,d,()=>{closeM();go(VIEW)})})}
 
 /* ---------- room rent access ---------- */
 async function viewRent(){const vid=VID;await run(null,async()=>{const d=await call('rentList');if(vid!==VID||!$('#main'))return;const ro=d.readonly;RENT=d.users;
