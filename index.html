@@ -846,7 +846,8 @@ const opts=a=>a.map(x=>`<option value="${esc(x[0])}">${esc(x[1])}</option>`).joi
 /* [from, to] of a ready-made period, as yyyy-mm-dd; financial year starts in April */
 function periodDates(k,today){const [y,m,d]=today.split('-').map(Number),iso=(y,m,d)=>new Date(Date.UTC(y,m,d)).toISOString().slice(0,10),i=m-1,fy=i>=3?y:y-1,q=Math.floor(i/3)*3;
   return k==='TODAY'?[today,today]:k==='7D'?[iso(y,i,d-6),today]:k==='MONTH'?[iso(y,i,1),today]:k==='LASTMONTH'?[iso(y,i-1,1),iso(y,i,0)]:k==='QUARTER'?[iso(y,q,1),today]:k==='FY'?[iso(fy,3,1),today]:k==='LASTFY'?[iso(fy-1,3,1),iso(fy,2,31)]:['','']}
-function viewReports(){const vid=VID,AG=FULLADMIN(),cats=RPTS.filter(c=>c[0]==='Payments'?AG:c[0]==='System'?B.roles.admin:true),
+function viewReports(){const vid=VID,AG=FULLADMIN(),PV=AG||!!B.roles.readOnly,   /* view-only admin sees only the Payment statement */
+  cats=RPTS.filter(c=>c[0]==='Payments'?PV:c[0]==='System'?B.roles.admin:true).map(c=>c[0]==='Payments'&&!AG?[c[0],c[1],c[2].filter(x=>x[0]==='STATEMENT')]:c),
   all=[].concat(...cats.map(c=>c[2])),info=k=>all.find(x=>x[0]===k),V=id=>{const e=$('#'+id);return e?e.value:''};
   let cat=cats[0][0],META=null,last=null,seq=0;const SEL={mode:'',ledger:''};
   $('#main').innerHTML=`<div class="card rpf"><div class="bar rp-bar">
@@ -855,10 +856,10 @@ function viewReports(){const vid=VID,AG=FULLADMIN(),cats=RPTS.filter(c=>c[0]==='
    <button class="b g" id="rmore">${ic('sliders',16)} <span>Filters</span></button><span class="rp-grow"></span>
    <button class="b g" id="rall">${ic('download',16)} All reports (one Excel)</button></div>
    <div class="bar rp-bar rp-more hide" id="rfx">
-   <label>Date applies to<select id="rbs">${opts([['','Auto (best for the report)'],['CREATED','Request date'],['TRAVEL','Travel / stay date']].concat(AG?[['PAYMENT','Payment date']]:[]))}</select></label>
+   <label>Date applies to<select id="rbs">${opts([['','Auto (best for the report)'],['CREATED','Request date'],['TRAVEL','Travel / stay date']].concat(PV?[['PAYMENT','Payment date']]:[]))}</select></label>
    <label>Status<select id="rst"><option value="">All</option>${B.statuses.filter(s=>s!=='Draft').map(s=>`<option>${s}</option>`).join('')}</select></label>
    <label>Category<select id="rty"><option value="">All</option></select></label><label>Division<select id="rdv"><option value="">All</option></select></label>
-   ${AG?'<label>Payment mode<select id="rpm"><option value="">All</option></select></label>':''}
+   ${PV?'<label>Payment mode<select id="rpm"><option value="">All</option></select></label>':''}
    <label>Search<input id="rsq" placeholder="ID / name / place"></label><button class="b g" id="rclr">Clear filters</button></div>
    <p class="note rp-sum" id="rsum"></p></div>
   <div class="seg rp-tabs" id="rtabs"></div>
