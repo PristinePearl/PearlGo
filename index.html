@@ -393,11 +393,31 @@ input[type=checkbox],input[type=radio]{display:inline-block;width:16px;height:16
 .lg-alert{border:1px solid color-mix(in srgb,var(--warn) 45%,transparent);background:color-mix(in srgb,var(--warn) 11%,transparent);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:13px}
 table.lg td.n,table.lg th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 table.lg td.bal{font-weight:700}
+/* ---------- tally-style screens ---------- */
+.ty-bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;background:var(--pri);color:#fff;border-radius:10px 10px 0 0;padding:8px 14px;font-weight:700}
+.ty-box{border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;padding:14px;margin-bottom:14px}
+.ty-keys{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.ty-keys kbd{font:700 11px monospace;color:var(--pri);margin-right:6px}
+table.ty{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+table.ty td,table.ty th{padding:5px 10px;vertical-align:top;border-bottom:1px dashed var(--line)}
+table.ty th{border-bottom:1px solid var(--line)}
+table.ty .n{text-align:right;white-space:nowrap}
+table.ty tr.pick{cursor:pointer}table.ty tr.pick:hover,table.ty tr.pick:focus{background:var(--pri-soft);outline:none}
+table.ty tr.grp td{font-weight:700}table.ty tr.sub td:first-child{padding-left:28px}
+table.ty tr.tot td{font-weight:700;border-top:2px solid var(--line)}table.ty tr.memo td{color:var(--warn);font-style:italic}
+.ty-n{display:block;color:var(--mut);font-size:12px;font-style:italic}
+.ty-acc{display:grid;grid-template-columns:110px minmax(0,360px);gap:4px 10px;align-items:center;margin-bottom:12px}
+.ty-bills{font-size:12px;color:var(--mut);margin-top:4px}
 table.lg tr.pnd td{background:color-mix(in srgb,var(--warn) 11%,transparent)}
 table.lg tr.opn td,table.lg tr.tot td{background:var(--soft);font-weight:700}
 table.lg tr.tot td{border-top:2px solid var(--pri)}
 .lg-tag{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:1px 9px;margin-right:8px;background:color-mix(in srgb,var(--c,var(--mut)) 15%,transparent);color:var(--c,var(--mut));white-space:nowrap}
 .lg-sub{color:var(--mut);font-size:12px;margin-top:2px}
+.ty-bh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;margin:8px 0 4px;color:var(--tx);font-size:12px}
+table.ty-bt{width:100%;border-collapse:collapse;font-size:12.5px;margin:0;color:var(--tx)}
+table.ty-bt td{padding:4px 6px;border-bottom:1px dashed var(--line);vertical-align:top;text-align:left}
+table.ty-bt td.n{text-align:right;white-space:nowrap}table.ty-bt td:first-child{width:28px}
+table.ty-bt input.v_r{width:120px;margin:0;text-align:right;padding:5px 8px;display:inline-block}
+.ty-tl{margin-top:6px;font-size:12.5px;font-weight:600;color:var(--tx)}
 .lg-chk{display:flex;align-items:center;gap:8px;align-self:end;padding:10px 0;color:var(--tx);cursor:pointer}
 @media(max-width:720px){table.lg.rt td>div{min-width:0}table.lg.rt td:empty{display:none}table.lg.rt tr.pnd{border-color:var(--warn)}table.lg.rt tr.tot td{border-top:0}}
 @media print{
@@ -902,7 +922,7 @@ function viewReports(){const vid=VID,AG=FULLADMIN(),PV=AG||!!B.roles.readOnly,  
     $('#rlist').innerHTML=cats.find(c=>c[0]===cat)[2].map(x=>{const sp=x[4],o=(sp==='mode'?(META?META.modes:[]).map(d=>[d,d]):sp==='ledger'?(META?META.ledgers:[]).map(l=>[l.name,l.name+' ('+l.group+')']):[]),
       sel=sp?`<label class="rp-sel">${sp==='mode'?'Payment mode':'Ledger'}<select data-s="${sp}"><option value="">${sp==='mode'?'All modes':'All ledgers'}</option>${o.map(v=>`<option value="${esc(v[0])}" ${SEL[sp]===v[0]?'selected':''}>${esc(v[1])}</option>`).join('')}</select></label>`:'';
       return `<div class="rrow" data-k="${x[0]}"><div class="rn"><b>${esc(x[1])}</b><small>${esc(x[2])}</small></div>${sel}<div class="ra"><button class="b g sm" data-a="view">View</button>${sp?`<button class="b sm" data-a="pdf">${ic('download',14)} PDF</button>`:''}<button class="b sm" data-a="xl">${ic('download',14)} Excel</button></div></div>`}).join('')};
-  const show=r=>{last=r;const tot=totals(r),td=(v,i)=>`<td${isTotal(r.types[i])||r.types[i]==='int'||r.types[i]==='bal'?' style="text-align:right;white-space:nowrap"':''}>${esc(cellTxt(v,r.types[i]))}</td>`;
+  const show=r=>{r=hideId(r);last=r;const tot=totals(r),td=(v,i)=>`<td${isTotal(r.types[i])||r.types[i]==='int'||r.types[i]==='bal'?' style="text-align:right;white-space:nowrap"':''}>${esc(cellTxt(v,r.types[i]))}</td>`;
     $('#rpv').classList.remove('hide');$('#rpt').textContent=r.title;
     $('#rt').innerHTML=`<p class="note" style="margin:0 0 8px">${r.rows.length} row(s) · ${esc(r.filters)}${r.rows.length>500?' · first 500 shown, Excel has all':''}</p><div class="tw"><table><thead><tr>${r.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${r.rows.slice(0,500).map(x=>`<tr>${x.map(td).join('')}</tr>`).join('')}${tot&&r.rows.length?`<tr style="font-weight:700">${tot.map(td).join('')}</tr>`:''}</tbody></table></div>`};
   /* payment statement: always by payment date; the row's own mode box is used */
@@ -966,7 +986,7 @@ function buildSheet(X,r,filters){
   ws['!autofilter']={ref:X.utils.encode_range({s:{r:H-1,c:0},e:{r:Math.max(H-1,H+r.rows.length-1),c:n-1}})};
   return ws}
 async function exportXlsx(list,filters,name){const X=await xlsxStyled(),wb=X.utils.book_new(),used={};
-  list.forEach(r=>{let t=r.title.replace(/[\\\/?*\[\]:]/g,' ').slice(0,31);while(used[t])t=t.slice(0,29)+'_2';used[t]=1;X.utils.book_append_sheet(wb,buildSheet(X,r,filters),t)});
+  list.map(hideId).forEach(r=>{let t=r.title.replace(/[\\\/?*\[\]:]/g,' ').slice(0,31);while(used[t])t=t.slice(0,29)+'_2';used[t]=1;X.utils.book_append_sheet(wb,buildSheet(X,r,filters),t)});
   X.writeFile(wb,name.replace(/[^A-Za-z0-9_-]+/g,'_')+'_'+localToday()+'.xlsx')}
 const localToday=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 
@@ -1117,18 +1137,128 @@ const lgFind=n=>LG.ledgers.find(l=>l.name===n);
 const lgIsAgent=l=>l.group===LG.agentGroup;
 const lgK=(t,v,c)=>`<div class="lg-k ${c||''}"><small>${t}</small><b>₹ ${inr(v)}</b></div>`;
 let LGTAB='st';
-/* 1) the tab opens with the ledger names; the gear icon opens ledger settings */
+/* 1) group summary (Dr / Cr closing balances) */
+const drcr=v=>v?'₹ '+inr(Math.abs(v))+(v>0?' Cr':' Dr'):'₹ 0.00';
+const amtCell=v=>`<td class="n">${v?inr(v):''}</td>`;
+const tyKeys=list=>`<div class="ty-keys">${list.map(k=>`<button class="b g sm" id="${k[0]}"><kbd>${k[1]}</kbd>${k[2]}</button>`).join('')}</div>`;
+let LGKEY={};
+const tyRows=(sel,fn)=>document.querySelectorAll(sel).forEach(tr=>{tr.tabIndex=0;tr.onclick=e=>{if(e.target.closest('button'))return;fn(tr)};tr.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();fn(tr)}
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const all=[...document.querySelectorAll(sel)],n=all[all.indexOf(tr)+(e.key==='ArrowDown'?1:-1)];if(n)n.focus()}}});
 async function viewLedgers(){const vid=VID;await run(null,async()=>{const d=await call('ledgerList');if(vid!==VID||!$('#main'))return;LG=d;
-  const groups=d.groups.filter(g=>d.ledgers.some(l=>l.group===g)),ags=d.ledgers.filter(lgIsAgent),sum=k=>money(ags.reduce((a,l)=>a+l[k],0));
-  const tile=l=>`<button class="tile" data-n="${esc(l.name)}" style="${l.active?'':'opacity:.6'}"><span class="ti">${ic(lgIsAgent(l)?'users':'book',20)}</span><b>${esc(l.name)}</b><small>${esc(l.payMode)}${l.active?'':' · Inactive'}</small><span style="font-size:20px;font-weight:700">₹ ${inr(l.balance)}</span><small>${lgIsAgent(l)?'Balance payable':'Total paid through account'}</small>${l.pending>0?`<small class="lg-warn" style="font-weight:600">₹ ${inr(l.pending)} pending release</small>`:''}</button>`;
-  $('#main').innerHTML=`<div class="card"><div class="ch"><h2>Ledgers &amp; accounts</h2><button class="b g sm" id="lg_gear" title="Ledger settings" aria-label="Ledger settings">${ic('gear',18)}</button></div>
-  ${ags.length?`<div class="lg-kpi">${lgK('Payable to travel agents',sum('balance'),'main')}${lgK('Payments pending release',sum('pending'),sum('pending')>0?'warn':'')}${lgK('Booking charges to date',sum('charges'))}</div>`:''}
-  <div id="lg_list">${groups.length?groups.map(g=>`<h3 style="margin:16px 0 4px;color:var(--mut)">${esc(g)}</h3><div class="tiles">${d.ledgers.filter(l=>l.group===g).map(tile).join('')}</div>`).join(''):'<p class="note">No ledgers yet. Open settings (gear icon) to add one; travel agents typed on bookings are added automatically.</p>'}</div></div>`;
-  $('#lg_gear').onclick=lgSettings;
-  $('#lg_list').onclick=e=>{const t=e.target.closest('[data-n]');if(t){LGTAB='st';lgOpen(t.dataset.n)}}})}
+  const dr=v=>v<0?-v:0,cr=v=>v>0?v:0,tot=(list,f)=>money(list.reduce((a,l)=>a+f(l.balance),0));
+  const chg=money(d.ledgers.reduce((a,l)=>a+(l.charges||0),0)),groups=d.groups.filter(g=>d.ledgers.some(l=>l.group===g)),pend=money(d.ledgers.filter(lgIsAgent).reduce((a,l)=>a+l.pending,0));
+  const body=groups.map(g=>{const list=d.ledgers.filter(l=>l.group===g);return`<tr class="grp"><td>${esc(g)}</td>${amtCell(tot(list,dr))}${amtCell(tot(list,cr))}</tr>`+
+    list.map(l=>`<tr class="sub pick" data-n="${esc(l.name)}"><td>${esc(l.name)}${l.active?'':' (inactive)'}${l.pending>0?`<span class="ty-n lg-warn">₹ ${inr(l.pending)} pending release</span>`:''}</td>${amtCell(dr(l.balance))}${amtCell(cr(l.balance))}</tr>`).join('')}).join('');
+  $('#main').innerHTML=`<div class="card">${tyKeys([['ty_pay','F5','Payment'],['ty_day','D','Day Book'],['ty_set','S','Ledger settings']])}
+  <div class="ty-bar"><span>Group Summary</span><span>Closing balance as on ${fd(localToday())}</span></div><div class="ty-box">
+  ${groups.length?`<div class="tw"><table class="ty"><thead><tr><th>Particulars</th><th class="n">Debit (₹)</th><th class="n">Credit (₹)</th></tr></thead><tbody>${body}${chg?`<tr class="grp"><td>Indirect Expenses</td>${amtCell(chg)}<td></td></tr><tr class="sub pick" id="ty_chg"><td>Booking Charges</td>${amtCell(chg)}<td></td></tr>`:''}<tr class="tot"><td>Grand Total</td>${amtCell(money(tot(d.ledgers,dr)+chg))}${amtCell(tot(d.ledgers,cr))}</tr></tbody></table></div>${pend>0?`<p class="note lg-warn">₹ ${inr(pend)} entered and not yet released (not posted).</p>`:''}`:'<p class="note">No ledgers yet. Add bank / cash and travel agent ledgers in Ledger settings.</p>'}</div></div>`;
+  $('#ty_pay').onclick=()=>voucher();$('#ty_day').onclick=()=>dayBook();$('#ty_set').onclick=lgSettings;
+  tyRows('tr[data-n]',tr=>{LGTAB='st';lgOpen(tr.dataset.n)});
+  tyRows('#ty_chg',()=>dayBook('2000-01-01',localToday(),true));
+  LGKEY={F5:()=>voucher(),d:()=>dayBook(),s:lgSettings}})}
+
+/* report rows -> voucher lines (Dr / Cr) */
+function vchLines(r,isA){const g=(x,n)=>x[colOf(r,n)],out=[];
+  r.rows.forEach(x=>{const e=g(x,'Entry'),base={ledger:g(x,'Ledger'),date:g(x,'Date'),vno:g(x,'Vch No.'),id:g(x,'Entry ID'),rid:g(x,'Request ID'),ref:g(x,'Reference (PNR / UTR)'),narr:g(x,'Particulars'),emp:g(x,'Employee'),dr:0,cr:0},
+    paid=Number(g(x,'Payment Released (₹)'))||0,chg=Number(g(x,'Booking Charges (₹)'))||0,agent=isA!=null?isA:lgIsAgent(lgFind(base.ledger)||{});
+    if(e==='Opening balance'){const v=Number(g(x,'Net Amount (₹)'))||0;out.push(Object.assign(base,{opn:true,by:'',head:'Opening Balance',type:'',dr:v<0?-v:0,cr:v>0?v:0}))}
+    else if(e==='Booking')out.push(Object.assign(base,{by:'By',head:'Ticket / Stay Booking',type:'Purchase',cr:Number(g(x,'Booking Amount (₹)'))||0}));
+    else if(/pending release/.test(e))out.push(Object.assign(base,{memo:Number(g(x,'Pending Release (₹)'))||0,by:'',head:/^Booking charges/.test(e)?'Booking charges pending release':'Payment pending release',type:'Memo'}));
+    else if(e==='Booking charges')out.push(Object.assign(base,{by:'By',head:'Booking Charges',type:'Journal',cr:chg}));
+    else{out.push(Object.assign(base,{by:agent?'To':'By',head:agent?'Payment':String(base.narr).split(' - ')[0],type:'Payment',dr:agent?paid:0,cr:agent?0:paid,narr:agent?base.narr:String(base.narr).split(' - ').slice(1).join(' - ')}));
+      if(chg)out.push(Object.assign({},base,{by:'By',head:'Booking Charges',type:'Journal',dr:0,cr:chg}))}});
+  return out}
+
+/* payment voucher (F5). old = own ledger entry being altered.
+   Every party line can be set AGAINST REF (bill by bill) with charges, and shows a live tally:
+   Amount = Against refs + On account.  'Auto' = oldest bill first (nothing stored); picking refs by hand stores them with the voucher. */
+const sumAl=st=>money(Object.keys(st.al).reduce((a,k)=>a+st.al[k],0));
+async function voucher(party,old,pre){const vid=VID;await run(null,async()=>{LG=await call('ledgerList');if(vid!==VID||!$('#main'))return;
+  const accts=LG.ledgers.filter(l=>!lgIsAgent(l)&&l.active),ags=LG.ledgers.filter(l=>lgIsAgent(l)&&l.active),today=localToday(),back=()=>party?lgOpen(party):viewLedgers();
+  if(!accts.length||!ags.length){toast('Create a bank / cash ledger and a travel agent ledger first.',true);return lgSettings()}
+  let from='';try{from=localStorage.getItem('str_vfrom')||''}catch(e){}if(old&&old.from)from=old.from;if(!accts.some(l=>l.name===from))from=accts[0].name;
+  const opts=(list,sel)=>list.map(l=>`<option ${l.name===sel?'selected':''}>${esc(l.name)}</option>`).join('');
+  $('#main').innerHTML=`<div class="card">${tyKeys([['ty_date','F2','Date'],['ty_ok','Ctrl+A','Accept'],['ty_quit','Esc','Quit']])}
+  <div class="ty-bar"><span>${old?'Alteration':'Creation'} · Payment ${old&&old.vch?esc(old.vch):'(No. auto)'}</span><span>Accounting Voucher</span></div><div class="ty-box">
+  <div class="ty-acc"><label for="v_date">Date</label><input id="v_date" type="date" max="${today}" value="${old?old.date:today}">
+   <label for="v_from">Account (Cr)</label><select id="v_from">${opts(accts,from)}</select><span></span><span class="note" id="v_fbal"></span></div>
+  <table class="ty"><thead><tr><th>Particulars (Dr) · Against ref</th><th class="n" style="width:150px">Amount (₹)</th><th class="n" style="width:130px">Charges (₹)</th><th style="width:40px"></th></tr></thead><tbody id="v_lines"></tbody>
+   <tfoot><tr class="tot"><td>${old?'':`<button class="b g sm" id="v_add">${ic('plus',14)} Add ledger</button>`}</td><td class="n" id="v_amt">0.00</td><td class="n" id="v_chg">0.00</td><td></td></tr></tfoot></table>
+  <p style="text-align:right;margin:8px 0 0">Against refs ₹ <b id="v_ref">0.00</b> · On account (advance) ₹ <b id="v_adv">0.00</b> · Charges ₹ <b id="v_chg2">0.00</b></p>
+  <p style="text-align:right;margin:4px 0 0"><b>Total paid from account: ₹ <span id="v_tot">0.00</span></b></p>
+  <div class="row" style="margin-top:12px"><label>Reference / UTR no.<input id="v_ref_no" value="${esc(old?old.ref:'')}"></label><label>Narration<input id="v_nar" value="${esc(old?old.remarks:'')}"></label><label class="lg-chk"><input id="v_paid" type="checkbox" ${!old||old.paid?'checked':''}> Paid (released)</label></div></div></div>`;
+  const body=$('#v_lines'),cache={};
+  const rowsOf=()=>[...body.children].map(tr=>({tr,ledger:tr.querySelector('select').value,amount:Number(tr.querySelector('.v_a').value)||0,charges:Number(tr.querySelector('.v_c').value)||0}));
+  /* pending references of a party, computed on the server (the voucher being altered is left out) */
+  const bills=name=>cache[name]||(cache[name]=call('ledgerBills',{ledger:name,skip:old?old.id:''}));
+  const avail=async name=>money((await bills(name)).bills.reduce((a,b)=>a+b.due,0));
+  const totals=()=>{const rows=rowsOf(),amt=money(rows.reduce((a,x)=>a+x.amount,0)),chg=money(rows.reduce((a,x)=>a+x.charges,0)),ref=money(rows.reduce((a,x)=>a+sumAl(x.tr._st),0)),f=lgFind($('#v_from').value);
+    $('#v_amt').textContent=inr(amt);$('#v_chg').textContent=inr(chg);$('#v_chg2').textContent=inr(chg);$('#v_ref').textContent=inr(ref);$('#v_adv').textContent=inr(Math.max(0,money(amt-ref)));$('#v_tot').textContent=inr(money(amt+chg));$('#v_fbal').textContent='Cur Bal: '+drcr(f.balance);
+    rows.forEach(x=>x.tr.querySelector('.ty-n').textContent='Cur Bal: '+drcr(lgFind(x.ledger).balance))};
+  const autoFill=tr=>{const st=tr._st;let left=Number(tr.querySelector('.v_a').value)||0;st.al={};st.bills.forEach(b=>{const t=money(Math.min(b.due,left));if(t>0)st.al[b.key]=t;left=money(left-t)})};
+  /* repaint one line: ref boxes and the tally */
+  const paint=tr=>{const st=tr._st,box=tr.querySelector('.ty-bills');if(!st.bills||!st.bills.length)return;if(!st.manual)autoFill(tr);
+    const amt=Number(tr.querySelector('.v_a').value)||0,chg=Number(tr.querySelector('.v_c').value)||0;
+    box.querySelectorAll('tr[data-k]').forEach(r=>{const k=r.dataset.k,v=st.al[k]||0,i=r.querySelector('.v_r'),b=st.bills.find(z=>z.key===k);if(document.activeElement!==i)i.value=v||'';r.querySelector('[data-ck]').checked=v>0&&v>=b.due-.005});
+    const x=sumAl(st),oa=money(amt-x);box.querySelector('[data-mode]').textContent=st.manual?'Manual selection':'Auto · oldest first';
+    box.querySelector('.ty-tl').innerHTML=oa<-.004?`<span class="lg-warn">Against refs ₹ ${inr(x)} are more than the amount ₹ ${inr(amt)}. Increase the amount or reduce a reference.</span>`
+      :`Amount ₹ ${inr(amt)} = Against refs ₹ ${inr(x)} + On account ₹ ${inr(oa)} ${amt?(oa<.005?'<span class="lg-good">✓ Tallied</span>':'<span class="lg-warn">(advance: it settles the next pending bill)</span>'):''}${chg?` · Charges ₹ ${inr(chg)} · Line total ₹ ${inr(money(amt+chg))}`:''}`};
+  /* a reference box or tick was changed by hand */
+  const change=(tr,k,v)=>{const st=tr._st,A=tr.querySelector('.v_a'),amt=Number(A.value)||0,tight=Math.abs(amt-sumAl(st))<.005;st.manual=true;if(v>0)st.al[k]=v;else delete st.al[k];
+    const sum=sumAl(st);if(tight||sum>amt)A.value=sum||'';paint(tr);totals()};
+  const drawBills=tr=>{const st=tr._st,box=tr.querySelector('.ty-bills');
+    if(!st.bills.length){box.innerHTML=`<div class="lg-sub">No pending references${st.adv>0?' · advance ₹ '+inr(st.adv)+' already held':''}. The amount stays on account.</div>`;return}
+    box.innerHTML=`<div class="ty-bh"><b>Against ref</b><span class="lg-sub" data-mode></span><span><button type="button" class="b g sm" data-auto>Auto · oldest first</button> <button type="button" class="b g sm" data-clr>Clear</button></span></div>
+     <table class="ty-bt"><tbody>${st.bills.map(b=>`<tr data-k="${esc(b.key)}"><td><input type="checkbox" data-ck aria-label="Settle in full"></td><td><b>${esc(b.name||'—')}</b> <span class="lg-sub">${b.date?fd(b.date):''}${b.rid?' · '+esc(b.rid):''}${b.emp?' · '+esc(b.emp):''}</span><div class="lg-sub">${esc(b.part)}</div></td><td class="n">Pending ₹ ${inr(b.due)}</td><td class="n"><input class="v_r" type="number" min="0" step="any" aria-label="Amount against this reference"></td></tr>`).join('')}</tbody></table><div class="ty-tl"></div>`;
+    box.oninput=e=>{const i=e.target.closest('.v_r');if(!i)return;const k=i.closest('tr').dataset.k,b=st.bills.find(z=>z.key===k);let v=money(Math.max(0,Number(i.value)||0));if(v>b.due){v=b.due;i.value=v}change(tr,k,v)};
+    box.onchange=e=>{const c=e.target.closest('[data-ck]');if(!c)return;const k=c.closest('tr').dataset.k,b=st.bills.find(z=>z.key===k);change(tr,k,c.checked?b.due:0)};
+    box.onclick=e=>{if(e.target.closest('[data-auto]')){st.manual=false;paint(tr);totals()}else if(e.target.closest('[data-clr]')){st.manual=true;st.al={};paint(tr);totals()}}};
+  const loadBills=async tr=>{const name=tr.querySelector('select').value,box=tr.querySelector('.ty-bills');box.innerHTML='<span class="lg-sub">Loading pending references…</span>';
+    try{const d=await bills(name);if(!box.isConnected||tr.querySelector('select').value!==name)return;const st=tr._st,keep={};
+      d.bills.forEach(b=>{if(st.al[b.key])keep[b.key]=Math.min(st.al[b.key],b.due)});st.al=keep;st.bills=d.bills;st.adv=d.advance;
+      if(st.pre){st.manual=true;st.pre.forEach(k=>{const b=d.bills.find(z=>z.key===k);if(b)st.al[b.key]=b.due});st.pre=null;tr.querySelector('.v_a').value=sumAl(st)||''}
+      drawBills(tr);paint(tr);totals()}
+    catch(e){if(box.isConnected)box.textContent=e.message}};
+  const add=(name,amt,chg,alloc)=>{const used=rowsOf().map(x=>x.ledger),pick=name||(ags.find(l=>!used.includes(l.name))||ags[0]).name,tr=document.createElement('tr');
+    tr._st={manual:!!(alloc&&alloc.length),al:{},bills:null,adv:0};(alloc||[]).forEach(a=>tr._st.al[a.k]=a.a);
+    tr.innerHTML=`<td><select aria-label="Party ledger">${opts(ags,pick)}</select><span class="ty-n"></span><div class="ty-bills"></div></td><td class="n"><input class="v_a" type="number" min="0" step="any" aria-label="Amount" value="${amt||''}"></td><td class="n"><input class="v_c" type="number" min="0" step="any" aria-label="Booking charges" value="${chg||''}"></td><td>${old?'':`<button class="b g sm v_x" aria-label="Remove line">${ic('x',12)}</button>`}</td>`;
+    body.appendChild(tr);
+    tr.querySelector('select').onchange=()=>{tr._st={manual:false,al:{},bills:null,adv:0};loadBills(tr);totals()};
+    tr.querySelector('.v_a').oninput=()=>{paint(tr);totals()};tr.querySelector('.v_c').oninput=()=>{paint(tr);totals()};
+    const del=tr.querySelector('.v_x');if(del)del.onclick=()=>{if(body.children.length>1){tr.remove();totals()}};totals();loadBills(tr)};
+  add(old?old.ledger:party&&lgIsAgent(lgFind(party))?party:'',old?money(old.amount-old.charges):'',old?old.charges:'',old?old.alloc:null);
+  if(pre&&body.firstElementChild)body.firstElementChild._st.pre=pre.keys;
+  const save=()=>{const btn=$('#ty_ok');if(btn.disabled)return;run(btn,async()=>{const rows=rowsOf(),paid=$('#v_paid').checked,lines=[];
+    if(rows.some(x=>!(x.amount>=0&&x.charges>=0&&x.amount+x.charges>0)))throw new Error('Enter an amount or charges on every line.');
+    if(new Set(rows.map(x=>x.ledger)).size<rows.length)throw new Error('The same ledger is entered twice.');
+    for(const x of rows){const st=x.tr._st;let excessAs;
+      if(sumAl(st)>x.amount+.005)throw new Error(x.ledger+': against-ref total is more than the amount. Increase the amount or reduce a reference.');
+      const over=money(x.amount-await avail(x.ledger));
+      if(paid&&over>=1){excessAs=await askExcess(over,'Payment of ₹ '+inr(x.amount)+' to '+x.ledger);if(!excessAs)return}
+      lines.push({ledger:x.ledger,amount:x.amount,charges:x.charges,excessAs,alloc:st.manual?Object.keys(st.al).map(k=>({k,a:st.al[k]})):[]})}
+    try{localStorage.setItem('str_vfrom',$('#v_from').value)}catch(e){}
+    const res=await call('voucherSave',{id:old?old.id:'',date:$('#v_date').value,from:$('#v_from').value,ref:$('#v_ref_no').value,remarks:$('#v_nar').value,paid,lines});
+    toast('Payment voucher '+res.vno+' accepted.');if(VIEW!=='ledgers')return;if(old||party)back();else voucher()})};
+  $('#v_from').onchange=totals;if($('#v_add'))$('#v_add').onclick=()=>add();
+  $('#ty_ok').onclick=save;$('#ty_quit').onclick=back;$('#ty_date').onclick=()=>$('#v_date').focus();
+  body.parentNode.parentNode.onkeydown=e=>{if(e.key!=='Enter'||e.target.tagName==='BUTTON')return;e.preventDefault();
+    const f=[...body.parentNode.parentNode.querySelectorAll('input:not([type=checkbox]),select')],n=f[f.indexOf(e.target)+1];if(n)n.focus();else save()};
+  $('#v_date').focus();
+  LGKEY={F2:()=>$('#v_date').focus(),'ctrl+a':save,Escape:back,F5:()=>{}}})}
+
+/* day book: every voucher in a period */
+async function dayBook(from,to,chargesOnly){const vid=VID;await run(null,async()=>{from=from||localToday().slice(0,8)+'01';to=to||localToday();
+  LG=await call('ledgerList');const r=await call('report',{kind:'LEDGER',ledger:'',basis:'CREATED',from,to});if(vid!==VID||!$('#main'))return;
+  const list=vchLines(r).filter(v=>!v.opn&&(!chargesOnly||v.type==='Journal')).sort((a,b)=>a.date.localeCompare(b.date)||String(a.vno).localeCompare(String(b.vno)));
+  $('#main').innerHTML=`<div class="card">${tyKeys([['ty_pay','F5','Payment'],['ty_quit','Esc','Back']])}<div class="ty-bar"><span>${chargesOnly?'Ledger Vouchers · Booking Charges':'Day Book'}</span><span>${fd(from)} to ${fd(to)}</span></div><div class="ty-box">
+  <div class="bar" style="margin:0 0 12px"><label>From<input id="db_f" type="date" value="${from}"></label><label>To<input id="db_t" type="date" value="${to}"></label><button class="b sm" id="db_go">Apply</button></div>
+  ${list.length?`<div class="tw"><table class="ty"><thead><tr><th>Date</th><th>Particulars</th><th>Vch Type</th><th>Vch No.</th><th class="n">Debit (₹)</th><th class="n">Credit (₹)</th></tr></thead><tbody>${list.map(v=>`<tr class="pick${v.memo?' memo':''}" data-n="${esc(v.ledger)}"><td style="white-space:nowrap">${fd(v.date)}</td><td><b>${esc(v.ledger)}</b><span class="ty-n">${esc(v.head)}${v.memo?' ₹ '+inr(v.memo):''}${v.narr?' · '+esc(v.narr):''}</span></td><td>${v.type}</td><td>${esc(v.vno)}</td>${amtCell(v.dr)}${amtCell(v.cr)}</tr>`).join('')}${chargesOnly?`<tr class="tot"><td></td><td colspan="3">Total booking charges</td><td></td>${amtCell(money(list.reduce((a,v)=>a+v.cr,0)))}</tr>`:''}</tbody></table></div>`:'<p class="note">No vouchers in this period.</p>'}</div></div>`;
+  $('#db_go').onclick=()=>dayBook($('#db_f').value,$('#db_t').value,chargesOnly);$('#ty_pay').onclick=()=>voucher();$('#ty_quit').onclick=viewLedgers;
+  tyRows('tr[data-n]',tr=>{LGTAB='st';lgOpen(tr.dataset.n)});
+  LGKEY={F5:()=>voucher(),Escape:viewLedgers}})}
 
 /* 2) ledger settings (add / edit ledgers, tag old bookings) */
-async function lgSettings(){const vid=VID;await run(null,async()=>{const d=await call('ledgerList');if(vid!==VID||!$('#main'))return;LG=d;const R='style="text-align:right"',ag=lgIsAgent;
+async function lgSettings(){LGKEY={Escape:viewLedgers};const vid=VID;await run(null,async()=>{const d=await call('ledgerList');if(vid!==VID||!$('#main'))return;LG=d;const R='style="text-align:right"',ag=lgIsAgent;
   $('#main').innerHTML=`<div class="card"><div class="ch"><h2>${ic('gear',20)} Ledger settings</h2><button class="b g sm" id="lg_back">← Back to ledgers</button></div>
   <p class="note">Create a ledger for each travel booking agent, bank account, card, cash or UPI account and map it to a payment type. <b>${esc(d.agentGroup)}</b> ledgers use the payment type <b>${esc(d.agentMode)}</b> and are filled from the agent chosen on each booking. A payment above the agent's pending balance becomes booking charges. Any other ledger collects every released payment made with its mapped payment type. A ledger name cannot be changed later; make it inactive instead.</p>
   <div class="fs"><h3>${ic('plus')} <span id="lg_t">Add ledger</span></h3><input type="hidden" id="lg_id"><div class="row">
@@ -1158,49 +1288,77 @@ async function tagLoad(scope){const box=$('#lgtag');if(!box)return;scope=scope||
 function lgEdit(i){const l=LG.ledgers[i];$('#lg_t').textContent='Edit ledger';$('#lg_id').value=l.id;$('#lg_n').value=l.name;$('#lg_n').disabled=true;$('#lg_g').value=l.group;$('#lg_g').disabled=true;LG.sync(l.payMode);
   $('#lg_o').value=l.opening;$('#lg_a').value=l.active?'Y':'N';$('#lg_r').value=l.remarks||'';$('#lg_cx').classList.remove('hide');$('#lg_n').scrollIntoView({behavior:'smooth',block:'center'})}
 /* 3) one ledger: summary, then Statement and Payment entries tabs */
-function lgTable(r,isA){const g=(x,n)=>x[colOf(r,n)],s=lgSum(r,r.rows),num=(v,label,cls)=>`<td class="n ${cls||''}" data-label="${label}">${v===''||v==null||(!Number(v)&&cls!=='bal tot')?'':inr(v)}</td>`;
-  const cols=isA?[['Booking','Booking Amount (₹)','booked'],['Paid','Payment Released (₹)','paid'],['Charges','Booking Charges (₹)','charges'],['Pending release','Pending Release (₹)','pending']]:[['Paid','Payment Released (₹)','paid']],balName=isA?'Amount payable':'Amount';
-  const row=x=>{const e=g(x,'Entry'),opn=e==='Opening balance',pnd=/pending release/.test(e),tag=e==='Booking'?['Booking','var(--pri)']:pnd?['Pending release','var(--warn)']:opn?['Opening','var(--mut)']:['Paid','var(--good)'],
-    sub=[g(x,'Request ID'),g(x,'Employee'),g(x,'Reference (PNR / UTR)')&&String(g(x,'Particulars')).indexOf(g(x,'Reference (PNR / UTR)'))<0&&'Ref '+g(x,'Reference (PNR / UTR)'),/^Payment - /.test(e)&&e.slice(10)].filter(Boolean).join(' · ');
-    return`<tr class="${opn?'opn':pnd?'pnd':''}"><td data-label="Date" style="white-space:nowrap">${fd(g(x,'Date'))}</td><td data-label="Particulars"><div><span class="lg-tag" style="--c:${tag[1]}">${tag[0]}</span>${esc(g(x,'Particulars'))}${sub?`<div class="lg-sub">${esc(sub)}</div>`:''}</div></td>${cols.map(c=>num(g(x,c[1]),c[0])).join('')}${num(g(x,'Net Amount (₹)'),balName,'bal')}</tr>`};
-  return`<div class="tw"><table class="lg rt"><thead><tr><th>Date</th><th>Particulars</th>${cols.map(c=>`<th class="n">${c[0]} (₹)</th>`).join('')}<th class="n">${balName} (₹)</th></tr></thead><tbody>${r.rows.map(row).join('')}<tr class="tot"><td></td><td data-label="">Total / closing</td>${cols.map(c=>num(s[c[2]],c[0])).join('')}${num(s.closing,balName,'bal tot')}</tr></tbody></table></div>`}
+function lgTable(r,isA,x){x=x||{pend:{},own:{}};const list=vchLines(r,isA),open=list.filter(v=>v.opn).reduce((a,v)=>a+v.cr-v.dr,0);let bal=open,dr=0,cr=0;
+  const rows=list.filter(v=>!v.opn).map(v=>{bal=money(bal+v.cr-v.dr);dr=money(dr+v.dr);cr=money(cr+v.cr);
+    const sub=[v.narr,v.rid,v.emp,v.ref&&'Ref '+v.ref].filter(Boolean).join(' · ');
+    return`<tr class="${v.memo?'memo':''}${v.id?' pick':''}" data-i="${esc(v.id)}" data-r="${esc(v.rid)}" data-b="${v.type==='Purchase'?1:''}"><td style="white-space:nowrap">${fd(v.date)}</td><td>${v.by} <b>${esc(v.head)}</b>${v.memo?' ₹ '+inr(v.memo):''}<span class="ty-n">${esc(sub)}</span></td><td>${v.type}</td><td>${esc(v.vno)}</td>${amtCell(v.dr)}${amtCell(v.cr)}<td></td><td style="white-space:nowrap">${!v.id?'':v.type==='Purchase'?(x.pend[v.id]?`<button class="b sm" data-pay="${esc(v.id)}">Pay</button> `:'')+`<button class="b g sm" data-rq="${esc(v.rid)}">Request</button>`:`<button class="b g sm" data-edt="${esc(v.id)}">Edit</button>`+(x.own[v.id]?` <button class="b r sm" data-del="${esc(x.own[v.id])}">Del</button>`:'')}</td></tr>`}).join('');
+  const foot=(label,d,c,b)=>`<tr class="tot"><td></td><td colspan="3">${label}</td>${amtCell(d)}${amtCell(c)}<td class="n">${b==null?'':drcr(b)}</td><td></td></tr>`;
+  return`<div class="tw"><table class="ty"><thead><tr><th>Date</th><th>Particulars</th><th>Vch Type</th><th>Vch No.</th><th class="n">Debit (₹)</th><th class="n">Credit (₹)</th><th class="n">Total</th><th>Action</th></tr></thead><tbody>${foot('Opening Balance',open<0?-open:0,open>0?open:0,money(open))}${rows}${foot('Current Total',dr,cr)}${foot('Closing Balance',bal<0?-bal:0,bal>0?bal:0,bal)}</tbody></table></div>`}
 
 async function lgOpen(name,from,to){const vid=VID;await run(null,async()=>{LG=await call('ledgerList');const l=lgFind(name);if(!l)throw new Error('Ledger not found.');const isA=lgIsAgent(l);
-  const [r,pays]=await Promise.all([call('report',{kind:'LEDGER',ledger:name,basis:'CREATED',from:from||'',to:to||''}),isA?call('ledgerPayments',{ledger:name}):[]]);
+  const [r,pays,bl]=await Promise.all([call('report',{kind:'LEDGER',ledger:name,basis:'CREATED',from:from||'',to:to||''}),call('ledgerPayments',{ledger:name}),isA?call('ledgerBills',{ledger:name,skip:''}):{bills:[],advance:0}]);
+  const pend={},own={};bl.bills.forEach(b=>pend[b.key]=1);pays.filter(q=>q.own).forEach(q=>{own[q.id]=q.id;if(q.cid)own[q.cid]=q.id});
   if(vid!==VID||!$('#main'))return;
   const s=lgSum(r,r.rows),ranged=!!(from||to),today=localToday(),R='class="n"';
   r.title='Ledger - '+name;r.agent=name;r.isAgent=isA;r.to=to;r.filters=l.group+' | '+(ranged?(fd(from)||'Start')+' to '+(fd(to)||fd(today)):'All time');
   const kpi=isA?lgK(ranged?'Closing balance (period)':'Balance payable',ranged?s.closing:l.balance,'main')+lgK('Opening balance',ranged?s.opening:l.opening)+lgK('Bookings',s.booked)+lgK('Paid (released)',s.paid)+lgK('Booking charges',s.charges)+lgK('Pending release',s.pending,s.pending>0?'warn':'')
     :lgK(ranged?'Closing total (period)':'Total paid through account',ranged?s.closing:l.balance,'main')+lgK('Opening',ranged?s.opening:l.opening)+lgK(ranged?'Paid in period':'Paid in portal',s.paid);
-  const a=lgAfter(l.balance,l.pending),pend=pays.filter(q=>!q.paid).length;
+  const a=lgAfter(l.balance,l.pending),pend2=pays.filter(q=>!q.paid).length;
   const alert=isA&&l.pending>0?`<div class="lg-alert"><b>₹ ${inr(l.pending)}</b> is entered but not released, so it is not yet deducted. On release: balance payable <b>₹ ${inr(Math.max(a.left,0))}</b>${a.extra?`, excess <b>₹ ${inr(a.extra)}</b> (you will be asked whether to book it as booking charges)`:''}.</div>`:'';
   const statement=`<div class="bar" style="margin:0 0 12px"><label>From<input id="lv_f" type="date" value="${esc(from||'')}"></label><label>To<input id="lv_t" type="date" value="${esc(to||'')}"></label><button class="b sm" id="lv_go">Apply</button>${ranged?'<button class="b g sm" id="lv_all">All time</button>':''}<button class="b g sm" id="lv_p">${ic('download',14)} PDF</button><button class="b g sm" id="lv_x">${ic('download',14)} Excel</button></div>
-  ${r.rows.length?lgTable(r,isA):'<p class="note">No entries for this selection.</p>'}`;
-  const entries=isA?`<div class="fs" style="margin:0 0 14px"><h3>${ic('plus')} New payment entry</h3>
-   <div class="row"><label>Amount (₹) <i class="req">*</i><input id="lgp_a" type="number" min="0" step="any"></label><label>Entry date<input id="lgp_d" type="date" max="${today}" value="${today}"></label><label>Reference / UTR no.<input id="lgp_ref"></label><label>Remarks<input id="lgp_rm"></label><label class="lg-chk"><input id="lgp_paid" type="checkbox"> Paid (released)</label></div>
-   <p class="note lg-warn" id="lgp_n" style="margin:8px 0 0"></p><div class="bar" style="margin:10px 0 0"><button class="b" id="lgp_ok">${ic('check',16)} Add payment entry</button></div>
-   <p class="note" style="margin:10px 0 0">Leave <i>Paid</i> unticked until the money is released. A released amount above the balance payable is asked about: book it as booking charges, or keep it as excess, which is adjusted against the next bookings. You can switch later with the buttons below.</p></div>
+  ${r.rows.length?`<p class="note" style="margin:0 0 8px">Use <b>Pay</b> on a booking to make a payment against it, <b>Edit</b> / <b>Del</b> on a payment to change it, or click a row.</p>`+lgTable(r,isA,{pend,own}):'<p class="note">No entries for this selection.</p>'}`;
+  const entries=isA?`<p class="note" style="margin-top:0">Press <b>F5</b> for a new payment voucher. <b>Alter</b> a voucher to change its amount, charges or the references it is set against; <b>Edit</b> a payment made from a request. Tick entries to mark them released or to treat excess.</p>
    ${pays.length?`<div class="bar" style="margin:0 0 10px"><label>Paid on<input id="lgp_on" type="date" max="${today}" value="${today}"></label><button class="b ok sm" id="lgp_mp">Mark selected as paid</button><button class="b g sm" id="lgp_mu">Mark selected as unpaid</button><button class="b sm" id="lgp_tc">Selected: excess → booking charges</button><button class="b g sm" id="lgp_tk">Selected: keep as excess</button></div>
-   <div class="tw"><table class="lg"><thead><tr><th><input type="checkbox" id="lgp_all" aria-label="Select all"></th><th>Date</th><th>Request</th><th ${R}>Amount (₹)</th><th>Reference</th><th>Remarks</th><th>Status</th><th>Excess</th><th></th></tr></thead><tbody>${pays.map(q=>`<tr class="${q.paid?'':'pnd'}"><td><input type="checkbox" class="lgpc" value="${esc(q.id)}"></td><td style="white-space:nowrap">${fd(q.date)}</td><td>${esc(q.rid)||'—'}</td><td ${R}>${inr(q.amount)}</td><td>${esc(q.ref)}</td><td>${esc(q.remarks)}</td><td>${q.paid?`<b class="lg-good">Paid</b><div class="lg-sub">${fd(q.paidOn)}</div>`:'<b class="lg-warn">Pending release</b>'}</td><td>${q.chg?'<span class="lg-sub">Booking charges</span>':'<span class="lg-sub">Excess if any</span>'}</td><td>${q.own?`<button class="b r sm" data-del="${esc(q.id)}">Del</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">No payment entries yet.</p>'}`:'';
+   <div class="tw"><table class="lg"><thead><tr><th><input type="checkbox" id="lgp_all" aria-label="Select all"></th><th>Date</th><th>Request</th><th>Against ref</th><th ${R}>Amount (₹)</th><th>Reference</th><th>Remarks</th><th>Status</th><th>Excess</th><th></th></tr></thead><tbody>${pays.map(q=>`<tr class="${q.paid?'':'pnd'}"><td><input type="checkbox" class="lgpc" value="${esc(q.id)}"></td><td style="white-space:nowrap">${fd(q.date)}</td><td>${esc(q.rid)||'—'}</td><td>${q.own?(q.alloc&&q.alloc.length?q.alloc.length+' ref(s) selected':'Auto'):esc(q.label)}</td><td ${R}>${inr(q.amount)}</td><td>${esc(q.ref)}</td><td>${esc(q.remarks)}</td><td>${q.paid?`<b class="lg-good">Paid</b><div class="lg-sub">${fd(q.paidOn)}</div>`:'<b class="lg-warn">Pending release</b>'}</td><td>${q.chg?'<span class="lg-sub">Booking charges</span>':'<span class="lg-sub">Excess if any</span>'}</td><td style="white-space:nowrap">${q.own?`<button class="b g sm" data-alt="${esc(q.id)}">Alter</button> <button class="b r sm" data-del="${esc(q.id)}">Del</button>`:`<button class="b g sm" data-edt="${esc(q.id)}">Edit</button>`}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">No payment entries yet.</p>'}`:'';
+  const totDue=money(bl.bills.reduce((a,b)=>a+b.due,0));
+  const pb=isA?`<div class="bar" style="margin:0 0 10px"><button class="b sm" id="pb_pay">${ic('plus',14)} Pay selected</button><span class="note">Tick bills and press Pay selected, or press Pay on a bill. ${bl.bills.length} pending bill(s), ₹ ${inr(totDue)}${bl.advance>0?' · advance held ₹ '+inr(bl.advance):''}</span></div>
+   ${bl.bills.length?`<div class="tw"><table class="lg"><thead><tr><th><input type="checkbox" id="pb_all" aria-label="Select all"></th><th>Reference</th><th>Date</th><th>Request</th><th>Particulars</th><th ${R}>Pending (₹)</th><th></th></tr></thead><tbody>${bl.bills.map(b=>`<tr><td><input type="checkbox" class="pbc" value="${esc(b.key)}"></td><td><b>${esc(b.name||'—')}</b></td><td style="white-space:nowrap">${b.date?fd(b.date):''}</td><td>${esc(b.rid)}${b.emp?'<div class="lg-sub">'+esc(b.emp)+'</div>':''}</td><td>${esc(b.part)}</td><td ${R}>${inr(b.due)}</td><td><button class="b sm" data-pay="${esc(b.key)}">Pay</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">No pending bills.</p>'}`:'';
   if(!isA)LGTAB='st';
-  $('#main').innerHTML=`<div class="card"><div class="ch"><div><h2>${esc(name)}</h2><span class="note">${esc(l.group)} · mapped to ${esc(l.payMode)}${l.active?'':' · Inactive'}</span></div><div class="bar" style="margin:0"><button class="b g sm" id="lv_back">← Ledgers</button><button class="b g sm" id="lv_gear" title="Ledger settings" aria-label="Ledger settings">${ic('gear',16)}</button></div></div>
+  $('#main').innerHTML=`<div class="card"><div class="ch"><div><h2>${esc(name)}</h2><span class="note">Ledger Vouchers · ${esc(l.group)}${l.active?'':' · Inactive'}</span></div><div class="bar" style="margin:0">${isA?'<button class="b sm" id="lv_pay">F5 Payment</button>':''}<button class="b g sm" id="lv_back">← Ledgers</button><button class="b g sm" id="lv_gear" title="Ledger settings" aria-label="Ledger settings">${ic('gear',16)}</button></div></div>
   <div class="lg-kpi">${kpi}</div>${alert}
-  ${isA?`<div class="seg" id="lv_tabs"><button data-t="st">Statement</button><button data-t="pe">Payment entries${pend?` (${pend} pending)`:''}</button></div>`:''}
-  <div id="lv_st">${statement}</div>${isA?`<div id="lv_pe">${entries}</div>`:''}</div>`;
-  const tab=t=>{LGTAB=t;$('#lv_st').classList.toggle('hide',t!=='st');if($('#lv_pe'))$('#lv_pe').classList.toggle('hide',t!=='pe');document.querySelectorAll('#lv_tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t))};
+  ${isA?`<div class="seg" id="lv_tabs"><button data-t="st">Statement</button><button data-t="pb">Pending bills (${bl.bills.length})</button><button data-t="pe">Payment entries${pend2?` (${pend2} pending)`:''}</button></div>`:''}
+  <div id="lv_st">${statement}</div>${isA?`<div id="lv_pb">${pb}</div><div id="lv_pe">${entries}</div>`:''}</div>`;
+  const tab=t=>{LGTAB=t;$('#lv_st').classList.toggle('hide',t!=='st');if($('#lv_pe'))$('#lv_pe').classList.toggle('hide',t!=='pe');if($('#lv_pb'))$('#lv_pb').classList.toggle('hide',t!=='pb');document.querySelectorAll('#lv_tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t))};
   tab(LGTAB);if($('#lv_tabs'))$('#lv_tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b)tab(b.dataset.t)};
   const again=()=>lgOpen(name,$('#lv_f').value,$('#lv_t').value);
   $('#lv_back').onclick=viewLedgers;$('#lv_gear').onclick=lgSettings;$('#lv_go').onclick=again;
   if($('#lv_all'))$('#lv_all').onclick=()=>lgOpen(name);
   $('#lv_p').onclick=()=>run($('#lv_p'),async()=>{if(!r.rows.length)throw new Error('No entries.');await ledgerPdf(r)});
   $('#lv_x').onclick=()=>run($('#lv_x'),async()=>{if(!r.rows.length)throw new Error('No entries.');await exportXlsx([r],name+' | '+r.filters,'PearlGo_'+r.title)});
+  const alter=id=>voucher(name,pays.find(q=>q.id===id));
+  LGKEY={Escape:viewLedgers,F5:()=>voucher(isA?name:undefined)};
+  if($('#lv_pay'))$('#lv_pay').onclick=()=>voucher(name);
+  document.querySelectorAll('[data-pay]').forEach(b=>b.onclick=()=>voucher(name,null,{keys:[b.dataset.pay]}));
+  document.querySelectorAll('[data-rq]').forEach(b=>b.onclick=()=>openReq(b.dataset.rq));
+  if($('#pb_pay'))$('#pb_pay').onclick=()=>{const k=[...document.querySelectorAll('.pbc:checked')].map(c=>c.value);if(!k.length)return toast('Tick at least one bill.',true);voucher(name,null,{keys:k})};
+  if($('#pb_all'))$('#pb_all').onchange=e=>document.querySelectorAll('.pbc').forEach(c=>c.checked=e.target.checked);
+  const edit=id=>{const q=pays.find(p=>p.id===id||p.cid===id);if(!q)return toast('This entry cannot be edited here.',true);if(q.own)alter(q.id);else payEdit(q,name,again)};
+  tyRows('#lv_st tr.pick',tr=>{if(tr.dataset.b)openReq(tr.dataset.r);else edit(tr.dataset.i)});
+  document.querySelectorAll('[data-alt]').forEach(b=>b.onclick=()=>alter(b.dataset.alt));
+  document.querySelectorAll('[data-edt]').forEach(b=>b.onclick=()=>edit(b.dataset.edt));
   if(!isA)return;
-  $('#lgp_a').oninput=()=>{const x=lgAfter(l.balance,Number($('#lgp_a').value)||0).extra;$('#lgp_n').textContent=x>0?'₹ '+inr(x)+' of this payment is more than the balance payable; on release you will be asked whether to book it as booking charges or keep it as excess.':''};
-  $('#lgp_ok').onclick=()=>run($('#lgp_ok'),async()=>{let excessAs;const amt=Number($('#lgp_a').value)||0,x=lgAfter(l.balance,amt).extra;if($('#lgp_paid').checked&&x>=1){excessAs=await askExcess(x,'This payment of ₹ '+inr(amt));if(!excessAs)return}await call('ledgerPayAdd',{ledger:name,amount:$('#lgp_a').value,date:$('#lgp_d').value,ref:$('#lgp_ref').value,remarks:$('#lgp_rm').value,paid:$('#lgp_paid').checked,excessAs});toast($('#lgp_paid').checked?'Payment recorded as paid.':'Payment entry added as pending release.');again()});
   const mark=(btn,paid)=>run(btn,async()=>{const ids=[...document.querySelectorAll('.lgpc:checked')].map(c=>c.value);if(!ids.length)throw new Error('Tick at least one payment entry.');let excessAs;if(paid){const sum=money(pays.filter(q=>ids.includes(q.id)&&!q.paid).reduce((a,q)=>a+q.amount,0)),x=lgAfter(l.balance,sum).extra;if(x>=1){excessAs=await askExcess(x,'The selected payment(s) of ₹ '+inr(sum));if(!excessAs)return}}await call('payMark',{ids,paid,paidOn:$('#lgp_on').value,excessAs});toast(ids.length+' entr'+(ids.length>1?'ies':'y')+(paid?' marked paid.':' marked unpaid.'));again()});
   const flipE=(id,as)=>{if($(id))$(id).onclick=()=>run($(id),async()=>{const ids=[...document.querySelectorAll('.lgpc:checked')].map(c=>c.value);if(!ids.length)throw new Error('Tick at least one payment entry.');await call('excessSet',{ids,as});toast(as==='CHARGES'?'Excess booked as booking charges.':'Kept as excess.');again()})};flipE('#lgp_tc','CHARGES');flipE('#lgp_tk','KEEP');
   if($('#lgp_mp')){$('#lgp_mp').onclick=()=>mark($('#lgp_mp'),true);$('#lgp_mu').onclick=()=>mark($('#lgp_mu'),false);$('#lgp_all').onchange=e=>document.querySelectorAll('.lgpc').forEach(c=>c.checked=e.target.checked)}
   document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(!confirm('Delete this payment entry?'))return;run(b,async()=>{await call('ledgerPayDelete',{id:b.dataset.del});toast('Entry deleted.');again()})})})}
+
+/* edit a payment that was made from a request (date, amount, reference, remarks, released, excess) */
+function payEdit(q,name,done){const t=localToday();
+  openM(`<h2>Edit payment entry</h2><p class="note">${esc(name)}${q.rid?' · '+esc(q.rid):''} · ${esc(q.label)}</p>
+  <div class="row"><label>Payment date<input id="pe_d" type="date" max="${t}" value="${esc(q.date)}"></label><label>Amount (₹)<input id="pe_a" type="number" min="0" step="any" value="${esc(q.amount)}"></label>
+  <label>Reference / UTR no.<input id="pe_r" value="${esc(q.ref)}"></label><label>Remarks<input id="pe_m" value="${esc(q.remarks)}"></label>
+  <label class="lg-chk"><input id="pe_p" type="checkbox" ${q.paid?'checked':''}> Paid (released)</label><label>Released on<input id="pe_o" type="date" max="${t}" value="${esc(q.paidOn||t)}"></label>
+  <label>Amount above payable<select id="pe_x"><option value="">Hold as excess</option><option value="CHARGES" ${q.chg?'selected':''}>Book as booking charges</option></select></label></div>
+  <p class="note">The booking this payment is linked to is changed from the request's Payments panel.</p>
+  <div class="bar" style="margin:14px 0 0"><button class="b" id="pe_ok">${ic('check',16)} Save</button></div>`,'c');
+  $('#pe_ok').onclick=()=>run($('#pe_ok'),async()=>{await call('ledgerPayEdit',{id:q.id,date:$('#pe_d').value,amount:$('#pe_a').value,ref:$('#pe_r').value,remarks:$('#pe_m').value,paid:$('#pe_p').checked,paidOn:$('#pe_o').value,excessAs:$('#pe_x').value});toast('Entry updated.');closeM();done()})}
+/* the Entry ID column is only for the screen: leave it out of Excel and on-screen report tables */
+const hideId=r=>{const i=r.cols.indexOf('Entry ID');if(i<0)return r;const k=x=>x.filter((_,j)=>j!==i);return Object.assign({},r,{cols:k(r.cols),types:k(r.types),rows:r.rows.map(k)})};
+
+/* Tally keys, only on the Ledgers tab and when no dialog is open */
+document.addEventListener('keydown',e=>{if(VIEW!=='ledgers'||e.repeat||!$('#ov2').classList.contains('hide')||!$('#ov').classList.contains('hide'))return;
+  const typing=/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName),k=(e.ctrlKey||e.metaKey)?'ctrl+'+e.key.toLowerCase():e.altKey?'':e.key.length===1?(typing?'':e.key.toLowerCase()):e.key;
+  if(LGKEY[k]){e.preventDefault();LGKEY[k]()}});
 
 /* ---------- admin settings ---------- */
 const ASH=['Portal','Rent','Employees','RequestTypeMaster','RequestPermissions','CCSettings','Roles','Settings'];
