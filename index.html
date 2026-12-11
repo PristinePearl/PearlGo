@@ -993,11 +993,11 @@ const localToday=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()
 /* ---------- payment statement ---------- */
 const colOf=(r,name)=>r.cols.indexOf(name);
 /* mode -> {rows, total} */
-function byMode(r){const m={},im=colOf(r,'Payment Mode'),ia=colOf(r,'Amount (₹)');r.rows.forEach(x=>{const g=m[x[im]]||(m[x[im]]={rows:[],total:0});g.rows.push(x);g.total=money(g.total+Number(x[ia]))});return m}
+function byMode(r){const m={},im=colOf(r,'Payment Mode'),ia=colOf(r,'Value (₹)');r.rows.forEach(x=>{const g=m[x[im]]||(m[x[im]]={rows:[],total:0});g.rows.push(x);g.total=money(g.total+Number(x[ia]))});return m}
 /* one mode: a single sheet. All modes: summary + all payments + one sheet per mode */
 function statementSheets(r){if(r.mode)return [Object.assign({},r,{title:r.mode+' Statement'})];
   const m=byMode(r),names=Object.keys(m).sort(),renum=rows=>rows.map((x,i)=>[i+1].concat(x.slice(1)));
-  return [{title:'Summary',cols:['Payment Mode','Payments','Amount (₹)'],types:['text','count','money'],rows:names.map(n=>[n,m[n].rows.length,m[n].total])},Object.assign({},r,{title:'All Payments'})]
+  return [{title:'Summary',cols:['Payment Mode','Entries','Value (₹)'],types:['text','count','money'],rows:names.map(n=>[n,m[n].rows.length,m[n].total])},Object.assign({},r,{title:'All Payments'})]
     .concat(names.map(n=>({title:n,cols:r.cols,types:r.types,rows:renum(m[n].rows)})))}
 const PDFJS=['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js'];
 /* the built-in PDF fonts have no rupee sign or other non-Latin symbols */
@@ -1009,14 +1009,14 @@ async function statementPdf(r){await lib(PDFJS[0]);await lib(PDFJS[1]);
   doc.setFontSize(12);doc.setTextColor(20);doc.text(pdfTxt(r.title),10,20);
   doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(80);
   const sub=doc.splitTextToSize(pdfTxt(r.filters),W-20);doc.text(sub,10,26);
-  let y=26+sub.length*4;doc.text(pdfTxt('Generated '+new Date().toLocaleString('en-IN')+' by '+B.user.name+' ('+B.user.id+')  |  '+r.rows.length+' payment(s)  |  Total Rs. '+inr(total)),10,y);
-  const head=['S.No','Paid on','Request ID','Employee','Particulars','Travel / Stay','Reference / Remarks'].concat(all?['Mode']:[],['Amount (Rs.)']),last=head.length-1;
-  const body=r.rows.map(x=>[x[0],fd(g(x,'Payment Date')),g(x,'Request ID'),g(x,'Employee')+'\n'+[g(x,'Emp ID'),g(x,'Division'),g(x,'HQ')].filter(Boolean).join(' · '),g(x,'Particulars'),fd(g(x,'Travel / Stay Date')),[g(x,'Reference No.'),g(x,'Remarks')].filter(Boolean).join('\n')].concat(all?[g(x,'Payment Mode')]:[],[inr(g(x,'Amount (₹)'))]).map(pdfTxt));
-  const style={theme:'grid',styles:{fontSize:8,cellPadding:1.6,overflow:'linebreak',valign:'top',lineColor:[203,213,225],lineWidth:.1},headStyles:{fillColor:teal,textColor:255},footStyles:{fillColor:[204,251,241],textColor:20,fontStyle:'bold'},margin:{left:10,right:10,bottom:14}};
-  const cs={0:{cellWidth:10},1:{cellWidth:19},2:{cellWidth:27},3:{cellWidth:40},5:{cellWidth:20},6:{cellWidth:36}};if(all)cs[7]={cellWidth:28};cs[last]={cellWidth:25,halign:'right'};
+  let y=26+sub.length*4;doc.text(pdfTxt('Generated '+new Date().toLocaleString('en-IN')+' by '+B.user.name+' ('+B.user.id+')  |  '+r.rows.length+' line(s)  |  Total Rs. '+inr(total)),10,y);
+  const head=['S.No','Paid on','Request ID','Staff ID','Staff Name','Team','Type','Property Name - Address','Stay / Travel Period','Days','Reference / Remarks'].concat(all?['Mode']:[],['Value (Rs.)']),last=head.length-1;
+  const body=r.rows.map(x=>[x[0],fd(g(x,'Payment Date')),g(x,'Request ID'),g(x,'Staff ID'),g(x,'Staff Name'),g(x,'Team'),g(x,'Type'),g(x,'Property Name - Address'),g(x,'Stay / Travel Period'),g(x,'Days of Stay'),[g(x,'Reference No.'),g(x,'Remarks')].filter(Boolean).join('\n')].concat(all?[g(x,'Payment Mode')]:[],[inr(g(x,'Value (₹)'))]).map(pdfTxt));
+  const style={theme:'grid',styles:{fontSize:7.5,cellPadding:1.4,overflow:'linebreak',valign:'top',lineColor:[203,213,225],lineWidth:.1},headStyles:{fillColor:teal,textColor:255},footStyles:{fillColor:[204,251,241],textColor:20,fontStyle:'bold'},margin:{left:10,right:10,bottom:14}};
+  const cs={0:{cellWidth:9},1:{cellWidth:17},2:{cellWidth:24},3:{cellWidth:14},4:{cellWidth:28},5:{cellWidth:20},6:{cellWidth:18},8:{cellWidth:24},9:{cellWidth:10,halign:'right'},10:{cellWidth:28}};if(all)cs[11]={cellWidth:22};cs[last]={cellWidth:22,halign:'right'};
   doc.autoTable(Object.assign({},style,{startY:y+4,head:[head],body,foot:[[{content:'TOTAL',colSpan:last},{content:inr(total),styles:{halign:'right'}}]],showFoot:'lastPage',rowPageBreak:'avoid',columnStyles:cs}));
   y=doc.lastAutoTable.finalY+8;
-  if(all){doc.autoTable(Object.assign({},style,{startY:y,tableWidth:110,head:[['Payment mode','Payments','Amount (Rs.)']],body:Object.keys(modes).sort().map(k=>[pdfTxt(k),modes[k].rows.length,inr(modes[k].total)]),foot:[['TOTAL',r.rows.length,inr(total)]],columnStyles:{1:{halign:'right'},2:{halign:'right'}}}));y=doc.lastAutoTable.finalY+8}
+  if(all){doc.autoTable(Object.assign({},style,{startY:y,tableWidth:110,head:[['Payment mode','Entries','Value (Rs.)']],body:Object.keys(modes).sort().map(k=>[pdfTxt(k),modes[k].rows.length,inr(modes[k].total)]),foot:[['TOTAL',r.rows.length,inr(total)]],columnStyles:{1:{halign:'right'},2:{halign:'right'}}}));y=doc.lastAutoTable.finalY+8}
   if(y>H-30){doc.addPage();y=20}
   doc.setFontSize(9);doc.setTextColor(20);['Prepared by','Verified by','Approved by'].forEach((t,i)=>{const x=10+i*(W-70)/2;doc.line(x,y+14,x+50,y+14);doc.text(t,x,y+19)});
   const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120);doc.text('Pearl Go',10,H-6);doc.text('Page '+i+' of '+n,W-10,H-6,{align:'right'})}
