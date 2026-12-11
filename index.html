@@ -1024,7 +1024,7 @@ async function statementPdf(r){await lib(PDFJS[0]);await lib(PDFJS[1]);
 
 /* opening / movement / closing of ONE ledger's statement rows */
 function lgSum(r,rows){const v=(x,n)=>Number(x[colOf(r,n)])||0,add=n=>money(rows.reduce((a,x)=>a+v(x,n),0)),first=rows[0];
-  return{opening:first&&first[colOf(r,'Entry')]==='Opening balance'?v(first,'Net Amount (₹)'):0,booked:add('Booking Amount (₹)'),paid:add('Payment Released (₹)'),charges:add('Booking Charges (₹)'),pending:add('Pending Release (₹)'),closing:add('Net Amount (₹)')}}
+  return{opening:first&&first[colOf(r,'Entry')]==='Opening balance'?v(first,'Net Amount (₹)'):0,booked:add('Booking Amount (₹)'),paid:add('Payment Released (₹)'),charges:add('Booking Charges (₹)'),pending:add('Pending Release (₹)'),pendChg:money(rows.reduce((a,x)=>a+(/^Booking charges/.test(x[colOf(r,'Entry')])?v(x,'Pending Release (₹)'):0),0)),closing:add('Net Amount (₹)')}}
 /* what happens to the payable balance once the pending entries are released */
 const lgAfter=(bal,pend)=>({left:money(Math.max(bal-pend,Math.min(bal,0))),extra:money(Math.max(pend-Math.max(bal,0),0))});
 
@@ -1052,7 +1052,7 @@ async function ledgerPdf(r){await lib(PDFJS[0]);await lib(PDFJS[1]);
       didParseCell:d=>{if(d.section==='head'&&d.column.index>4)d.cell.styles.halign='right';if(d.section!=='body')return;if(/pending release/.test(body[d.row.index][1]))d.cell.styles.fillColor=[254,243,199];if(d.column.index===head.length-1)d.cell.styles.fontStyle='bold'}});
     let y=doc.lastAutoTable.finalY+7;
     if(y>H-36){doc.addPage();y=18}
-    if(agent&&s.pending>0&&!r.to){const a=lgAfter(s.closing,s.pending);doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(146,64,14);
+    if(agent&&s.pending>0&&!r.to){const a=lgAfter(s.closing,money(s.pending-s.pendChg));doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(146,64,14);
       doc.text('Rs. '+inr(s.pending)+' is entered but not yet released. On release: balance payable Rs. '+inr(Math.max(a.left,0))+(a.extra?', excess Rs. '+inr(a.extra):'')+'.',10,y);y+=5}
     doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(20);doc.setDrawColor(100);['Prepared by','Verified by','Approved by'].forEach((t,i)=>{const x=10+i*(W-70)/2;doc.line(x,y+14,x+50,y+14);doc.text(t,x,y+19)})});
   const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120);doc.text('Pearl Go',10,H-6);doc.text('Page '+i+' of '+n,W-10,H-6,{align:'right'})}
@@ -1064,7 +1064,7 @@ const payState=s=>`<b style="color:${s==='Updated'?'#16a34a':s==='Partial'?'#d97
 const money=v=>Math.round(v*100)/100;
 /* draws the payments of one request into box: one row per booking to start with, rows can be added or removed */
 function payEditor(box,id,d,done){
-  const sum=`<p style="margin:0 0 10px">Booked <b>₹ ${inr(d.booked)}</b> · Paid <b>₹ ${inr(d.paid)}</b> · Balance <b>₹ ${inr(d.balance)}</b>${d.charges>0?` · Booking charges <b>₹ ${inr(d.charges)}</b>`:''}${d.excess>0?` · Excess <b style="color:#d97706">₹ ${inr(d.excess)}</b>`:''} · ${payState(d.state)}</p>${d.excess>0&&d.canEdit?`<div class="note" style="margin:0 0 10px">₹ ${inr(d.excess)} was paid above the payable amount and is held as <b>excess</b> (it adjusts against the next payable pending). <button class="b sm" data-toch>Convert to booking charges</button></div>`:''}${d.charges>0&&d.canEdit?`<div class="note" style="margin:0 0 10px">₹ ${inr(d.charges)} is booked as booking charges. <button class="b g sm" data-tokeep>Move back to excess</button></div>`:''}`;
+  const sum=`<p style="margin:0 0 10px">Booked <b>₹ ${inr(d.booked)}</b> · Paid <b>₹ ${inr(d.paid)}</b> · Balance <b>₹ ${inr(d.balance)}</b>${d.charges>0?` · Booking charges <b>₹ ${inr(d.charges)}</b>`:''}${d.via>0?` · of which adjusted in ledger <b>₹ ${inr(d.via)}</b>`:''}${d.excess>0?` · Excess <b style="color:#d97706">₹ ${inr(d.excess)}</b>`:''} · ${payState(d.state)}</p>${d.excess>0&&d.canEdit?`<div class="note" style="margin:0 0 10px">₹ ${inr(d.excess)} was paid above the payable amount and is held as <b>excess</b> (it adjusts against the next payable pending). <button class="b sm" data-toch>Convert to booking charges</button></div>`:''}${d.charges>0&&d.canEdit?`<div class="note" style="margin:0 0 10px">₹ ${inr(d.charges)} is booked as booking charges. <button class="b g sm" data-tokeep>Move back to excess</button></div>`:''}`;
   if(!d.canEdit){box.innerHTML=sum+(d.lines.length?`<div class="tw"><table><thead><tr><th>Payment for</th><th>Mode</th><th>Amount (₹)</th><th>Date</th><th>Status</th><th>Reference</th><th>Remarks</th><th>Updated by</th></tr></thead><tbody>${d.lines.map(l=>`<tr><td>${esc(l.label)}</td><td>${esc(l.mode)}</td><td style="text-align:right">${inr(l.amount)}</td><td>${fd(l.date)}</td><td>${l.paid?'<b style="color:#16a34a">Paid</b>':'<b style="color:#d97706">Pending release</b>'}</td><td>${esc(l.ref)}</td><td>${esc(l.remarks)}</td><td>${esc(l.by)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">No payments updated yet.</p>');return}
   const seen=d.lines.map(l=>l.id),whole=d.lines.some(l=>l.label==='Whole request');
   box.innerHTML=sum+`${B.roles.admin&&!B.roles.readOnly?'<p class="note" style="margin:0 0 10px">Travel booking agent payments: leave <b>Paid (released)</b> unticked while the payment is only entered; it shows as <i>pending release</i> in the agent ledger. Tick it (or use the Ledgers tab) once the money is released. A payment bigger than one ticket automatically settles the other unpaid tickets. Whatever is still above the payable amount: you are asked to book it as booking charges, otherwise it is held as excess and adjusts against the next payable pending.</p>':''}<div class="plines"></div><div class="bar" style="margin:12px 0 0"><button class="b g" data-add>${ic('plus',16)} Add payment</button><button class="b" data-save>Save payments</button><span class="note" data-tot></span></div>`;
@@ -1077,7 +1077,7 @@ function payEditor(box,id,d,done){
     <label>Payment date<input data-f="date" type="date" max="${localToday()}" value="${esc(l.date||localToday())}"></label><label>Reference / UTR no.<input data-f="ref" value="${esc(l.ref||'')}"></label><label>Remarks<input data-f="remarks" value="${esc(l.remarks||'')}"></label><label style="flex-direction:row;align-items:center;gap:8px"><input data-f="paid" type="checkbox" ${l.paid!==false&&!(!l.id&&l.mode==='Travel Booking Agent')?'checked':''}> Paid (released)</label></div><button class="b g sm" data-del style="margin-top:8px">${ic('x',14)} Remove</button>`;
     wrap.appendChild(el);total()};
   d.lines.forEach(add);
-  if(!whole)d.items.filter(i=>!d.lines.some(l=>l.bookingId===i.bookingId)).forEach(i=>add({bookingId:i.bookingId,amount:i.amount}));
+  if(!whole)d.items.filter(i=>!d.lines.some(l=>l.bookingId===i.bookingId)&&!(i.ledger>0&&i.due<=0)).forEach(i=>add({bookingId:i.bookingId,amount:i.ledger>0?i.due:i.amount}));
   if(!wrap.children.length)add({amount:d.balance>0?d.balance:''});
   wrap.oninput=total;
   wrap.onchange=e=>{const m=e.target.closest('[data-f=mode]'),el=e.target.closest('.pline');if(m&&el&&el.dataset.new)el.querySelector('[data-f=paid]').checked=m.value!=='Travel Booking Agent'};
@@ -1092,7 +1092,7 @@ function payEditor(box,id,d,done){
     if(!lines.length&&!seen.length)throw new Error('Select a payment mode for at least one payment.');
     const gone=seen.filter(x=>!lines.some(l=>l.id===x)).length;
     if(gone&&!confirm(gone+' saved payment(s) will be deleted. Continue?'))return;
-    const tot=money(lines.reduce((a,l)=>a+(Number(l.amount)||0),0)),over=money(tot-(d.booked||0));let excessAs;
+    const tot=money(lines.reduce((a,l)=>a+(Number(l.amount)||0),0)),over=money(tot+(d.via||0)-(d.booked||0));let excessAs;
     if(d.booked>0&&over>=1){excessAs=await askExcess(over,'Total payment of ₹ '+inr(tot));if(!excessAs)return}
     await call('savePayments',{id,lines,seen,excessAs});toast('Payments saved.');done()})}
 function viewPayments(){const vid=VID;let data=null,seq=0;
@@ -1164,7 +1164,6 @@ function vchLines(r,isA){const g=(x,n)=>x[colOf(r,n)],out=[];
     if(e==='Opening balance'){const v=Number(g(x,'Net Amount (₹)'))||0;out.push(Object.assign(base,{opn:true,by:'',head:'Opening Balance',type:'',dr:v<0?-v:0,cr:v>0?v:0}))}
     else if(e==='Booking')out.push(Object.assign(base,{by:'By',head:'Ticket / Stay Booking',type:'Purchase',cr:Number(g(x,'Booking Amount (₹)'))||0}));
     else if(/pending release/.test(e))out.push(Object.assign(base,{memo:Number(g(x,'Pending Release (₹)'))||0,by:'',head:/^Booking charges/.test(e)?'Booking charges pending release':'Payment pending release',type:'Memo'}));
-    else if(e==='Booking charges')out.push(Object.assign(base,{by:'By',head:'Booking Charges',type:'Journal',cr:chg}));
     else{out.push(Object.assign(base,{by:agent?'To':'By',head:agent?'Payment':String(base.narr).split(' - ')[0],type:'Payment',dr:agent?paid:0,cr:agent?0:paid,narr:agent?base.narr:String(base.narr).split(' - ').slice(1).join(' - ')}));
       if(chg)out.push(Object.assign({},base,{by:'By',head:'Booking Charges',type:'Journal',dr:0,cr:chg}))}});
   return out}
@@ -1303,7 +1302,7 @@ async function lgOpen(name,from,to){const vid=VID;await run(null,async()=>{LG=aw
   r.title='Ledger - '+name;r.agent=name;r.isAgent=isA;r.to=to;r.filters=l.group+' | '+(ranged?(fd(from)||'Start')+' to '+(fd(to)||fd(today)):'All time');
   const kpi=isA?lgK(ranged?'Closing balance (period)':'Balance payable',ranged?s.closing:l.balance,'main')+lgK('Opening balance',ranged?s.opening:l.opening)+lgK('Bookings',s.booked)+lgK('Paid (released)',s.paid)+lgK('Booking charges',s.charges)+lgK('Pending release',s.pending,s.pending>0?'warn':'')
     :lgK(ranged?'Closing total (period)':'Total paid through account',ranged?s.closing:l.balance,'main')+lgK('Opening',ranged?s.opening:l.opening)+lgK(ranged?'Paid in period':'Paid in portal',s.paid);
-  const a=lgAfter(l.balance,l.pending),pend2=pays.filter(q=>!q.paid).length;
+  const a=lgAfter(l.balance,money(l.pending-(l.pendingCharges||0))),pend2=pays.filter(q=>!q.paid).length;
   const alert=isA&&l.pending>0?`<div class="lg-alert"><b>₹ ${inr(l.pending)}</b> is entered but not released, so it is not yet deducted. On release: balance payable <b>₹ ${inr(Math.max(a.left,0))}</b>${a.extra?`, excess <b>₹ ${inr(a.extra)}</b> (you will be asked whether to book it as booking charges)`:''}.</div>`:'';
   const statement=`<div class="bar" style="margin:0 0 12px"><label>From<input id="lv_f" type="date" value="${esc(from||'')}"></label><label>To<input id="lv_t" type="date" value="${esc(to||'')}"></label><button class="b sm" id="lv_go">Apply</button>${ranged?'<button class="b g sm" id="lv_all">All time</button>':''}<button class="b g sm" id="lv_p">${ic('download',14)} PDF</button><button class="b g sm" id="lv_x">${ic('download',14)} Excel</button></div>
   ${r.rows.length?`<p class="note" style="margin:0 0 8px">Use <b>Pay</b> on a booking to make a payment against it, <b>Edit</b> / <b>Del</b> on a payment to change it, or click a row.</p>`+lgTable(r,isA,{pend,own}):'<p class="note">No entries for this selection.</p>'}`;
