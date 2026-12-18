@@ -661,17 +661,17 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#pv').
 /* ---------- navigation ---------- */
 /* Payments, Ledgers and Settings are for the full Administrator only (never the view-only admin) */
 const FULLADMIN=()=>!!(B&&B.roles.admin&&!B.roles.readOnly);
-const TITLES={ledgers:'Ledgers & accounts',home:'Dashboard',mine:'My requests',new:'New request',approvals:'Pending my approval',team:'Team requests',booking:'Booking desk',all:'All requests',payments:'Payments',reports:'Reports',settings:'Settings'};
+const TITLES={ledgers:'Ledgers & accounts',home:'Dashboard',mine:'My requests',new:'New request',approvals:'Pending my approval',team:'Team requests',booking:'Booking desk',all:'All requests',payments:'Payments',reports:'Reports',settings:'Settings',alert:'Send alert'};
 function buildNav(){const r=B.roles,t=[['home','Dashboard','home']],w=[],m=[];if(!r.admin)t.push(['mine','My Requests','list'],['new','New Request','plus']);
   if(r.approver)w.push(['approvals','Approvals','check']);if(r.manager)w.push(['team','Team Requests','users']);if(r.booking)w.push(['booking','Booking Desk','ticket']);
-  if(r.admin||r.booking||r.viewer)m.push(['all','All Requests','globe']);if(FULLADMIN())m.push(['payments','Payments','file'],['ledgers','Ledgers','book']);if(r.admin||r.booking||r.viewer)m.push(['reports','Reports','chart']);if(FULLADMIN())m.push(['settings','Settings','sliders']);
+  if(r.admin||r.booking||r.viewer)m.push(['all','All Requests','globe']);if(FULLADMIN())m.push(['payments','Payments','file'],['ledgers','Ledgers','book']);if(r.admin||r.booking||r.viewer)m.push(['reports','Reports','chart']);if(FULLADMIN())m.push(['alert','Send alert','bell'],['settings','Settings','sliders']);
   const btn=x=>`<button data-v="${x[0]}">${ic(x[2])}<span>${x[1]}</span><em class="nb hide" id="nb_${x[0]}"></em></button>`;
   $('#nav').innerHTML=t.map(btn).join('')+(w.length?'<div class="nsep">Work queue</div>'+w.map(btn).join(''):'')+(m.length?'<div class="nsep">Insights &amp; admin</div>'+m.map(btn).join(''):'');
   $('#nav').onclick=e=>{const b=e.target.closest('button[data-v]');if(b){go(b.dataset.v);closeSide()}}}
-function go(v){if(B.roles.admin&&(v==='mine'||v==='new'))v='all';if(['payments','ledgers','settings'].indexOf(v)>=0&&!FULLADMIN())v='home';VIEW=v;VID++;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#ptitle').textContent=TITLES[v]||'';window.scrollTo(0,0);
+function go(v){if(B.roles.admin&&(v==='mine'||v==='new'))v='all';if(['payments','ledgers','settings','alert'].indexOf(v)>=0&&!FULLADMIN())v='home';VIEW=v;VID++;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#ptitle').textContent=TITLES[v]||'';window.scrollTo(0,0);
   if(v!=='home')loadDash().catch(()=>{});
   ({home:viewHome,mine:()=>listView('mine','My requests'),new:()=>viewNew(),approvals:()=>listView('approvals','Pending my approval'),team:()=>listView('team','Team requests'),
-   booking:()=>listView('booking','Booking desk'),all:()=>listView('all','All requests'),reports:viewReports,payments:viewPayments,ledgers:viewLedgers,settings:()=>viewSettings('Portal')})[v]()}
+   booking:()=>listView('booking','Booking desk'),all:()=>listView('all','All requests'),reports:viewReports,payments:viewPayments,ledgers:viewLedgers,alert:viewAlert,settings:()=>viewSettings('Portal')})[v]()}
 async function loadDash(){DASH=await call('dashboard');if(DASH.notice!==undefined&&DASH.notice!==B.notice){B.notice=DASH.notice;const w=$('#ntw');if(w)w.innerHTML=notice()}[['approvals',DASH.approvals],['booking',DASH.booking],['team',DASH.teamPending],['all',0]].forEach(([k,n])=>{const e=$('#nb_'+k);if(!e)return;e.textContent=n;e.classList.toggle('hide',!n)});return DASH}
 
 /* ---------- dashboard ---------- */
@@ -1408,6 +1408,33 @@ function impForm(){openM(`<h2>Import employees</h2><p class="note">Copy rows fro
 const runRem=b=>run(b,async()=>{await call('runReminders');toast('Done.')});
 async function resetPw(){const id=await askText('Employee ID to reset (password becomes the Employee ID; change forced at next login)',true,'Reset');if(id)await run(null,async()=>{await call('resetPassword',{empId:id});toast('Password reset.')})}
 
+/* ---------- Admin: send an instant alert to chosen employees ---------- */
+async function viewAlert(){const vid=VID;await run(null,async()=>{const L=await call('pushRecipients');if(vid!==VID)return;
+  const SEL=new Set(),on=L.filter(x=>x.devices>0).length;
+  $('#main').innerHTML=`<div class="card"><div class="ch"><h2>Send alert to employees</h2></div>
+  <p class="note" style="margin-top:0">Sends an instant alert to the employees' phones. Only people who turned on notifications in the app can receive it (<b>${on}</b> of ${L.length} right now).</p>
+  <div class="fs"><h3>${ic('users')} To</h3>
+   <div class="bar" style="margin:0 0 8px"><div class="sw">${ic('search')}<input id="al_q" placeholder="Search name / ID"></div><button class="b g sm" id="al_on">Select all with alerts on</button><button class="b g sm" id="al_clr">Clear</button></div>
+   <div id="al_list" style="max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:10px"></div><p class="note" id="al_cnt" style="margin:8px 0 0"></p></div>
+  <div class="fs"><h3>${ic('file')} Message</h3>
+   <label>Regarding request (optional, opens when tapped)<input id="al_req" placeholder="e.g. TRV-2026-0001"></label><br>
+   <label>Title (optional)<input id="al_t" maxlength="60" placeholder="Message from Admin"></label><br>
+   <label>Message<textarea id="al_m" rows="3" maxlength="200" placeholder="Type the message"></textarea></label><div class="note" id="al_n">0 / 200</div></div>
+  <div class="bar" style="margin:12px 0 0"><button class="b" id="al_send">${ic('check',16)} Send alert</button></div><div id="al_res" style="margin-top:10px"></div></div>`;
+  const paint=()=>{const q=$('#al_q').value.trim().toLowerCase(),rows=L.filter(x=>!q||(x.name+' '+x.id+' '+x.division).toLowerCase().indexOf(q)>=0);
+    $('#al_list').innerHTML=rows.map(x=>`<label style="display:flex;gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);cursor:pointer"><input type="checkbox" data-id="${esc(x.id)}" style="display:inline-block;width:auto;margin:0" ${SEL.has(x.id)?'checked':''}><span><b>${esc(x.name)}</b> <span class="note">${esc(x.id)}${x.division?' · '+esc(x.division):''}</span></span><span class="note" style="margin-left:auto;color:${x.devices?'var(--grn)':'var(--mut)'}">${x.devices?'Alerts on':'No device'}</span></label>`).join('')||'<div class="note" style="padding:12px">No employee found.</div>';
+    $('#al_cnt').textContent=SEL.size+' selected';};
+  paint();$('#al_q').oninput=paint;
+  $('#al_list').onchange=e=>{const c=e.target.closest('input[data-id]');if(!c)return;c.checked?SEL.add(c.dataset.id):SEL.delete(c.dataset.id);$('#al_cnt').textContent=SEL.size+' selected'};
+  $('#al_on').onclick=()=>{L.filter(x=>x.devices>0).forEach(x=>SEL.add(x.id));paint()};$('#al_clr').onclick=()=>{SEL.clear();paint()};
+  $('#al_m').oninput=()=>{$('#al_n').textContent=$('#al_m').value.length+' / 200'};
+  $('#al_send').onclick=()=>run($('#al_send'),async()=>{const msg=$('#al_m').value.trim();if(!SEL.size)throw new Error('Choose at least one employee.');if(!msg)throw new Error('Type a message.');
+    if(!confirm('Send this alert to '+SEL.size+' employee(s)?'))return;
+    const r=await call('pushSend',{ids:[...SEL],reqId:$('#al_req').value.trim(),title:$('#al_t').value.trim(),message:msg});
+    $('#al_res').innerHTML=`<div style="border:1px solid var(--grn);background:var(--pri-soft);border-radius:10px;padding:10px 14px"><b style="color:var(--grn)">Sent.</b> ${r.accepted} device(s) of ${r.employees} employee(s) were reached.${r.noDevice.length?`<br><span class="note">No alerts on (not reached): ${r.noDevice.map(esc).join(', ')}</span>`:''}</div>`;
+    $('#al_m').value='';$('#al_n').textContent='0 / 200';toast('Alert sent')})
+ })}
+
 /* ---------- installable app + notifications ---------- */
 const VAPID_PUBLIC='BIG21jrF7TES_cr40j3LgJSedVhEiWH2eYF94eTROPbmB0scIIJU3TB8BL7QCZmklcgop00ZXDIxKFBhbjEfHlw';
 const PWA=(()=>{
@@ -1467,7 +1494,7 @@ const PWA=(()=>{
     try{if(reg&&reg.periodicSync)await reg.periodicSync.register('pearlgo-check',{minInterval:15*60*1000})}catch(e){}
     if(reg)reg.showNotification('Pearl Go',{body:'Notifications are on. You will be alerted about approvals, bookings and requests needing action.',icon:'icon-192.png',tag:'welcome'});
     toast('Notifications turned on')}
-  const go_=g=>{if(B&&g&&TITLES[g]&&!B.mustChange)go(g)};
+  const go_=g=>{if(!B||!g||B.mustChange)return;if(/^[A-Z]+-\d{4}-\d{4,}$/.test(g))openReq(g);else if(TITLES[g])go(g)};
   function ready(){label();subscribe();clearInterval(timer);timer=setInterval(()=>{if(B)poll()},60000);poll();
     const g=new URLSearchParams(location.search).get('go');if(g){history.replaceState(null,'',location.pathname+location.hash);go_(g)}}
   function clear(){kv('del','session');kv('del','counts');try{navigator.clearAppBadge&&navigator.clearAppBadge()}catch(e){}clearInterval(timer)}
