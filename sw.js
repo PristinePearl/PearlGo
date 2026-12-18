@@ -58,7 +58,8 @@ async function onPush(e) {
   const s = await kvGet('session');
   if (s && s.api && s.token) {
     try {
-      const r = await post_(s, 'pushInbox');
+      const sub = await self.registration.pushManager.getSubscription();
+      const r = await post_(s, 'pushInbox', { endpoint: sub ? sub.endpoint : '' });
       for (const n of (r.ok ? r.data.items : [])) { await self.registration.showNotification(n.title, { body: n.body, tag: n.tag || n.go, renotify: true, icon: 'icon-192.png', badge: 'icon-192.png', data: { go: n.go, id: n.id } }); shown++; }
       const q = await post_(s, 'dashboard');                  /* remember the counts so the 60-second check does not alert twice */
       if (q.ok) { const c = { approvals: q.data.approvals || 0, booking: q.data.booking || 0, attention: (q.data.mine && q.data.mine.attention) || 0 }; await kvSet('counts', c); const t = c.approvals + c.booking + c.attention; try { t ? navigator.setAppBadge(t) : navigator.clearAppBadge(); } catch (x) { } }
